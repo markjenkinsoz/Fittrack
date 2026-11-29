@@ -71,7 +71,7 @@ Log weight in pounds to one decimal, with an optional note. A day holds one entr
 
 ## Home plans
 
-Workouts → Home plans is a static program for dumbbells, a bench, kettlebells, a yoga mat, and a recumbent bike. Levels 1–5 change sets, reps, rest, rounds, tempo, and bike work. Each session has a warm-up and a cool-down. Read the note on that screen before you start or before you make the work harder, including after surgery. “Start this workout” fills the logger with the exercises and target sets so you can record the weights you actually used.
+Workouts → Home plans is a static program for dumbbells, a bench, kettlebells, a yoga mat, and a recumbent bike. Levels 1–5 change sets, reps, rest, rounds, tempo, and bike work. Each session has a warm-up and a cool-down. Read the note on that screen before you start or before you make the work harder. “Start this workout” fills the logger with the exercises and target sets so you can record the weights you actually used.
 
 ## Run locally
 

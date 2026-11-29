@@ -1,12 +1,12 @@
 {
-  "attribution": "Exercise illustrations are original generated images of one 52-year-old man, made for FitTrack. They are not stock photos. Each exercise is a short sequence of steps. Demo links open YouTube videos checked with YouTube oEmbed on 2026-11-18. Some links are full routines that include the movement.",
+  "attribution": "Exercise illustrations are original generated images of one 52-year-old man, made for FitTrack. They are not stock photos. Each exercise is a short sequence of steps. Demo links were checked with YouTube oEmbed on 2026-11-29 and point at a short demo of that movement.",
   "demos": {
     "squat": {
       "title": "Goblet squat",
       "image": "images/exercises/squat-1.jpg",
-      "video": "https://www.youtube.com/watch?v=sOUCmU27mjE",
-      "videoTitle": "Whole Body Workout for Beginners",
-      "videoBy": "OPEX Bristol",
+      "video": "https://www.youtube.com/watch?v=nfX7IFK9UNI",
+      "videoTitle": "How to do a Goblet Squat  | Proper Form & Technique | NASM",
+      "videoBy": "National Academy of Sports Medicine (NASM)",
       "webp": "images/exercises/squat-1.webp",
       "frames": [
         {
@@ -29,9 +29,9 @@
     "air-squat": {
       "title": "Squat to a bench",
       "image": "images/exercises/air-squat-1.jpg",
-      "video": "https://www.youtube.com/watch?v=sOUCmU27mjE",
-      "videoTitle": "Whole Body Workout for Beginners",
-      "videoBy": "OPEX Bristol",
+      "video": "https://www.youtube.com/watch?v=GIz1C3yfE1s",
+      "videoTitle": "Squats with a Chair - Ask Doctor Jo",
+      "videoBy": "AskDoctorJo",
       "webp": "images/exercises/air-squat-1.webp",
       "frames": [
         {
@@ -66,7 +66,10 @@
           "webp": "images/exercises/bench-2.webp",
           "cue": "Lower until the arms near the bench, then press."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=U2wKgoUAEMo",
+      "videoTitle": "Dumbbell Bench Press - Modern Woman's Guide to Strength Training",
+      "videoBy": "Girls Gone Strong | Women's Health & Fitness"
     },
     "floor-press": {
       "title": "Dumbbell floor press",
@@ -83,14 +86,17 @@
           "webp": "images/exercises/floor-press-2.webp",
           "cue": "Press up. Elbows stop on the mat."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=uUGDRwge4F8",
+      "videoTitle": "How To: Dumbbell Floor Press",
+      "videoBy": "ScottHermanFitness"
     },
     "row": {
       "title": "One-arm dumbbell row",
       "image": "images/exercises/row-1.jpg",
-      "video": "https://www.youtube.com/watch?v=sOUCmU27mjE",
-      "videoTitle": "Whole Body Workout for Beginners",
-      "videoBy": "OPEX Bristol",
+      "video": "https://www.youtube.com/watch?v=6KNmHxw-SpE",
+      "videoTitle": "Single Arm Dumbbell Row | Nuffield Health",
+      "videoBy": "Nuffield Health",
       "webp": "images/exercises/row-1.webp",
       "frames": [
         {
@@ -108,9 +114,9 @@
     "hinge": {
       "title": "Dumbbell Romanian deadlift",
       "image": "images/exercises/hinge-1.jpg",
-      "video": "https://www.youtube.com/watch?v=ZEnWV4kguKc",
-      "videoTitle": "How to do romanian deadlifts safely",
-      "videoBy": "Jack Hanrahan Fitness",
+      "video": "https://www.youtube.com/watch?v=aa57T45iFSE",
+      "videoTitle": "How to do a Dumbbell Romanian Deadlift | Proper Form & Technique | NASM",
+      "videoBy": "National Academy of Sports Medicine (NASM)",
       "webp": "images/exercises/hinge-1.webp",
       "frames": [
         {
@@ -138,9 +144,9 @@
     "kb-deadlift": {
       "title": "Kettlebell deadlift",
       "image": "images/exercises/kb-deadlift-1.jpg",
-      "video": "https://www.youtube.com/watch?v=ZEnWV4kguKc",
-      "videoTitle": "How to do romanian deadlifts safely",
-      "videoBy": "Jack Hanrahan Fitness",
+      "video": "https://www.youtube.com/watch?v=BP3uhdsMlS4",
+      "videoTitle": "Kettlebell Deadlift Tutorial - Proper Form and Technique",
+      "videoBy": "Runna",
       "webp": "images/exercises/kb-deadlift-1.webp",
       "frames": [
         {
@@ -175,7 +181,10 @@
           "webp": "images/exercises/press-2.webp",
           "cue": "Press without shrugging, then lower."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=poD_-zaG9hk",
+      "videoTitle": "How to Perform a Seated Dumbbell Shoulder Press | Nuffield Health",
+      "videoBy": "Nuffield Health"
     },
     "half-kneel-press": {
       "title": "Half-kneeling one-arm press",
@@ -192,14 +201,17 @@
           "webp": "images/exercises/half-kneel-press-2.webp",
           "cue": "Press up. Tall torso, ribs stay down."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=d3CRIDSCOhw",
+      "videoTitle": "Half Kneeling Single Arm DB Shoulder Press (Exercise Library)",
+      "videoBy": "Horton Barbell"
     },
     "dead-bug": {
       "title": "Dead bug",
       "image": "images/exercises/dead-bug-1.jpg",
-      "video": "https://www.youtube.com/watch?v=99ewh8IACrA",
-      "videoTitle": "Ultimate Ab & Core Workout: Bird Dog, Dead Bug, & Bridge",
-      "videoBy": "Andrew's Fitness Training",
+      "video": "https://www.youtube.com/watch?v=o4GKiEoYClI",
+      "videoTitle": "Dead Bug Exercise For Core Stability  | Pursuit Physical Therapy",
+      "videoBy": "Pursuit Physical Therapy",
       "webp": "images/exercises/dead-bug-1.webp",
       "frames": [
         {
@@ -227,9 +239,9 @@
     "heel-slide": {
       "title": "Heel slide",
       "image": "images/exercises/heel-slide-1.jpg",
-      "video": "https://www.youtube.com/watch?v=99ewh8IACrA",
-      "videoTitle": "Ultimate Ab & Core Workout: Bird Dog, Dead Bug, & Bridge",
-      "videoBy": "Andrew's Fitness Training",
+      "video": "https://www.youtube.com/watch?v=BL68tDXi430",
+      "videoTitle": "Heel Slide",
+      "videoBy": "E3 Rehab Exercise Library",
       "webp": "images/exercises/heel-slide-1.webp",
       "frames": [
         {
@@ -259,7 +271,10 @@
           "webp": "images/exercises/figure4-2.webp",
           "cue": "Draw the thigh in. Do not press hard."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=-g0nuyTHMrI",
+      "videoTitle": "Piriformis Figure 4 Stretch - Ask Doctor Jo",
+      "videoBy": "AskDoctorJo"
     },
     "bike": {
       "title": "Recumbent bike",
@@ -276,7 +291,10 @@
           "webp": "images/exercises/bike-2.webp",
           "cue": "Pedal through the circle. Keep it easy."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=ckJRUKyJ8cI",
+      "videoTitle": "How To Properly Use The Recumbent Bike",
+      "videoBy": "Live Lean TV Daily Exercises"
     },
     "open-book": {
       "title": "Open book rotation",
@@ -298,14 +316,17 @@
           "webp": "images/exercises/open-book-3.webp",
           "cue": "Open only as far as the ribs allow."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=YMswmjk7Qj4",
+      "videoTitle": "Thoracic Rotation  Open Book",
+      "videoBy": "Momentum Physical Therapy"
     },
     "split": {
       "title": "Split squat",
       "image": "images/exercises/split-1.jpg",
-      "video": "https://www.youtube.com/watch?v=EAO2twIivhs",
-      "videoTitle": "35 Min Strength Training at Home Full Body Workout with Dumbbells",
-      "videoBy": "HASfit",
+      "video": "https://www.youtube.com/watch?v=hXpGSa5HYqY",
+      "videoTitle": "How to do a SPLIT SQUAT",
+      "videoBy": "Atomic Athlete",
       "webp": "images/exercises/split-1.webp",
       "frames": [
         {
@@ -333,9 +354,9 @@
     "rfess": {
       "title": "Rear-foot elevated split squat",
       "image": "images/exercises/rfess-1.jpg",
-      "video": "https://www.youtube.com/watch?v=EAO2twIivhs",
-      "videoTitle": "35 Min Strength Training at Home Full Body Workout with Dumbbells",
-      "videoBy": "HASfit",
+      "video": "https://www.youtube.com/watch?v=hiLF_pF3EJM",
+      "videoTitle": "Stop F*cking Up Bulgarian Split Squats (PROPER FORM!)",
+      "videoBy": "ATHLEAN-X\u2122",
       "webp": "images/exercises/rfess-1.webp",
       "frames": [
         {
@@ -370,14 +391,17 @@
           "webp": "images/exercises/pushup-2.webp",
           "cue": "Bend the arms, then press back up."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=0JUrOH--Kdk",
+      "videoTitle": "How to do an Incline Push-Up | Proper Form & Technique | NASM",
+      "videoBy": "National Academy of Sports Medicine (NASM)"
     },
     "bridge": {
       "title": "Glute bridge",
       "image": "images/exercises/bridge-1.jpg",
-      "video": "https://www.youtube.com/watch?v=99ewh8IACrA",
-      "videoTitle": "Ultimate Ab & Core Workout: Bird Dog, Dead Bug, & Bridge",
-      "videoBy": "Andrew's Fitness Training",
+      "video": "https://www.youtube.com/watch?v=bcyjTwmbjgI",
+      "videoTitle": "How to bridge correctly | Pursuit Physical Therapy",
+      "videoBy": "Pursuit Physical Therapy",
       "webp": "images/exercises/bridge-1.webp",
       "frames": [
         {
@@ -395,15 +419,15 @@
     "db-bridge": {
       "title": "Dumbbell glute bridge",
       "image": "images/exercises/db-bridge-1.jpg",
-      "video": "https://www.youtube.com/watch?v=99ewh8IACrA",
-      "videoTitle": "Ultimate Ab & Core Workout: Bird Dog, Dead Bug, & Bridge",
-      "videoBy": "Andrew's Fitness Training",
+      "video": "https://www.youtube.com/watch?v=cruqsnAyU6A",
+      "videoTitle": "How To Do A Glute Bridge With A Dumbbell",
+      "videoBy": "PureGym",
       "webp": "images/exercises/db-bridge-1.webp",
       "frames": [
         {
           "image": "images/exercises/db-bridge-1.jpg",
           "webp": "images/exercises/db-bridge-1.webp",
-          "cue": "Dumbbell rests on the hips. Skip it if the abdomen strains."
+          "cue": "Dumbbell rests on the hips. Ribs stay down as you lift."
         },
         {
           "image": "images/exercises/db-bridge-2.jpg",
@@ -415,9 +439,9 @@
     "carry": {
       "title": "Farmer march",
       "image": "images/exercises/carry-1.jpg",
-      "video": "https://www.youtube.com/watch?v=y1r9toPQNkM",
-      "videoTitle": "8 Best Dumbbell Exercises Ever",
-      "videoBy": "ATHLEAN-X",
+      "video": "https://www.youtube.com/watch?v=8OtwXwrJizk",
+      "videoTitle": "How To Do A Farmer's Walk (Farmer's Carry)",
+      "videoBy": "PureGym",
       "webp": "images/exercises/carry-1.webp",
       "frames": [
         {
@@ -440,9 +464,9 @@
     "suitcase": {
       "title": "Suitcase march",
       "image": "images/exercises/suitcase-1.jpg",
-      "video": "https://www.youtube.com/watch?v=y1r9toPQNkM",
-      "videoTitle": "8 Best Dumbbell Exercises Ever",
-      "videoBy": "ATHLEAN-X",
+      "video": "https://www.youtube.com/watch?v=3RKKnZhhelE",
+      "videoTitle": "How to Perform A Suitcase Carry",
+      "videoBy": "Champion Physical Therapy and Performance",
       "webp": "images/exercises/suitcase-1.webp",
       "frames": [
         {
@@ -465,9 +489,9 @@
     "bird-dog": {
       "title": "Bird dog",
       "image": "images/exercises/bird-dog-1.jpg",
-      "video": "https://www.youtube.com/watch?v=99ewh8IACrA",
-      "videoTitle": "Ultimate Ab & Core Workout: Bird Dog, Dead Bug, & Bridge",
-      "videoBy": "Andrew's Fitness Training",
+      "video": "https://www.youtube.com/watch?v=ZdAHe9_HeEw",
+      "videoTitle": "How to do a Bird Dog | Proper Form & Technique | NASM",
+      "videoBy": "National Academy of Sports Medicine (NASM)",
       "webp": "images/exercises/bird-dog-1.webp",
       "frames": [
         {
@@ -507,7 +531,10 @@
           "webp": "images/exercises/hip-flexor-2.webp",
           "cue": "A small pelvic tuck. Skip it if it pulls."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=mzPvzMivukw",
+      "videoTitle": "Back Exercises to Strengthen and Stretch (Half-Kneeling Hip Flexor Stretch) | HSS",
+      "videoBy": "Hospital for Special Surgery"
     },
     "ankle": {
       "title": "Ankle rocks",
@@ -524,7 +551,10 @@
           "webp": "images/exercises/ankle-2.webp",
           "cue": "Rock the knee forward a little, then back."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=WBD8DJ2du8I",
+      "videoTitle": "Ankle Rocks",
+      "videoBy": "Resilience Physical Therapy and Wellness"
     },
     "curl": {
       "title": "Seated hammer curl",
@@ -541,7 +571,10 @@
           "webp": "images/exercises/curl-2.webp",
           "cue": "Curl up, then lower. Elbows stay still."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=BbxA1QF3TxY",
+      "videoTitle": "Seated Dumbbell Hammer Curl",
+      "videoBy": "ChadMollickDotCom"
     },
     "clam": {
       "title": "Side-lying clam",
@@ -558,7 +591,10 @@
           "webp": "images/exercises/clam-2.webp",
           "cue": "Small lift of the top knee, then lower."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=EG5_gXcfozw",
+      "videoTitle": "How To Do The Clamshell Exercise - Kinetic Sports Rehab",
+      "videoBy": "Tangelo - Seattle Chiropractor + Rehab"
     },
     "hamstring": {
       "title": "Hamstring stretch",
@@ -575,7 +611,10 @@
           "webp": "images/exercises/hamstring-2.webp",
           "cue": "Keep a small bend in the knee."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=Il1L75v6gq0",
+      "videoTitle": "Hamstring Stretch with a Strap, Supine - Ask Doctor Jo",
+      "videoBy": "AskDoctorJo"
     },
     "breathe": {
       "title": "Quiet breathing",
@@ -592,13 +631,16 @@
           "webp": "images/exercises/breathe-2.webp",
           "cue": "Easy breaths. No brace."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=6YB0pv3iv0g",
+      "videoTitle": "How to do Diaphragmatic breathing lying down",
+      "videoBy": "Rehab My Patient"
     },
     "halo": {
       "title": "Kettlebell halo",
       "image": "images/exercises/halo-1.jpg",
       "video": "https://www.youtube.com/watch?v=Sci3lijQBmk",
-      "videoTitle": "Kettlebell Halo Tutorial",
+      "videoTitle": "Kettlebell Halo Tutorial (Proper Form, Muscles Worked & Common Mistakes)",
       "videoBy": "Brittany van Schravendijk",
       "webp": "images/exercises/halo-1.webp",
       "frames": [
@@ -622,9 +664,9 @@
     "cat-cow": {
       "title": "Cat-cow",
       "image": "images/exercises/cat-cow-1.jpg",
-      "video": "https://www.youtube.com/watch?v=Dq1XBAkIZEM",
-      "videoTitle": "Adaptive Yoga for Kids",
-      "videoBy": "National Center on Health, Physical Activity and Disability",
+      "video": "https://www.youtube.com/watch?v=1Y0YjXS9sKI",
+      "videoTitle": "How to Do a Cat Cow Stretch: A Guide from Physical Therapists",
+      "videoBy": "Hinge Health",
       "webp": "images/exercises/cat-cow-1.webp",
       "frames": [
         {
@@ -659,7 +701,10 @@
           "webp": "images/exercises/knee-rock-2.webp",
           "cue": "Let both knees fall to one side, then switch."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=QxsmVexWs_4",
+      "videoTitle": "Knee rolls",
+      "videoBy": "NHS inform"
     },
     "thoracic": {
       "title": "Thoracic reach",
@@ -681,7 +726,10 @@
           "webp": "images/exercises/thoracic-3.webp",
           "cue": "Rotate the elbow up only as far as the neck stays easy."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=snzLuyYgbVI",
+      "videoTitle": "Thoracic Rotation in Quadruped - Ask Doctor Jo",
+      "videoBy": "AskDoctorJo"
     },
     "side-lie": {
       "title": "Side-lying wind-down",
@@ -698,7 +746,10 @@
           "webp": "images/exercises/side-lie-2.webp",
           "cue": "Breathe, then switch sides."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=L_w83WWLwoc",
+      "videoTitle": "Diaphragmatic Breathing in Side Lying",
+      "videoBy": "ALTA Physical Therapy & Pilates"
     },
     "kb-swing": {
       "title": "Kettlebell swing",
@@ -723,9 +774,12 @@
         {
           "image": "images/exercises/kb-swing-4.jpg",
           "webp": "images/exercises/kb-swing-4.webp",
-          "cue": "Hinge as it swings back. Exhale. No hard brace."
+          "cue": "Hinge as it swings back. Exhale as you stand."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=LBhaLLc153A",
+      "videoTitle": "The Kettlebell Swing Technique Everyone Gets WRONG!",
+      "videoBy": "Squat University"
     },
     "step-up": {
       "title": "Dumbbell step-up",
@@ -747,7 +801,10 @@
           "webp": "images/exercises/step-up-3.webp",
           "cue": "Step down with control. Bells stay at your sides."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=DxUNi119Qzs",
+      "videoTitle": "How To Do A Dumbbell Step Up",
+      "videoBy": "PureGym"
     },
     "db-raise": {
       "title": "Seated dumbbell raise",
@@ -769,7 +826,10 @@
           "webp": "images/exercises/db-raise-3.webp",
           "cue": "Lower them with control. Stay tall."
         }
-      ]
+      ],
+      "video": "https://www.youtube.com/watch?v=P_k_h5AIJXw",
+      "videoTitle": "How To Perform A 2 Dumbbell Seated Lateral Raise Exercise",
+      "videoBy": "Dimitri Giankoulas"
     },
     "sa-press": {
       "title": "Single-arm dumbbell bench press",
@@ -790,6 +850,89 @@
           "image": "images/exercises/sa-press-3.jpg",
           "webp": "images/exercises/sa-press-3.webp",
           "cue": "Lower it to the chest. Do not bounce."
+        }
+      ],
+      "video": "https://www.youtube.com/watch?v=d6Ba29xFBnw",
+      "videoTitle": "How to do a Single Arm Dumbbell Bench Press | Tiger Fitness",
+      "videoBy": "Tiger Fitness"
+    },
+    "rev-lunge": {
+      "title": "Dumbbell reverse lunge",
+      "image": "images/exercises/rev-lunge-1.jpg",
+      "video": "https://www.youtube.com/watch?v=xrPteyQLGAo",
+      "videoTitle": "How To Reverse Lunge",
+      "videoBy": "PureGym",
+      "webp": "images/exercises/rev-lunge-1.webp",
+      "frames": [
+        {
+          "image": "images/exercises/rev-lunge-1.jpg",
+          "webp": "images/exercises/rev-lunge-1.webp",
+          "cue": "Stand tall. Dumbbells at your sides."
+        },
+        {
+          "image": "images/exercises/rev-lunge-2.jpg",
+          "webp": "images/exercises/rev-lunge-2.webp",
+          "cue": "Step one foot back. Stay tall."
+        },
+        {
+          "image": "images/exercises/rev-lunge-3.jpg",
+          "webp": "images/exercises/rev-lunge-3.webp",
+          "cue": "Lower the back knee toward the floor."
+        },
+        {
+          "image": "images/exercises/rev-lunge-4.jpg",
+          "webp": "images/exercises/rev-lunge-4.webp",
+          "cue": "Drive through the front heel and stand. Exhale."
+        }
+      ]
+    },
+    "plank": {
+      "title": "Forearm plank",
+      "image": "images/exercises/plank-1.jpg",
+      "video": "https://www.youtube.com/watch?v=3QZlgJ40LfU",
+      "videoTitle": "Demonstration of a Forearm Plank",
+      "videoBy": "Hospital for Special Surgery",
+      "webp": "images/exercises/plank-1.webp",
+      "frames": [
+        {
+          "image": "images/exercises/plank-1.jpg",
+          "webp": "images/exercises/plank-1.webp",
+          "cue": "Elbows under your shoulders. Fists on the mat."
+        },
+        {
+          "image": "images/exercises/plank-2.jpg",
+          "webp": "images/exercises/plank-2.webp",
+          "cue": "Body in one line from head to heels."
+        },
+        {
+          "image": "images/exercises/plank-3.jpg",
+          "webp": "images/exercises/plank-3.webp",
+          "cue": "Brace and breathe. Do not hold your breath."
+        }
+      ]
+    },
+    "crunch": {
+      "title": "Weighted crunch",
+      "image": "images/exercises/crunch-1.jpg",
+      "video": "https://www.youtube.com/watch?v=MKmrqcoCZ-M",
+      "videoTitle": "How to Do a Stomach Crunch Properly | Gym Workout",
+      "videoBy": "Howcast",
+      "webp": "images/exercises/crunch-1.webp",
+      "frames": [
+        {
+          "image": "images/exercises/crunch-1.jpg",
+          "webp": "images/exercises/crunch-1.webp",
+          "cue": "Knees bent. Dumbbells at your chest."
+        },
+        {
+          "image": "images/exercises/crunch-2.jpg",
+          "webp": "images/exercises/crunch-2.webp",
+          "cue": "Curl the shoulders off the mat. Exhale."
+        },
+        {
+          "image": "images/exercises/crunch-3.jpg",
+          "webp": "images/exercises/crunch-3.webp",
+          "cue": "Lift a little higher, then lower with control."
         }
       ]
     }
@@ -888,6 +1031,13 @@
     "Seated dumbbell raise, pause": "db-raise",
     "Single-arm dumbbell bench press": "sa-press",
     "Single-arm floor press": "sa-press",
-    "Single-arm dumbbell bench press, pause": "sa-press"
+    "Single-arm dumbbell bench press, pause": "sa-press",
+    "Reverse lunge": "rev-lunge",
+    "Dumbbell reverse lunge": "rev-lunge",
+    "Dumbbell reverse lunge, slower lower": "rev-lunge",
+    "Forearm plank": "plank",
+    "Crunch": "crunch",
+    "Weighted crunch": "crunch",
+    "Weighted crunch, pause": "crunch"
   }
 }

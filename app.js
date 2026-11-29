@@ -2062,7 +2062,7 @@
         level.tempo +
         ". " +
         level.label +
-        ".\nEase into the load. Stop for sharp pain or pulling around a healing incision.",
+        ".\nStop for sharp pain, dizziness, or unusual shortness of breath.",
       exercises,
     };
   }
@@ -2424,6 +2424,7 @@
               ${ex.target ? `<p class="ex-target">${esc(ex.target)}</p>` : ""}
               ${ex.cue ? `<p class="ex-cue">${esc(ex.cue)}</p>` : ""}
               ${exerciseFigure(ex.name)}
+              ${timerBlock("wo-" + ex.id, ex.target || "")}
               ${
                 last
                   ? `<div class="last-time" data-testid="last-time">
@@ -2652,15 +2653,242 @@
       </div>`;
   }
 
-  function renderPlanExercise(ex, level) {
+  function formatClock(totalSeconds) {
+    const s = Math.max(0, Math.round(Number(totalSeconds) || 0));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+  function formatRemain(ms) {
+    const s = Math.max(0, Math.ceil(ms / 1000 - 1e-6));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+  function timerSegmentsFromTarget(target) {
+    const text = String(target || "");
+    const work = [];
+    const seconds = text.match(/^(\d+)\s*seconds$/);
+    if (seconds) work.push({ label: "Hold", seconds: Number(seconds[1]) });
+    const minutes = text.match(/^(\d+)\s*min$/);
+    if (minutes) work.push({ label: "Time", seconds: Number(minutes[1]) * 60 });
+    const interval = text.match(/(\d+)\s*rounds?\s*·\s*(\d+)\s*min harder\s*\/\s*(\d+)\s*min easy/);
+    if (interval) {
+      const rounds = Number(interval[1]);
+      const hard = Number(interval[2]) * 60;
+      const easy = Number(interval[3]) * 60;
+      for (let i = 1; i <= rounds; i++) {
+        work.push({ label: "Round " + i + " of " + rounds + " · Harder", seconds: hard });
+        work.push({ label: "Round " + i + " of " + rounds + " · Easy", seconds: easy });
+      }
+    }
+    const restMatch = text.match(/rest\s+(\d+)s/);
+    const rest = restMatch ? [{ label: "Rest", seconds: Number(restMatch[1]) }] : [];
+    return { work, rest };
+  }
+  function timerWidget(key, segments, testid) {
+    const first = segments[0];
+    return `<div class="ex-timer" data-testid="${testid}" data-timer-key="${esc(key)}" data-segments="${esc(JSON.stringify(segments))}">
+      <div class="timer-readout" data-testid="timer-display">${formatClock(first.seconds)}</div>
+      <p class="timer-phase" data-testid="timer-label">${esc(first.label)}</p>
+      <div class="timer-actions">
+        <button type="button" class="btn primary" data-act="timer-start" data-timer-key="${esc(key)}">Start</button>
+        <button type="button" class="btn secondary" data-act="timer-pause" data-timer-key="${esc(key)}" hidden>Pause</button>
+        <button type="button" class="btn secondary" data-act="timer-reset" data-timer-key="${esc(key)}">Reset</button>
+      </div>
+      <p class="timer-done" data-testid="timer-done" hidden>Time's up</p>
+    </div>`;
+  }
+  function timerBlock(key, target) {
+    const parts = timerSegmentsFromTarget(target);
+    let html = "";
+    if (parts.work.length) html += timerWidget(key + ":work", parts.work, "exercise-timer");
+    if (parts.rest.length) html += timerWidget(key + ":rest", parts.rest, "rest-timer");
+    return html;
+  }
+  const timerState = Object.create(null);
+  let audioCtx = null;
+  let screenLock = null;
+  function timerRoots(key) {
+    return [...document.querySelectorAll(".ex-timer")].filter((node) => node.getAttribute("data-timer-key") === key);
+  }
+  function readSegments(root) {
+    try {
+      const parsed = JSON.parse(root.getAttribute("data-segments") || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (err) {
+      return [];
+    }
+  }
+  function totalTimerMs(state) {
+    return state.segments.reduce((sum, seg) => sum + seg.seconds * 1000, 0);
+  }
+  function elapsedTimerMs(state, now) {
+    return state.elapsedBefore + (state.running ? Math.max(0, now - state.anchor) : 0);
+  }
+  function locateTimer(state, now) {
+    const segments = state.segments;
+    const total = totalTimerMs(state);
+    const elapsed = Math.min(total, elapsedTimerMs(state, now));
+    if (elapsed >= total) {
+      const last = segments[segments.length - 1];
+      return { done: true, label: last.label, remainMs: 0 };
+    }
+    let left = elapsed;
+    for (const seg of segments) {
+      const ms = seg.seconds * 1000;
+      if (left < ms) return { done: false, label: seg.label, remainMs: ms - left };
+      left -= ms;
+    }
+    const last = segments[segments.length - 1];
+    return { done: true, label: last.label, remainMs: 0 };
+  }
+  function anyTimerRunning() {
+    return Object.keys(timerState).some((key) => timerState[key].running);
+  }
+  function unlockAudio() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    try {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0.0001;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const t = audioCtx.currentTime;
+      osc.start(t);
+      osc.stop(t + 0.02);
+    } catch (err) {
+      /* autoplay unlock is best-effort */
+    }
+  }
+  function finishCue() {
+    try {
+      if (navigator.vibrate) navigator.vibrate([180, 80, 180]);
+    } catch (err) {
+      /* vibration is optional */
+    }
+    if (!audioCtx) return;
+    try {
+      const t = audioCtx.currentTime;
+      [0, 0.22].forEach((offset) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = 880;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        gain.gain.setValueAtTime(0.0001, t + offset);
+        gain.gain.exponentialRampToValueAtTime(0.25, t + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + offset + 0.18);
+        osc.start(t + offset);
+        osc.stop(t + offset + 0.2);
+      });
+    } catch (err) {
+      /* beep is best-effort */
+    }
+  }
+  function acquireWake() {
+    if (!navigator.wakeLock || screenLock) return;
+    navigator.wakeLock.request("screen").then((lock) => {
+      screenLock = lock;
+      lock.addEventListener("release", () => {
+        if (screenLock === lock) screenLock = null;
+      });
+    }).catch(() => {});
+  }
+  function releaseWakeIfIdle() {
+    if (anyTimerRunning() || !screenLock) return;
+    const lock = screenLock;
+    screenLock = null;
+    lock.release().catch(() => {});
+  }
+  function paintTimer(root) {
+    const key = root.getAttribute("data-timer-key");
+    const segments = readSegments(root);
+    if (!segments.length) return;
+    const state = timerState[key] || { segments, running: false, anchor: 0, elapsedBefore: 0, signaled: false };
+    const now = Date.now();
+    const pos = locateTimer(state, now);
+    if (state.running && pos.done) {
+      state.running = false;
+      state.elapsedBefore = totalTimerMs(state);
+    }
+    if (pos.done && state.elapsedBefore > 0 && !state.signaled) {
+      state.signaled = true;
+      finishCue();
+      releaseWakeIfIdle();
+    }
+    const display = root.querySelector(".timer-readout");
+    const label = root.querySelector(".timer-phase");
+    const start = root.querySelector('[data-act="timer-start"]');
+    const pause = root.querySelector('[data-act="timer-pause"]');
+    const done = root.querySelector(".timer-done");
+    if (display) display.textContent = formatRemain(pos.done ? 0 : pos.remainMs);
+    if (label) label.textContent = pos.label;
+    const paused = !state.running && state.elapsedBefore > 0 && !pos.done;
+    if (start) {
+      start.hidden = !!state.running;
+      start.textContent = paused ? "Resume" : "Start";
+    }
+    if (pause) pause.hidden = !state.running;
+    if (done) done.hidden = !pos.done;
+    root.classList.toggle("is-done", pos.done && state.elapsedBefore > 0);
+  }
+  function tickTimers() {
+    document.querySelectorAll(".ex-timer").forEach(paintTimer);
+    releaseWakeIfIdle();
+  }
+  function ensureTimer(key) {
+    const root = timerRoots(key)[0];
+    const segments = root ? readSegments(root) : [];
+    if (!timerState[key]) {
+      timerState[key] = { segments, running: false, anchor: 0, elapsedBefore: 0, signaled: false };
+    } else if (segments.length) {
+      timerState[key].segments = segments;
+    }
+    return timerState[key];
+  }
+  function startTimer(key) {
+    unlockAudio();
+    const state = ensureTimer(key);
+    const now = Date.now();
+    const pos = locateTimer(state, now);
+    if (pos.done) {
+      state.elapsedBefore = 0;
+      state.signaled = false;
+    }
+    if (!state.running) {
+      state.anchor = now;
+      state.running = true;
+    }
+    acquireWake();
+    tickTimers();
+  }
+  function pauseTimer(key) {
+    const state = ensureTimer(key);
+    if (!state.running) return;
+    const now = Date.now();
+    state.elapsedBefore = Math.min(totalTimerMs(state), elapsedTimerMs(state, now));
+    state.running = false;
+    tickTimers();
+  }
+  function resetTimer(key) {
+    const state = ensureTimer(key);
+    state.running = false;
+    state.elapsedBefore = 0;
+    state.signaled = false;
+    state.anchor = 0;
+    tickTimers();
+  }
+  function renderPlanExercise(ex, level, index) {
     const name = chosenExerciseName(ex, level);
     const suggest = suggestionLine(ex);
+    const target = exercisePrescription(ex, level);
     return `
       <article class="plan-ex">
         <h4>${esc(name)}</h4>
-        <p class="meta">${esc(exercisePrescription(ex, level))}</p>
+        <p class="meta">${esc(target)}</p>
         <p class="ex-cue" data-testid="plan-cue">${esc(ex.cue || "")}</p>
         ${exerciseFigure(name)}
+        ${timerBlock("plan-" + index + "-" + name, target)}
         ${suggest ? `<p class="hint">${esc(suggest)}</p>` : ""}
       </article>`;
   }
@@ -2686,7 +2914,7 @@
         <p>${esc(session.blurb || "")}</p>
         <p class="level-line" data-testid="level-summary">Level ${level.id} · ${esc(level.label)} · rest ${esc(level.rest)} · tempo ${esc(level.tempo)}</p>
         <div class="plan-blocks">
-          ${(session.exercises || []).map((ex) => renderPlanExercise(ex, level)).join("")}
+          ${(session.exercises || []).map((ex, index) => renderPlanExercise(ex, level, index)).join("")}
         </div>
         <button type="button" class="btn wo" data-act="start-plan" data-session="${esc(session.id)}">Start this workout</button>`;
     }
@@ -3207,6 +3435,14 @@
     if (!btn) return;
     const act = btn.getAttribute("data-act");
 
+    if (act === "timer-start" || act === "timer-pause" || act === "timer-reset") {
+      const key = btn.getAttribute("data-timer-key");
+      if (!key) return;
+      if (act === "timer-start") startTimer(key);
+      else if (act === "timer-pause") pauseTimer(key);
+      else resetTimer(key);
+      return;
+    }
     if (act === "frame-next" || act === "frame-prev" || act === "frame-dot") {
       const fig = btn.closest(".demo");
       if (!fig) return;
@@ -3771,6 +4007,11 @@
       if (file) importBackupFile(file);
     });
     render();
+    setInterval(tickTimers, 250);
+    document.addEventListener("visibilitychange", () => {
+      tickTimers();
+      if (document.visibilityState === "visible" && anyTimerRunning()) acquireWake();
+    });
     ensureFoods()
       .then(() => {
         const sheet = document.getElementById("sheet");
