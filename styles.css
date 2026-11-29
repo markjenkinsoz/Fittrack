@@ -702,6 +702,26 @@ h2.page-title {
 .plan-ex .meta { color: var(--muted); font-size: 0.82rem; margin: 0 0 6px; }
 .ex-cue { font-size: 0.85rem; margin: 4px 0; }
 .ex-target { color: var(--muted); font-size: 0.8rem; margin: 0 0 6px; }
+.ex-timer {
+  margin: 10px 0 4px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.ex-timer [hidden] { display: none !important; }
+.timer-readout {
+  font-size: 3.4rem;
+  font-weight: 760;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.timer-phase { margin: 6px 0 10px; color: var(--muted); font-weight: 650; }
+.timer-actions { display: flex; gap: 8px; }
+.timer-actions .btn { flex: 1; }
+.timer-done { margin: 10px 0 0; font-weight: 750; }
+.ex-timer.is-done .timer-readout { color: var(--cal); }
 .rpe { margin: 14px 0; }
 .rpe .label { font-weight: 700; margin-bottom: 6px; }
 

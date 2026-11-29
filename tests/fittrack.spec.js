@@ -379,7 +379,7 @@ test.describe("FitTrack PWA", () => {
     const scriptSrc = await page.locator("script[src]").getAttribute("src");
     const iconSrc = await page.locator("img.brand-icon").getAttribute("src");
     expect(manifestHref).toBe("manifest.json");
-    expect(scriptSrc).toBe("app.js?v=10");
+    expect(scriptSrc).toBe("app.js?v=11");
     expect(iconSrc).toBe("icons/icon-192.png");
 
     const pageUrl = page.url();
@@ -408,7 +408,8 @@ test.describe("FitTrack PWA", () => {
     expect(swRes.status()).toBe(200);
     const swText = await swRes.text();
     expect(swText).toContain("./index.html");
-    expect(swText).toContain("fittrack-v10");
+    expect(swText).toContain("fittrack-v11");
+    expect(swText).not.toContain("fittrack-v10");
     expect(swText).toContain('cache: "no-store"');
     expect(swText).toContain("self.skipWaiting()");
     expect(swText).toContain("self.clients.claim()");
@@ -481,10 +482,10 @@ test.describe("FitTrack PWA", () => {
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(async () => {
       const names = await caches.keys();
-      return names.includes("fittrack-v10") && !names.includes("fittrack-v6");
+      return names.includes("fittrack-v11") && !names.includes("fittrack-v6");
     });
     const names = await page.evaluate(() => caches.keys());
-    expect(names).toContain("fittrack-v10");
+    expect(names).toContain("fittrack-v11");
     expect(names).not.toContain("fittrack-v6");
     const script = await page.evaluate(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL);
     expect(script).toMatch(/\/Fittrack\/sw\.js$/);
@@ -837,7 +838,7 @@ test.describe("FitTrack PWA", () => {
     await page.getByRole("tab", { name: "Workouts" }).click();
     await page.getByRole("button", { name: "Home plans" }).click();
     await expect(page.getByTestId("plan-disclaimer")).toContainText("doctor");
-    await expect(page.getByTestId("plan-disclaimer")).toContainText("abdominal surgery");
+    await expect(page.getByTestId("plan-disclaimer")).not.toContainText("surgery");
     await expect(page.getByTestId("week-plan")).toContainText("Strength A");
     await expect(page.getByTestId("week-plan")).toContainText("Rest");
     await page.getByRole("button", { name: "Level 1" }).click();
@@ -1007,7 +1008,7 @@ test.describe("FitTrack PWA", () => {
     await expect(squat.locator("source")).toHaveAttribute("srcset", /air-squat-2\.webp/);
     await squat.locator(".frame-dot").nth(2).click();
     await expect(squat.locator(".frame-count")).toHaveText("Step 3 of 3");
-    await expect(squat.getByRole("link", { name: "Watch demo" })).toHaveAttribute("href", /youtube\.com\/watch\?v=sOUCmU27mjE/);
+    await expect(squat.getByRole("link", { name: "Watch demo" })).toHaveAttribute("href", /youtube\.com\/watch\?v=GIz1C3yfE1s/);
     const halo = page.locator("body");
     await page.getByRole("button", { name: "Back to plans" }).click();
     await page.getByRole("button", { name: "Open Kettlebell circuit" }).click();
@@ -1037,6 +1038,70 @@ test.describe("FitTrack PWA", () => {
     await expect(detail).toContainText("Total fat");
     await expect(detail.getByTestId("grade-explain")).toContainText("ultra-processed");
     await expect(detail.getByTestId("grade-explain")).toContainText("Saturated fat");
+  });
+
+  test("gives every exercise its own demo link", async ({ page }) => {
+    const data = await (await page.request.get("/Fittrack/data/exercise-demos.json")).json();
+    const urls = [];
+    for (const [id, demo] of Object.entries(data.demos)) {
+      expect(demo.video, id).toMatch(/https:\/\/www\.youtube\.com\/watch\?v=/);
+      expect(demo.video, id).not.toContain("sOUCmU27mjE");
+      urls.push(demo.video);
+    }
+    expect(new Set(urls).size).toBe(urls.length);
+    await page.goto("/Fittrack/");
+    await page.getByRole("tab", { name: "Workouts" }).click();
+    await page.getByRole("button", { name: "Home plans" }).click();
+    await page.getByRole("button", { name: "Level 2", exact: true }).click();
+    await page.getByRole("button", { name: "Open Level 2 strength" }).click();
+    await expect(page.locator(".plan-ex", { hasText: "Kettlebell swing" }).getByRole("link", { name: "Watch demo" })).toHaveAttribute(
+      "href",
+      /watch\?v=LBhaLLc153A/
+    );
+  });
+
+  test("counts a hold down from timestamps and leaves rep work without one", async ({ page }) => {
+    await page.clock.install();
+    await page.goto("/Fittrack/");
+    await page.getByRole("tab", { name: "Workouts" }).click();
+    await page.getByRole("button", { name: "Home plans" }).click();
+    await page.getByRole("button", { name: "Open Strength A" }).click();
+    const hold = page.locator(".plan-ex", { hasText: "Figure-4 stretch" });
+    const timer = hold.getByTestId("exercise-timer");
+    await expect(timer.getByTestId("timer-display")).toHaveText("0:30");
+    const squat = page.locator(".plan-ex", { hasText: "Squat to a bench" });
+    await expect(squat.getByTestId("exercise-timer")).toHaveCount(0);
+    await expect(squat.getByTestId("rest-timer")).toBeVisible();
+    await expect(page.locator(".plan-ex", { hasText: "Easy bike spin" }).getByTestId("timer-display").first()).toHaveText("4:00");
+    await timer.getByRole("button", { name: "Start" }).click();
+    await page.clock.fastForward(10000);
+    await expect(timer.getByTestId("timer-display")).toHaveText("0:20");
+    await timer.getByRole("button", { name: "Pause" }).click();
+    await page.clock.fastForward(15000);
+    await expect(timer.getByTestId("timer-display")).toHaveText("0:20");
+    await timer.getByRole("button", { name: "Resume" }).click();
+    await page.clock.fastForward(20000);
+    await expect(timer.getByTestId("timer-display")).toHaveText("0:00");
+    await expect(timer.getByTestId("timer-done")).toBeVisible();
+  });
+
+  test("opens the level 3 session with harder moves and a plank timer", async ({ page }) => {
+    await page.goto("/Fittrack/");
+    await page.getByRole("tab", { name: "Workouts" }).click();
+    await page.getByRole("button", { name: "Home plans" }).click();
+    await page.getByRole("button", { name: "Level 3", exact: true }).click();
+    await expect(page.getByTestId("level-summary")).toContainText("3 sets");
+    await page.getByRole("button", { name: "Open Level 3 strength" }).click();
+    const lunge = page.locator(".plan-ex", { hasText: "Dumbbell reverse lunge" });
+    await expect(lunge.locator(".frame-count")).toHaveText("Step 1 of 4");
+    await expect(lunge).toContainText("3 sets");
+    await expect(lunge.getByTestId("exercise-timer")).toHaveCount(0);
+    const plank = page.locator(".plan-ex", { hasText: "Forearm plank" });
+    await expect(plank.locator(".frame-count")).toHaveText("Step 1 of 3");
+    await expect(plank.getByTestId("timer-display")).toHaveText("0:45");
+    await expect(page.locator(".plan-ex", { hasText: "Weighted crunch" }).locator(".frame-count")).toHaveText("Step 1 of 3");
+    await expect(page.locator(".plan-ex", { hasText: "Goblet squat, pause" })).toContainText("3 sets");
+    await expect(page.getByTestId("plan-disclaimer")).toHaveCount(0);
   });
 
   test("steps through the kettlebell swing on the level 2 plan", async ({ page }) => {
