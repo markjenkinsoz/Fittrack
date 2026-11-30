@@ -71,6 +71,8 @@ Log weight in pounds to one decimal, with an optional note. A day holds one entr
 
 ## Home plans
 
+Food search checks Costco and Sam's Club labels saved in the app, then restaurant menus and the USDA list on the device. Typed searches and barcodes also ask USDA FoodData Central and Open Food Facts directly from the browser. The shared USDA demo key is the default. A personal free key from https://api.data.gov/signup/ can be pasted in Settings and stays on the device.
+
 Workouts → Home plans is a static program for dumbbells, a bench, kettlebells, a yoga mat, and a recumbent bike. Levels 1–5 change sets, reps, rest, rounds, tempo, and bike work. Each session has a warm-up and a cool-down. Read the note on that screen before you start or before you make the work harder. “Start this workout” fills the logger with the exercises and target sets so you can record the weights you actually used.
 
 ## Run locally
