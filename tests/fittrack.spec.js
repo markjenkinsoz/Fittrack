@@ -379,7 +379,7 @@ test.describe("FitTrack PWA", () => {
     const scriptSrc = await page.locator("script[src]").getAttribute("src");
     const iconSrc = await page.locator("img.brand-icon").getAttribute("src");
     expect(manifestHref).toBe("manifest.json");
-    expect(scriptSrc).toBe("app.js?v=12");
+    expect(scriptSrc).toBe("app.js?v=13");
     expect(iconSrc).toBe("icons/icon-192.png");
 
     const pageUrl = page.url();
@@ -408,7 +408,8 @@ test.describe("FitTrack PWA", () => {
     expect(swRes.status()).toBe(200);
     const swText = await swRes.text();
     expect(swText).toContain("./index.html");
-    expect(swText).toContain("fittrack-v12");
+    expect(swText).toContain("fittrack-v13");
+    expect(swText).not.toContain("fittrack-v12");
     expect(swText).not.toContain("fittrack-v11");
     expect(swText).not.toContain("fittrack-v10");
     expect(swText).toContain('cache: "no-store"');
@@ -483,10 +484,10 @@ test.describe("FitTrack PWA", () => {
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(async () => {
       const names = await caches.keys();
-      return names.includes("fittrack-v12") && !names.includes("fittrack-v6");
+      return names.includes("fittrack-v13") && !names.includes("fittrack-v6");
     });
     const names = await page.evaluate(() => caches.keys());
-    expect(names).toContain("fittrack-v12");
+    expect(names).toContain("fittrack-v13");
     expect(names).not.toContain("fittrack-v6");
     const script = await page.evaluate(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL);
     expect(script).toMatch(/\/Fittrack\/sw\.js$/);
@@ -1257,5 +1258,97 @@ test.describe("FitTrack PWA", () => {
     await page.getByRole("button", { name: "Look up" }).click();
     await expect(page.locator("#food-name")).toHaveValue(/David/);
     await expect(page.locator("#food-cal")).toHaveValue("150");
+  });
+
+  test("normalizes UPC-A and EAN-13 codes", async ({ page }) => {
+    await page.goto("/Fittrack/");
+    const result = await page.evaluate(() => {
+      const api = window.FitTrackBarcode;
+      return {
+        fromEan: api.variants("0078742118192"),
+        fromUpc: api.variants("078742118192"),
+        fromGtin: api.variants("00029000002159"),
+        eggBeaters: api.variants("029000002159"),
+        tooShort: api.variants("12345"),
+      };
+    });
+    expect(result.fromEan).toContain("078742118192");
+    expect(result.fromUpc).toContain("0078742118192");
+    expect(result.fromUpc).toContain("00078742118192");
+    expect(result.fromGtin).toContain("029000002159");
+    expect(result.eggBeaters).toContain("00029000002159");
+    expect(result.tooShort).toEqual([]);
+  });
+
+  test("asks USDA for the 14-digit code when the shorter form misses", async ({ page }) => {
+    const queries = [];
+    await page.route("**/world.openfoodfacts.org/**", async (route) => {
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify({ status: 0 }) });
+    });
+    await page.route("**/api.nal.usda.gov/**", async (route) => {
+      const url = new URL(route.request().url());
+      const query = url.searchParams.get("query") || "";
+      queries.push(query);
+      const hit =
+        query === "00011111111117"
+          ? {
+              fdcId: 1,
+              description: "Plain Egg Whites",
+              brandName: "Store Brand",
+              gtinUpc: "00011111111117",
+              servingSize: 46,
+              servingSizeUnit: "g",
+              householdServingFullText: "3 Tbsp",
+              labelNutrients: { calories: { value: 25 }, protein: { value: 5 } },
+            }
+          : null;
+      await route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ foods: hit ? [hit] : [] }),
+      });
+    });
+    await page.goto("/Fittrack/");
+    await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.locator("#food-barcode").fill("011111111117");
+    await page.getByRole("button", { name: "Look up" }).click();
+    await expect(page.locator("#food-name")).toHaveValue("Store Brand Plain Egg Whites");
+    await expect(page.locator("#food-cal")).toHaveValue("25");
+    expect(queries).toContain("00011111111117");
+  });
+
+  test("reads a barcode photo and resolves Great Value egg whites", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.FitTrackDecodeImage = async () => "0078742118192";
+    });
+    await page.route("**/world.openfoodfacts.org/**", async (route) => {
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify({ status: 0 }) });
+    });
+    await page.route("**/api.nal.usda.gov/**", async (route) => {
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify({ foods: [] }) });
+    });
+    await page.goto("/Fittrack/");
+    await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.locator("#barcode-photo").setInputFiles({
+      name: "barcode.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+        "base64"
+      ),
+    });
+    await expect(page.locator("#food-name")).toHaveValue(/Great Value/);
+    await expect(page.locator("#food-cal")).toHaveValue("25");
+    await expect(page.getByTestId("barcode-status")).toContainText("saved on this device");
+    await expect(page.getByTestId("barcode-debug")).toContainText("0078742118192");
+
+    await page.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const err = new Error("denied");
+        err.name = "NotAllowedError";
+        throw err;
+      };
+    });
+    await page.getByRole("button", { name: "Scan barcode" }).click();
+    await expect(page.getByTestId("scan-status")).toContainText("permission was denied");
   });
 });
