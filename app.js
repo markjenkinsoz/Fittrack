@@ -74,7 +74,7 @@
   function emptyData() {
     return {
       version: APP_VERSION,
-      settings: { calorieGoal: 2200, proteinGoal: 160, weightGoal: null, planLevel: 1, levelSnoozeAt: 0, lastBackupAt: 0 },
+      settings: { calorieGoal: 2200, proteinGoal: 160, weightGoal: null, planLevel: 1, levelSnoozeAt: 0, lastBackupAt: 0, usdaKey: "" },
       days: {},
       favorites: [],
       recents: [],
@@ -82,6 +82,7 @@
       workouts: [],
       weights: {},
       foodUses: {},
+      foodCache: [],
     };
   }
 
@@ -101,7 +102,9 @@
       if (snooze > 0) data.settings.levelSnoozeAt = Math.round(snooze);
       const backed = Number(raw.settings.lastBackupAt);
       if (backed > 0) data.settings.lastBackupAt = Math.round(backed);
+      if (typeof raw.settings.usdaKey === "string") data.settings.usdaKey = raw.settings.usdaKey.trim().slice(0, 80);
     }
+    if (Array.isArray(raw.foodCache)) data.foodCache = raw.foodCache.slice(0, 120);
     if (raw.days && typeof raw.days === "object") data.days = raw.days;
     if (Array.isArray(raw.favorites)) data.favorites = raw.favorites;
     if (Array.isArray(raw.recents)) data.recents = raw.recents;
@@ -193,7 +196,8 @@
         };
       }
       if (food.organic) item.organic = true;
-      if (food.ingredients) item.ingredients = String(food.ingredients).slice(0, 400);
+      if (food.ingredients) item.ingredients = String(food.ingredients).slice(0, 1200);
+      if (food.nova) item.nova = Number(food.nova);
       if (food.manualNutrients && typeof food.manualNutrients === "object") {
         item.manualNutrients = copyManual(food.manualNutrients);
       }
@@ -202,6 +206,33 @@
       if (food.favorite) this._ensureFavorite(item);
       this.save();
       return item;
+    },
+    rememberCatalog(record) {
+      if (!record || !record.name) return;
+      const item = {
+        name: String(record.name).slice(0, 160),
+        brand: record.brand ? String(record.brand).slice(0, 80) : "",
+        upc: record.upc ? String(record.upc).replace(/\D/g, "").slice(0, 14) : "",
+        source: record.source ? String(record.source).slice(0, 240) : "",
+        badge: record.badge ? String(record.badge).slice(0, 40) : "",
+        serving: record.serving ? String(record.serving).slice(0, 80) : "",
+        ingredients: record.ingredients ? String(record.ingredients).slice(0, 1200) : "",
+        nova: Number(record.nova) || 0,
+        organic: !!record.organic,
+        calories: record.calories == null ? null : Number(record.calories),
+        protein: record.protein == null ? null : Number(record.protein),
+        kcal100: record.kcal100 == null ? null : Number(record.kcal100),
+        pro100: record.pro100 == null ? null : Number(record.pro100),
+        portions: record.portions || null,
+        nut: record.nut || null,
+        menu: record.menu || null,
+        fixed: !!record.fixed,
+        savedAt: Date.now(),
+      };
+      const key = item.upc || item.name.toLowerCase();
+      const rest = (this.data.foodCache || []).filter((food) => (food.upc || food.name.toLowerCase()) !== key);
+      this.data.foodCache = [item].concat(rest).slice(0, 120);
+      this.save();
     },
     rememberFoodUse(name, use) {
       const key = String(name || "").trim().toLowerCase();
@@ -222,7 +253,8 @@
       if (patch.calories != null) item.calories = numOrZero(patch.calories);
       if (patch.protein != null) item.protein = numOrZero(patch.protein);
       if (patch.organic != null) item.organic = !!patch.organic;
-      if (patch.ingredients != null) item.ingredients = String(patch.ingredients).slice(0, 400);
+      if (patch.ingredients != null) item.ingredients = String(patch.ingredients).slice(0, 1200);
+      if (patch.nova) item.nova = Number(patch.nova);
       if (patch.manualNutrients) {
         const manual = copyManual(patch.manualNutrients);
         if (Object.keys(manual).length) item.manualNutrients = manual;
@@ -647,7 +679,7 @@
       calories: numOrZero(item.calories),
       protein: numOrZero(item.protein),
       organic: !!item.organic,
-      ingredients: item.ingredients ? String(item.ingredients).slice(0, 400) : "",
+      ingredients: item.ingredients ? String(item.ingredients).slice(0, 1200) : "",
       manualNutrients: item.manualNutrients || null,
     }));
   }
@@ -945,7 +977,7 @@
         clean -= Math.min(8, seedOils * 4);
         cleanReasons.push("The ingredient list includes a seed oil.");
       }
-      if (input.nova === 4) cleanReasons.push("Open Food Facts or the name marks this as ultra-processed (NOVA 4).");
+      if (input.nova === 4) cleanReasons.push("Marked as ultra-processed (NOVA 4).");
       else if (input.nova) cleanReasons.push("Processing group NOVA " + input.nova + ".");
     } else if (input.simple) {
       clean += 6;
@@ -974,6 +1006,27 @@
   }
   function gradeFoodRecord(food, extras) {
     const extra = extras || {};
+    if (food && food.club) {
+      return scoreFood({
+        name: food.name,
+        kcal: food.calories,
+        pro: food.protein,
+        fat: food.fat,
+        sat: food.sat,
+        trans: food.trans,
+        carb: food.carb,
+        fiber: food.fiber,
+        sugar: food.sugar,
+        added: food.added,
+        na: food.na,
+        chol: food.chol,
+        nova: food.nova || novaFromName(food.name),
+        how: food.ingredients ? "listed" : "name",
+        simple: false,
+        organic: !!(extra.organic || food.organic),
+        ingredients: extra.ingredients || food.ingredients || "",
+      });
+    }
     if (food && food.restaurant) {
       return scoreFood({
         name: food.restaurant + " " + food.name,
@@ -1063,8 +1116,8 @@
         added: manual.added,
         na: manual.na,
         chol: manual.chol,
-        nova: restaurantLike ? restaurantNova(food.name) : novaFromName(food.name),
-        how: restaurantLike ? "restaurant" : "name",
+        nova: food.nova || (restaurantLike ? restaurantNova(food.name) : novaFromName(food.name)),
+        how: restaurantLike ? "restaurant" : food.ingredients ? "listed" : "name",
         simple: false,
         organic: !!food.organic,
         ingredients: food.ingredients || "",
@@ -1077,8 +1130,8 @@
       name: food.name,
       kcal: numOrZero(food.calories),
       pro: numOrZero(food.protein),
-      nova: restaurantLike ? restaurantNova(food.name) : novaFromName(food.name),
-      how: restaurantLike ? "restaurant" : "name",
+      nova: food.nova || (restaurantLike ? restaurantNova(food.name) : novaFromName(food.name)),
+      how: restaurantLike ? "restaurant" : food.ingredients ? "listed" : "name",
       simple: false,
       organic: !!food.organic,
       ingredients: food.ingredients || "",
@@ -1369,6 +1422,7 @@
     const novaGroup = Number(product.nova_group);
     return {
       name,
+      upc: product.code ? String(product.code) : "",
       kcal100,
       pro100,
       portions: [{ label: serving || "1 serving", grams: Math.round(gramsEach) }],
@@ -1455,6 +1509,7 @@
       data-name="${esc(food.name)}" data-kcal100="${esc(food.kcal100)}" data-pro100="${esc(food.pro100)}"
       data-cal="${esc(calories)}" data-pro="${esc(protein)}" data-grams="${esc(portion.grams)}"
       data-serving="${esc(portion.label)}" data-portions="${esc(JSON.stringify(food.portions || []))}">
+      ${food.badge ? `<span class="tag">${esc(food.badge)}</span>` : ""}
       <span class="hit-top"><span class="name">${esc(food.name)}</span>${pill}</span>
       <span class="meta">${esc(portion.label)} · ${esc(portion.grams)} g · ${fmtNum(calories)} cal · ${fmtNum(protein, 1)} g</span>
     </button>${info}</div>`;
@@ -1462,11 +1517,34 @@
 
   let searchTimer = 0;
   let searchSeq = 0;
+  let usdaSeq = 0;
   function scheduleFoodSearch(value) {
     const query = String(value || "").trim();
+    renderClubMatches(query);
+    renderSavedMatches(query);
     renderUsdaMatches(query);
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => searchBrands(query), 250);
+    searchTimer = setTimeout(() => {
+      searchBrands(query);
+      searchUsdaLive(query);
+    }, 250);
+  }
+  function usdaApiKey() {
+    const key = store.data.settings && store.data.settings.usdaKey;
+    return key && String(key).trim() ? String(key).trim() : "DEMO_KEY";
+  }
+  function normFoodName(value) {
+    return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function takenFoodKeys() {
+    const keys = new Set();
+    (ui.clubHits || []).forEach((food) => {
+      if (food.upc) keys.add("u:" + String(food.upc).replace(/\D/g, ""));
+      keys.add("n:" + normFoodName((food.brand ? food.brand + " " : "") + food.name));
+    });
+    (ui.restaurantHits || []).forEach((food) => keys.add("n:" + normFoodName(food.restaurant + " " + food.name)));
+    (ui.usdaHits || []).forEach((food) => keys.add("n:" + normFoodName(food.name)));
+    return keys;
   }
 
   async function renderUsdaMatches(query) {
@@ -1549,6 +1627,262 @@
     select.dataset.ready = "1";
   }
 
+  let clubsCache = null;
+  let clubsLoading = null;
+  function ensureClubs() {
+    if (clubsCache) return Promise.resolve(clubsCache);
+    if (!clubsLoading) {
+      clubsLoading = fetch("./data/clubs.json")
+        .then((res) => {
+          if (!res.ok) throw new Error("clubs");
+          return res.json();
+        })
+        .then((data) => {
+          clubsCache = data.stores || [];
+          return clubsCache;
+        })
+        .catch((err) => {
+          clubsLoading = null;
+          throw err;
+        });
+    }
+    return clubsLoading;
+  }
+  function clubTitle(food) {
+    const brand = String(food.brand || "").trim();
+    const name = String(food.name || "").trim();
+    if (!brand) return name;
+    if (name.toLowerCase().indexOf(brand.toLowerCase()) === 0) return name;
+    return brand + " " + name;
+  }
+  function clubHitButton(food, index) {
+    const grade = gradeFoodRecord(Object.assign({ club: true }, food));
+    const pill = `<span class="grade-pill ${gradeBand(grade.letter)}" data-testid="grade-pill" aria-hidden="true">${esc(grade.letter)}</span>`;
+    const info = `<button type="button" class="info-btn" data-act="food-info" data-source="club" data-index="${index}">Details</button>`;
+    return `<div class="hit-row"><button type="button" class="food-hit" data-act="pick-food" data-source="club" data-fixed="1"
+      data-name="${esc(food.storeName + " " + clubTitle(food))}" data-cal="${esc(food.calories)}" data-pro="${esc(food.protein)}"
+      data-serving="${esc(food.serving || "1 serving")}">
+      <span class="tag">${esc(food.badge || food.storeName)}</span>
+      <span class="hit-top"><span class="name">${esc(clubTitle(food))}</span>${pill}</span>
+      <span class="meta">${esc(food.serving || "1 serving")} · ${fmtNum(food.calories)} cal · ${fmtNum(food.protein, 1)} g protein</span>
+    </button>${info}</div>`;
+  }
+  function renderClubMatches(query) {
+    const box = document.getElementById("club-results");
+    if (!box) return;
+    const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const storeEl = document.getElementById("food-store");
+    const storeId = storeEl ? storeEl.value : "";
+    if (query.length < 2) {
+      box.innerHTML = "";
+      ui.clubHits = [];
+      return;
+    }
+    if (!clubsCache) {
+      box.innerHTML = `<p class="hint">Loading club foods…</p>`;
+      ensureClubs()
+        .then(() => {
+          const current = document.getElementById("food-search");
+          if (current && current.value.trim().toLowerCase() === query.toLowerCase()) renderClubMatches(query);
+        })
+        .catch(() => {
+          box.innerHTML = "";
+        });
+      return;
+    }
+    const hits = [];
+    clubsCache.forEach((store) => {
+      if (storeId && store.id !== storeId) return;
+      (store.items || []).forEach((item) => {
+        const hay = (store.name + " " + (item.brand || "") + " " + item.name).toLowerCase();
+        if (!tokens.every((token) => hay.includes(token))) return;
+        hits.push(Object.assign({ storeId: store.id, storeName: store.name, badge: store.name, club: true }, item));
+      });
+    });
+    hits.sort((a, b) => a.name.localeCompare(b.name));
+    ui.clubHits = hits.slice(0, 12);
+    box.innerHTML = ui.clubHits.length
+      ? `<p class="result-label">Costco and Sam's Club</p>${ui.clubHits.map((food, index) => clubHitButton(food, index)).join("")}`
+      : "";
+  }
+  function renderSavedMatches(query) {
+    const box = document.getElementById("saved-results");
+    if (!box) return;
+    const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (query.length < 2) {
+      box.innerHTML = "";
+      ui.savedHits = [];
+      return;
+    }
+    const hits = (store.data.foodCache || []).filter((food) => {
+      const hay = ((food.brand || "") + " " + food.name).toLowerCase();
+      return tokens.every((token) => hay.includes(token));
+    }).slice(0, 6);
+    ui.savedHits = hits;
+    box.innerHTML = hits.length
+      ? `<p class="result-label">Saved on this device</p>${hits.map((food, index) => `<div class="hit-row"><button type="button" class="food-hit" data-act="pick-saved" data-index="${index}"><span class="tag">Saved</span><span class="name">${esc(food.name)}</span><span class="meta">${esc(food.serving || "")}</span></button></div>`).join("")}`
+      : "";
+  }
+  function listed(value, unit) {
+    if (value == null || !Number.isFinite(Number(value))) return "not listed";
+    const text = fmtNutrient(value, unit || "");
+    return unit ? text + " " + unit : text;
+  }
+  function finiteNut(value) {
+    if (value == null || value === "") return null;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : null;
+  }
+  function usdaNumber(food, test) {
+    const rows = food.foodNutrients || [];
+    let fallback = null;
+    for (const row of rows) {
+      const name = String(row.nutrientName || "").toLowerCase();
+      const unit = String(row.unitName || "").toLowerCase();
+      if (!test(name, unit)) continue;
+      const value = finiteNut(row.value);
+      if (value == null) continue;
+      if (unit === "kcal") return value;
+      fallback = value;
+    }
+    return fallback;
+  }
+  function usdaToBase(food) {
+    const brand = String(food.brandName || food.brandOwner || "").trim();
+    const description = String(food.description || "").trim();
+    const name = (brand && description ? brand + " " + description : description || brand).slice(0, 140);
+    if (!name) return null;
+    const label = food.labelNutrients || {};
+    const labelNum = (key) => (label[key] && finiteNut(label[key].value) != null ? Number(label[key].value) : null);
+    let calories = labelNum("calories");
+    let protein = labelNum("protein");
+    let fat = labelNum("fat");
+    let sat = labelNum("saturatedFat");
+    let trans = labelNum("transFat");
+    let carb = labelNum("carbohydrates");
+    let fiber = labelNum("fiber");
+    let sugar = labelNum("sugars");
+    let added = labelNum("addedSugar");
+    let na = labelNum("sodium");
+    let chol = labelNum("cholesterol");
+    const per100 = calories == null;
+    if (per100) {
+      calories = usdaNumber(food, (name, unit) => name.startsWith("energy") && unit !== "kj");
+      protein = usdaNumber(food, (name) => name === "protein");
+      fat = usdaNumber(food, (name) => name.indexOf("total lipid") === 0);
+      sat = usdaNumber(food, (name) => name.indexOf("fatty acids, total saturated") === 0);
+      trans = usdaNumber(food, (name) => name.indexOf("fatty acids, total trans") === 0);
+      carb = usdaNumber(food, (name) => name.startsWith("carbohydrate"));
+      fiber = usdaNumber(food, (name) => name.startsWith("fiber"));
+      sugar = usdaNumber(food, (name) => name.indexOf("sugar") >= 0 && name.indexOf("added") < 0);
+      added = usdaNumber(food, (name) => name.indexOf("added") >= 0 && name.indexOf("sugar") >= 0);
+      na = usdaNumber(food, (name) => name.startsWith("sodium"));
+      chol = usdaNumber(food, (name) => name.startsWith("cholesterol"));
+    }
+    if (calories == null && protein == null) return null;
+    const unit = String(food.servingSizeUnit || "").toLowerCase();
+    const grams = finiteNut(food.servingSize);
+    const household = String(food.householdServingFullText || "").trim();
+    let gramOut = 100;
+    let serving = household || "100 g";
+    if (!per100 && grams && grams > 0 && (unit === "g" || unit === "grm")) gramOut = grams;
+    if (per100 && grams && grams > 0 && (unit === "g" || unit === "grm")) {
+      const factor = grams / 100;
+      const scale = (value) => (value == null ? null : value * factor);
+      calories = scale(calories);
+      protein = scale(protein);
+      fat = scale(fat);
+      sat = scale(sat);
+      trans = scale(trans);
+      carb = scale(carb);
+      fiber = scale(fiber);
+      sugar = scale(sugar);
+      added = scale(added);
+      na = scale(na);
+      chol = scale(chol);
+      gramOut = grams;
+      if (!household) serving = Math.round(grams) + " g";
+    }
+    const kcal100 = gramOut > 0 && calories != null ? (calories * 100) / gramOut : calories;
+    const pro100 = gramOut > 0 && protein != null ? (protein * 100) / gramOut : protein;
+    return {
+      name,
+      brand,
+      upc: food.gtinUpc ? String(food.gtinUpc) : "",
+      badge: "USDA",
+      source: "https://fdc.nal.usda.gov/food-details/" + food.fdcId + "/nutrients",
+      serving,
+      grams: Math.round(gramOut),
+      calories: calories == null ? null : Math.round(calories),
+      protein: protein == null ? null : round1(protein),
+      kcal100: kcal100 == null ? 0 : kcal100,
+      pro100: pro100 == null ? 0 : pro100,
+      portions: [{ label: serving, grams: Math.round(gramOut) }],
+      ingredients: food.ingredients ? String(food.ingredients).slice(0, 1200) : "",
+      nut: {
+        src: "fdc",
+        fdc: food.fdcId,
+        nova: novaFromName(name),
+        how: food.ingredients ? "listed" : "name",
+        simple: false,
+        fat, sat, trans, carb, fiber, sugar, added, na, chol,
+      },
+    };
+  }
+  async function searchUsdaLive(query) {
+    const box = document.getElementById("usda-live-results");
+    const status = document.getElementById("live-status");
+    if (!box || !status) return;
+    if (query.length < 2) {
+      box.innerHTML = "";
+      status.textContent = "";
+      return;
+    }
+    if (typeof navigator.onLine === "boolean" && navigator.onLine === false) {
+      status.textContent = "You're offline. Club items, common foods, and foods you already opened still work.";
+      box.innerHTML = "";
+      return;
+    }
+    const seq = ++usdaSeq;
+    status.textContent = "Searching USDA FoodData Central…";
+    box.innerHTML = "";
+    try {
+      const url =
+        "https://api.nal.usda.gov/fdc/v1/foods/search?api_key=" +
+        encodeURIComponent(usdaApiKey()) +
+        "&query=" +
+        encodeURIComponent(query) +
+        "&dataType=Foundation,SR%20Legacy,Branded&pageSize=8";
+      const res = await fetch(url, { headers: { Accept: "application/json" } });
+      if (seq !== usdaSeq) return;
+      if (!res.ok) throw new Error("usda");
+      const data = await res.json();
+      const taken = takenFoodKeys();
+      const hits = [];
+      (data.foods || []).forEach((food) => {
+        const base = usdaToBase(food);
+        if (!base) return;
+        const upcKey = base.upc ? "u:" + String(base.upc).replace(/\D/g, "") : "";
+        const nameKey = "n:" + normFoodName(base.name);
+        if ((upcKey && taken.has(upcKey)) || taken.has(nameKey)) return;
+        taken.add(nameKey);
+        hits.push(base);
+      });
+      ui.usdaLiveHits = hits.slice(0, 8);
+      if (!ui.usdaLiveHits.length) {
+        status.textContent = "No USDA matches.";
+        box.innerHTML = "";
+        return;
+      }
+      status.textContent = "USDA FoodData Central";
+      box.innerHTML = ui.usdaLiveHits.map((food, index) => foodHitButton(Object.assign({ badge: "USDA" }, food), "usda-live", index)).join("");
+    } catch (err) {
+      if (seq !== usdaSeq) return;
+      status.textContent = "USDA search is unavailable right now. Club items, common foods, and Open Food Facts still work.";
+      box.innerHTML = "";
+    }
+  }
+
   async function searchBrands(query) {
     const status = document.getElementById("brand-status");
     const box = document.getElementById("brand-results");
@@ -1583,8 +1917,18 @@
         return;
       }
       status.textContent = "Brands from Open Food Facts";
-      ui.offHits = hits;
-      box.innerHTML = hits.map((food, index) => foodHitButton(food, "off", index)).join("");
+      const taken = takenFoodKeys();
+      ui.offHits = hits.filter((food) => {
+        const upcKey = food.upc ? "u:" + String(food.upc).replace(/\D/g, "") : "";
+        const nameKey = "n:" + normFoodName(food.name);
+        if ((upcKey && taken.has(upcKey)) || taken.has(nameKey)) return false;
+        taken.add(nameKey);
+        return true;
+      });
+      box.innerHTML = ui.offHits.length
+        ? `<p class="result-label">Open Food Facts</p>${ui.offHits.map((food, index) => foodHitButton(Object.assign({ badge: "Open Food Facts" }, food), "off", index)).join("")}`
+        : "";
+      if (!ui.offHits.length) status.textContent = "No brand matches.";
     } catch (err) {
       if (seq !== searchSeq) return;
       status.textContent = "Brand search is unavailable right now. Common foods and manual entry still work.";
@@ -1592,6 +1936,52 @@
     }
   }
 
+  function findBarcodeLocal(code) {
+    const digits = String(code || "").replace(/\D/g, "");
+    const saved = (store.data.foodCache || []).find((food) => food.upc && String(food.upc).replace(/\D/g, "") === digits);
+    if (saved) {
+      return saved.fixed || saved.menu
+        ? {
+            fixed: true,
+            club: true,
+            name: saved.name,
+            brand: saved.brand,
+            upc: saved.upc,
+            badge: saved.badge || "Saved",
+            source: saved.source,
+            calories: saved.calories,
+            protein: saved.protein,
+            serving: saved.serving,
+            ingredients: saved.ingredients,
+            nova: saved.nova,
+            organic: saved.organic,
+            menu: saved.menu,
+          }
+        : saved;
+    }
+    if (!clubsCache) return null;
+    for (const store of clubsCache) {
+      const hit = (store.items || []).find((item) => item.upc && String(item.upc).replace(/\D/g, "") === digits);
+      if (!hit) continue;
+      return {
+        fixed: true,
+        club: true,
+        name: (hit.brand ? hit.brand + " " : "") + hit.name,
+        brand: hit.brand,
+        upc: hit.upc,
+        badge: store.name,
+        source: hit.source,
+        calories: hit.calories,
+        protein: hit.protein,
+        serving: hit.serving,
+        ingredients: hit.ingredients,
+        nova: hit.nova,
+        organic: hit.organic,
+        menu: Object.assign({ storeName: store.name, club: true }, hit),
+      };
+    }
+    return null;
+  }
   async function lookupBarcode(raw) {
     const status = document.getElementById("barcode-status");
     const code = String(raw || "").replace(/\D/g, "");
@@ -1600,8 +1990,14 @@
       if (status) status.textContent = "Enter a barcode with at least 8 digits.";
       return;
     }
+    const local = findBarcodeLocal(code);
+    if (local) {
+      applyFoodBase(local);
+      if (status) status.textContent = "Filled from foods saved on this device.";
+      return;
+    }
     if (typeof navigator.onLine === "boolean" && navigator.onLine === false) {
-      if (status) status.textContent = "You're offline. Barcode lookup needs a connection.";
+      if (status) status.textContent = "You're offline. Barcode lookup needs a connection, unless that product was opened here before.";
       return;
     }
     if (status) status.textContent = "Looking up that barcode…";
@@ -1633,12 +2029,20 @@
       ui.foodBase = {
         name: base.name,
         fixed: true,
-        restaurant: base.restaurant || "Menu",
+        club: !!base.club,
+        restaurant: base.club ? "" : base.restaurant || "Menu",
         perCalories: Number(base.calories) || 0,
         perProtein: Number(base.protein) || 0,
         servingLabel: serving,
         units,
         menu: base.menu || null,
+        ingredients: base.ingredients || "",
+        nova: base.nova || 0,
+        organic: !!base.organic,
+        upc: base.upc || "",
+        source: base.source || "",
+        badge: base.badge || "",
+        brand: base.brand || "",
       };
       const name = document.getElementById("food-name");
       const box = document.getElementById("serving-adjust");
@@ -1656,7 +2060,16 @@
         amount.value = remembered && remembered.unit === "each" ? String(remembered.amount) : "1";
       }
       if (box) box.hidden = false;
+      if (base.ingredients) {
+        const ingredientBox = document.getElementById("food-ingredients");
+        if (ingredientBox && !ingredientBox.value) ingredientBox.value = base.ingredients;
+      }
+      if (base.organic) {
+        const organicBox = document.getElementById("food-organic");
+        if (organicBox) organicBox.checked = true;
+      }
       refreshQty();
+      store.rememberCatalog(base);
       return;
     }
     let portions = base.portions;
@@ -1668,7 +2081,24 @@
     const food = { name: base.name, kcal100, pro100, portions: portions || [] };
     const units = unitsFor(food);
     const cached = findCachedFood(food.name);
-    ui.foodBase = { name: food.name, kcal100, pro100, units, nut: (cached && cached.nut) || base.nut || null, ingredients: base.ingredients || "" };
+    ui.foodBase = {
+      name: food.name,
+      kcal100,
+      pro100,
+      units,
+      nut: (cached && cached.nut) || base.nut || null,
+      ingredients: base.ingredients || "",
+      nova: base.nova || (base.nut && base.nut.nova) || 0,
+      organic: !!base.organic,
+      upc: base.upc || "",
+      source: base.source || "",
+      badge: base.badge || "",
+      brand: base.brand || "",
+      calories: base.calories,
+      protein: base.protein,
+      serving: base.serving || "",
+    };
+    store.rememberCatalog(Object.assign({}, base, { kcal100, pro100, portions: portions || [] }));
     if (base.organic) {
       const organicBox = document.getElementById("food-organic");
       if (organicBox) organicBox.checked = true;
@@ -1766,7 +2196,13 @@
           chol: menu.chol,
         }
       : { name: ui.foodBase.name, kcal100: ui.foodBase.kcal100, pro100: ui.foodBase.pro100, nut: ui.foodBase.nut, ingredients: ui.foodBase.ingredients || "" };
-    if (ui.foodBase.fixed) food.restaurant = ui.foodBase.restaurant || "Menu";
+    if (ui.foodBase.fixed) {
+      food.ingredients = ui.foodBase.ingredients || "";
+      food.nova = ui.foodBase.nova || 0;
+      food.organic = !!ui.foodBase.organic;
+      if (ui.foodBase.club) food.club = true;
+      else food.restaurant = ui.foodBase.restaurant || "Menu";
+    }
     const grade = gradeFoodRecord(food, { organic: formOrganic(), ingredients: formIngredients() });
     el.textContent =
       "Grade " +
@@ -1799,6 +2235,7 @@
         protein: round1(ui.foodBase.perProtein * amount),
         organic: formOrganic(),
         ingredients: formIngredients(),
+        nova: ui.foodBase.nova || 0,
         manualNutrients: Object.keys(manual).length ? manual : null,
       };
     }
@@ -2250,6 +2687,43 @@
         ${place && place.source ? `<p class="hint">${esc(place.source)}</p>` : ""}
       </div>`;
     }
+    if (model.food.club || model.food.badge === "USDA" || model.food.badge === "Open Food Facts" || model.food.badge === "Saved") {
+      const food = model.food;
+      const basis = {
+        kcal: food.calories != null ? food.calories : food.kcal100,
+        pro: food.protein != null ? food.protein : food.pro100,
+        fat: food.fat != null ? food.fat : food.nut && food.nut.fat,
+        sat: food.sat != null ? food.sat : food.nut && food.nut.sat,
+        trans: food.trans != null ? food.trans : food.nut && food.nut.trans,
+        carb: food.carb != null ? food.carb : food.nut && food.nut.carb,
+        fiber: food.fiber != null ? food.fiber : food.nut && food.nut.fiber,
+        sugar: food.sugar != null ? food.sugar : food.nut && food.nut.sugar,
+        added: food.added != null ? food.added : food.nut && food.nut.added,
+        na: food.na != null ? food.na : food.nut && food.nut.na,
+        chol: food.chol != null ? food.chol : food.nut && food.nut.chol,
+      };
+      const rows = [
+        ["Calories", basis.kcal, ""],
+        ["Protein", basis.pro, "g"],
+        ["Total fat", basis.fat, "g"],
+        ["Saturated fat", basis.sat, "g"],
+        ["Trans fat", basis.trans, "g"],
+        ["Carbs", basis.carb, "g"],
+        ["Fiber", basis.fiber, "g"],
+        ["Total sugar", basis.sugar, "g"],
+        ["Added sugar", basis.added, "g"],
+        ["Sodium", basis.na, "mg"],
+        ["Cholesterol", basis.chol, "mg"],
+      ];
+      return `<div class="food-detail-inner" data-testid="club-detail">
+        <h3>${esc(food.storeName ? food.storeName + " " : "")}${esc(food.name)}</h3>
+        <p class="hint">${esc(food.serving || "Serving not listed")}${food.badge ? " · " + esc(food.badge) : ""}</p>
+        ${explainBlock(grade)}
+        <div class="nutri-table">${rows.map((row) => `<div class="nutri-line"><span>${row[0]}</span><span>${esc(listed(row[1], row[2]))}</span></div>`).join("")}</div>
+        <p class="hint">Ingredients: ${esc(food.ingredients || "not listed")}</p>
+        <p class="hint">${esc(food.source || "Source not listed")}${food.asOf ? " · " + esc(food.asOf) : ""}</p>
+      </div>`;
+    }
     const per = basisFromCached(model.food);
     const portion = defaultPortion(model.food);
     const scaled = portion.grams ? scaleBasis(per, portion.grams) : null;
@@ -2609,6 +3083,14 @@
             <input id="goal-weight" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Optional" value="${s.weightGoal ? esc(fmtLb(s.weightGoal)) : ""}" data-act="goal-weight" />
           </div>
           <p class="hint">Calorie and protein goals drive the rings. A goal weight draws a line on the weight chart. Leave it blank to hide the line.</p>
+        </section>
+        <section class="settings-card" data-testid="usda-key-card">
+          <h3 style="margin:0 0 8px">USDA FoodData Central</h3>
+          <p class="hint">Live search uses the public DEMO_KEY until you paste your own free key. Get one at <a href="https://api.data.gov/signup/" target="_blank" rel="noopener noreferrer">api.data.gov/signup</a>. It stays in this device’s storage and is not sent anywhere except USDA.</p>
+          <div class="field">
+            <label for="usda-key">API key</label>
+            <input id="usda-key" type="text" autocomplete="off" spellcheck="false" placeholder="DEMO_KEY" value="${esc(s.usdaKey || "")}" data-act="usda-key" />
+          </div>
         </section>
         <section class="settings-card" data-testid="grade-help">
           <h3 style="margin:0 0 8px">How grades work</h3>
@@ -3202,16 +3684,30 @@
           : `<div class="field">
               <label for="food-search">Search foods</label>
               <input id="food-search" placeholder="Chicken, banana, brand name…" autocomplete="off" enterkeyhint="search" />
-              <p class="hint">Common foods are from USDA FoodData Central, with a color grade. Restaurant items are official menu servings. Brand names search Open Food Facts when you are online.</p>
+              <p class="hint">Club foods and restaurants are saved in the app. Common foods are the USDA list on this device. Everything else is looked up live from USDA FoodData Central and Open Food Facts.</p>
             </div>
-            <div class="field">
-              <label for="food-place">Restaurant</label>
-              <select id="food-place" data-act="food-place">
-                <option value="">All restaurants and common foods</option>
-              </select>
+            <div class="field-row">
+              <div class="field">
+                <label for="food-store">Warehouse</label>
+                <select id="food-store" data-act="food-store">
+                  <option value="">Costco and Sam's Club</option>
+                  <option value="costco">Costco</option>
+                  <option value="sams">Sam's Club</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="food-place">Restaurant</label>
+                <select id="food-place" data-act="food-place">
+                  <option value="">All restaurants and common foods</option>
+                </select>
+              </div>
             </div>
+            <div id="club-results" data-testid="club-results"></div>
+            <div id="saved-results" data-testid="saved-results"></div>
             <div id="restaurant-results" data-testid="restaurant-results"></div>
             <div id="usda-results" data-testid="usda-results"></div>
+            <p id="live-status" class="hint" data-testid="live-status"></p>
+            <div id="usda-live-results" data-testid="usda-live-results"></div>
             <p id="brand-status" class="hint" data-testid="brand-status"></p>
             <div id="brand-results" data-testid="brand-results"></div>
             <div id="food-detail" class="food-detail" data-testid="food-detail" hidden></div>
@@ -3294,7 +3790,10 @@
         </div>
       </form>
     `);
-    if (!isEdit) ensureRestaurants().then(() => fillRestaurantFilter()).catch(() => {});
+    if (!isEdit) {
+      ensureRestaurants().then(() => fillRestaurantFilter()).catch(() => {});
+      ensureClubs().catch(() => {});
+    }
   }
 
   function openWeightSheet(date) {
@@ -3540,12 +4039,59 @@
       }
       const source = btn.getAttribute("data-source");
       const index = Number(btn.getAttribute("data-index"));
-      const bucket = source === "restaurant" ? ui.restaurantHits : source === "off" ? ui.offHits : ui.usdaHits;
+      const bucket = source === "restaurant" ? ui.restaurantHits : source === "club" ? ui.clubHits : source === "off" ? ui.offHits : source === "usda-live" ? ui.usdaLiveHits : ui.usdaHits;
       const food = bucket && bucket[index];
       if (food) showFoodDetail({ food, organic: formOrganic(), ingredients: formIngredients() });
       return;
     }
+    if (act === "pick-saved") {
+      const hit = (ui.savedHits || [])[Number(btn.getAttribute("data-index"))];
+      if (!hit) return;
+      if (hit.fixed || hit.menu) {
+        applyFoodBase({
+          fixed: true,
+          club: true,
+          name: hit.name,
+          brand: hit.brand,
+          upc: hit.upc,
+          badge: hit.badge || "Saved",
+          source: hit.source,
+          calories: hit.calories,
+          protein: hit.protein,
+          serving: hit.serving,
+          ingredients: hit.ingredients,
+          nova: hit.nova,
+          organic: hit.organic,
+          menu: hit.menu,
+        });
+      } else {
+        applyFoodBase(hit);
+      }
+      return;
+    }
     if (act === "pick-food") {
+      if (btn.getAttribute("data-source") === "club") {
+        const label = btn.getAttribute("data-name");
+        const hit = (ui.clubHits || []).find((item) => item.storeName + " " + clubTitle(item) === label);
+        if (!hit) return;
+        applyFoodBase({
+          fixed: true,
+          club: true,
+          name: clubTitle(hit),
+          brand: hit.brand,
+          upc: hit.upc,
+          badge: hit.storeName,
+          source: hit.source,
+          calories: hit.calories,
+          protein: hit.protein,
+          serving: hit.serving,
+          ingredients: hit.ingredients,
+          nova: hit.nova,
+          organic: hit.organic,
+          menu: hit,
+        });
+        return;
+      }
       if (btn.getAttribute("data-fixed") === "1") {
         const label = btn.getAttribute("data-name");
         const hit = (ui.restaurantHits || []).find((item) => item.restaurant + " " + item.name === label);
@@ -3793,7 +4339,7 @@
     const el = event.target;
     const act = el.getAttribute && el.getAttribute("data-act");
     if (!act) return;
-    if (act === "food-place") {
+    if (act === "food-place" || act === "food-store") {
       const search = document.getElementById("food-search");
       if (search) scheduleFoodSearch(search.value);
       return;
@@ -3804,6 +4350,11 @@
     }
     if (act === "goal-cal" || act === "goal-pro" || act === "goal-weight") {
       saveGoalsFromInputs();
+      return;
+    }
+    if (act === "usda-key") {
+      store.data.settings.usdaKey = String(el.value || "").trim().slice(0, 80);
+      store.save();
       return;
     }
     if (act === "wo-date") {
@@ -3884,6 +4435,7 @@
           qty: line,
           organic: line ? line.organic : formOrganic(),
           ingredients: line ? line.ingredients : formIngredients(),
+          nova: line && line.nova,
           manualNutrients: manual,
         });
         toast("Food added");

@@ -379,7 +379,7 @@ test.describe("FitTrack PWA", () => {
     const scriptSrc = await page.locator("script[src]").getAttribute("src");
     const iconSrc = await page.locator("img.brand-icon").getAttribute("src");
     expect(manifestHref).toBe("manifest.json");
-    expect(scriptSrc).toBe("app.js?v=11");
+    expect(scriptSrc).toBe("app.js?v=12");
     expect(iconSrc).toBe("icons/icon-192.png");
 
     const pageUrl = page.url();
@@ -408,7 +408,8 @@ test.describe("FitTrack PWA", () => {
     expect(swRes.status()).toBe(200);
     const swText = await swRes.text();
     expect(swText).toContain("./index.html");
-    expect(swText).toContain("fittrack-v11");
+    expect(swText).toContain("fittrack-v12");
+    expect(swText).not.toContain("fittrack-v11");
     expect(swText).not.toContain("fittrack-v10");
     expect(swText).toContain('cache: "no-store"');
     expect(swText).toContain("self.skipWaiting()");
@@ -482,10 +483,10 @@ test.describe("FitTrack PWA", () => {
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(async () => {
       const names = await caches.keys();
-      return names.includes("fittrack-v11") && !names.includes("fittrack-v6");
+      return names.includes("fittrack-v12") && !names.includes("fittrack-v6");
     });
     const names = await page.evaluate(() => caches.keys());
-    expect(names).toContain("fittrack-v11");
+    expect(names).toContain("fittrack-v12");
     expect(names).not.toContain("fittrack-v6");
     const script = await page.evaluate(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL);
     expect(script).toMatch(/\/Fittrack\/sw\.js$/);
@@ -713,7 +714,7 @@ test.describe("FitTrack PWA", () => {
     await page.locator("#food-search").fill("yogurt");
     await expect(page.getByTestId("brand-status")).toContainText(/offline/i);
     await expect(page.getByTestId("usda-results")).toContainText("Yogurt");
-    await page.locator("#food-barcode").fill("012345678905");
+    await page.locator("#food-barcode").fill("999999999999");
     await page.getByRole("button", { name: "Look up" }).click();
     await expect(page.getByTestId("barcode-status")).toContainText(/offline/i);
 
@@ -1161,5 +1162,100 @@ test.describe("FitTrack PWA", () => {
     page.once("dialog", (dialog) => dialog.accept());
     await page.locator("#import-file").setInputFiles(importPath);
     await expect(page.locator("#goal-cal")).toHaveValue("1999");
+  });
+
+  test("searches club foods first, then mocked USDA and Open Food Facts", async ({ page }) => {
+    await page.route("**/api.nal.usda.gov/**", async (route) => {
+      await route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({
+          foods: [
+            {
+              fdcId: 173944,
+              description: "Banana chips, branded test",
+              dataType: "SR Legacy",
+              foodNutrients: [
+                { nutrientName: "Energy", unitName: "KCAL", value: 89 },
+                { nutrientName: "Protein", unitName: "G", value: 1.09 },
+                { nutrientName: "Total lipid (fat)", unitName: "G", value: 0.33 },
+              ],
+              servingSize: 100,
+              servingSizeUnit: "g",
+            },
+          ],
+        }),
+      });
+    });
+    await page.route("**/world.openfoodfacts.org/**", async (route) => {
+      const url = route.request().url();
+      if (url.includes("/product/")) {
+        await route.fulfill({
+          contentType: "application/json",
+          body: JSON.stringify({
+            status: 1,
+            product: {
+              code: "850064303056",
+              product_name: "Chocolate Chip Cookie Dough",
+              brands: "David",
+              serving_size: "1 bar (62 g)",
+              serving_quantity: 62,
+              ingredients_text: "milk protein isolate, collagen, whey protein concentrate, sucralose",
+              nutriments: { "energy-kcal_serving": 150, proteins_serving: 28, fat_serving: 2 },
+            },
+          }),
+        });
+        return;
+      }
+      await route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({
+          products: [
+            {
+              code: "850064303056",
+              product_name: "Chocolate Chip Cookie Dough",
+              brands: "David",
+              serving_size: "1 bar (62 g)",
+              serving_quantity: 62,
+              ingredients_text: "milk protein isolate, collagen, sucralose",
+              nutriments: { "energy-kcal_serving": 150, proteins_serving: 28 },
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.goto("/Fittrack/");
+    await page.getByRole("tab", { name: "Settings" }).click();
+    await expect(page.getByTestId("usda-key-card")).toContainText("api.data.gov/signup");
+    await page.locator("#usda-key").fill("TEST_KEY");
+
+    await page.getByRole("tab", { name: "Today" }).click();
+    await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.locator("#food-store").selectOption("costco");
+    await page.locator("#food-search").fill("david blueberry");
+    const club = page.getByTestId("club-results");
+    await expect(club).toContainText("David Protein Bar, Blueberry Pie");
+    await expect(club).toContainText("150");
+    await expect(club.getByTestId("grade-pill").first()).toBeVisible();
+    await club.getByRole("button", { name: "Details" }).click();
+    const detail = page.getByTestId("club-detail");
+    await expect(detail).toContainText("28");
+    await expect(detail).toContainText("maltitol");
+    await expect(detail).toContainText("not listed");
+    await expect(detail.getByTestId("grade-explain")).toBeVisible();
+    await page.locator("#food-search").fill("rotisserie chicken");
+    await expect(page.getByTestId("club-results")).toContainText("Seasoned Rotisserie Chicken");
+    await page.getByTestId("club-results").getByRole("button", { name: "Details" }).click();
+    await expect(page.getByTestId("club-detail")).toContainText("sodium phosphate");
+    await page.locator("#food-store").selectOption("sams");
+    await expect(page.getByTestId("club-results")).toContainText("Member");
+    await page.locator("#food-store").selectOption("");
+    await page.locator("#food-search").fill("banana");
+    await expect(page.getByTestId("usda-live-results")).toContainText("Banana chips, branded test");
+    await expect(page.getByTestId("usda-live-results")).toContainText("USDA");
+    await page.locator("#food-barcode").fill("850064303056");
+    await page.getByRole("button", { name: "Look up" }).click();
+    await expect(page.locator("#food-name")).toHaveValue(/David/);
+    await expect(page.locator("#food-cal")).toHaveValue("150");
   });
 });
