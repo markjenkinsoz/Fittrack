@@ -248,6 +248,7 @@
       ["carb", "fat", "fiber"].forEach((key) => {
         if (food[key] != null && food[key] !== "") item[key] = numOrZero(food[key]);
       });
+      if (food.meal) item.meal = String(food.meal).slice(0, 20);
       if (food.recipeServings) item.recipeServings = Math.max(1, Math.round(numOrZero(food.recipeServings)));
       if (food.loggedServings) item.loggedServings = numOrZero(food.loggedServings);
       this.data.days[date].foods.push(item);
@@ -1411,7 +1412,10 @@
               (index.shards || []).map((shard) =>
                 fetch("./data/foods/" + shard + ".json").then((res) => {
                   if (!res.ok) throw new Error("shard");
-                  return res.json();
+                  return res.json().then((data) => {
+                    data.shard = shard;
+                    return data;
+                  });
                 })
               )
             ),
@@ -1437,6 +1441,7 @@
                 portions,
                 nut: decodeNutrition(nutritionByName[row[0]]),
                 hay: String(row[0]).toLowerCase(),
+                common: part.shard === "common",
               };
               list.push(food);
               byName.set(food.hay, food);
@@ -1444,6 +1449,7 @@
           });
           foodsCache = list;
           foodByName = byName;
+          cacheFoodPack(list);
           return list;
         })
         .catch((err) => {
@@ -1476,17 +1482,31 @@
     return plansLoading;
   }
 
+  const SEARCH_WORDS = {
+    egg: ["egg", "eggs"],
+    eggs: ["egg", "eggs"],
+    banana: ["banana", "bananas"],
+    bananas: ["banana", "bananas"],
+    oatmeal: ["oatmeal", "oat", "oats"],
+    oats: ["oatmeal", "oat", "oats"],
+    oat: ["oatmeal", "oat", "oats"],
+  };
+  function tokenAlts(token) {
+    return SEARCH_WORDS[token] || [token];
+  }
   function searchFoods(query, list) {
     const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
     if (!tokens.length || !list) return [];
     const hits = [];
     for (const food of list) {
-      if (!tokens.every((token) => food.hay.includes(token))) continue;
+      if (!tokens.every((token) => tokenAlts(token).some((alt) => food.hay.includes(alt)))) continue;
       let score = 0;
-      if (food.hay.startsWith(tokens[0])) score += 4;
-      const words = food.hay.split(/[^a-z0-9]+/);
-      if (tokens.every((token) => words.includes(token))) score += 2;
+      const words = food.hay.split(/[^a-z0-9]+/).filter(Boolean);
+      if (tokenAlts(tokens[0]).some((alt) => food.hay.startsWith(alt))) score += 6;
+      if (tokens.every((token) => tokenAlts(token).some((alt) => words.includes(alt)))) score += 4;
       const asks = tokens.join(" ");
+      if (food.hay === asks || food.hay.startsWith(asks + " ") || food.hay.startsWith(asks + ",")) score += 8;
+      if (food.common) score += 2;
       if (/\bns as to\b/.test(food.hay) && !asks.includes("ns")) score -= 4;
       if (/with cheese|with meat|with vegetable/.test(food.hay) && !/cheese|meat|vegetable/.test(asks)) score -= 3;
       if (/fast food|restaurant/.test(food.hay) && !/restaurant|fast/.test(asks)) score -= 1;
@@ -1496,7 +1516,7 @@
       hits.push({ food, score });
     }
     hits.sort((a, b) => b.score - a.score || a.food.name.localeCompare(b.food.name));
-    return hits.slice(0, 8).map((hit) => hit.food);
+    return hits.slice(0, 12).map((hit) => hit.food);
   }
 
   function productToBase(product) {
@@ -1573,7 +1593,11 @@
     units.push({ key: "oz", label: "oz", gramsEach: GRAMS_PER_OZ });
     const cup = (food.portions || []).find((portion) => /\bcups?\b/i.test(portion.label) && !/fl oz/i.test(portion.label));
     const floz = (food.portions || []).find((portion) => /fl oz/i.test(portion.label));
+    const tbsp = (food.portions || []).find((portion) => /\btbsp\b|tablespoon/i.test(portion.label) && portion.grams > 0);
+    const scoop = (food.portions || []).find((portion) => /scoop/i.test(portion.label) && portion.grams > 0);
     if (cup && cup.grams > 0) units.push({ key: "cup", label: "cup", gramsEach: cup.grams });
+    if (tbsp) units.push({ key: "tbsp", label: "tbsp", gramsEach: tbsp.grams });
+    if (scoop) units.push({ key: "scoop", label: "scoop", gramsEach: scoop.grams });
     if (floz && floz.grams > 0) units.push({ key: "floz", label: "fl oz", gramsEach: floz.grams });
     else if (cup && cup.grams > 0 && /milk|juice|broth|beverage|drink|coffee|tea|water|wine|beer|soda|egg white/i.test(food.name || "")) {
       units.push({ key: "floz", label: "fl oz", gramsEach: cup.grams / 8 });
@@ -1587,6 +1611,8 @@
     if (unit.key === "oz") return trimAmount(amount) + " oz";
     if (unit.key === "floz") return trimAmount(amount) + " fl oz";
     if (unit.key === "cup") return trimAmount(amount) + " cup";
+    if (unit.key === "tbsp") return trimAmount(amount) + " tbsp";
+    if (unit.key === "scoop") return trimAmount(amount) + " scoop";
     return trimAmount(amount) + " × " + unit.label;
   }
   function trimAmount(amount) {
@@ -1621,7 +1647,9 @@
       ${food.badge ? `<span class="tag">${esc(food.badge)}</span>` : ""}
       <span class="hit-top"><span class="name">${esc(food.name)}</span>${pill}</span>
       <span class="meta">${esc(portion.label)} · ${esc(portion.grams)} g · ${fmtNum(calories)} cal · ${fmtNum(protein, 1)} g</span>
-    </button>${info}</div>`;
+    </button><button type="button" class="btn primary slim add-hit" data-act="log-default" aria-label="Quick add"
+      data-name="${esc(food.name)}" data-cal="${esc(calories)}" data-pro="${esc(protein)}"
+      data-grams="${esc(portion.grams)}" data-serving="${esc(portion.label)}">+</button>${info}</div>`;
   }
 
   let searchTimer = 0;
@@ -1629,6 +1657,8 @@
   let usdaSeq = 0;
   function scheduleFoodSearch(value) {
     const query = String(value || "").trim();
+    const recents = document.getElementById("sheet-recents");
+    if (recents) recents.hidden = query.length > 0;
     renderClubMatches(query);
     renderSavedMatches(query);
     renderUsdaMatches(query);
@@ -2185,16 +2215,79 @@
     return "Read " + code + ". No product matched saved foods, Open Food Facts, or USDA. Type the food name in search, or add it by hand.";
   }
   async function lookupOffBarcode(code) {
-    const url =
+    const urls = [
       "https://world.openfoodfacts.org/api/v2/product/" +
-      encodeURIComponent(code) +
-      ".json?fields=code,product_name,brands,nutriments,serving_size,serving_quantity,ingredients_text,nova_group,labels_tags,status&" +
-      OFF_QUERY;
-    const res = await fetch(url, { headers: { Accept: "application/json" } });
-    if (!res.ok) throw new Error("barcode");
-    const data = await res.json();
-    if (!data || data.status === 0) return null;
-    return productToBase(data.product);
+        encodeURIComponent(code) +
+        ".json?fields=code,product_name,brands,nutriments,serving_size,serving_quantity,ingredients_text,nova_group,labels_tags,status&" +
+        OFF_QUERY,
+      "https://world.openfoodfacts.org/api/v0/product/" + encodeURIComponent(code) + ".json",
+    ];
+    let sawResponse = false;
+    let sawError = false;
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, { headers: { Accept: "application/json" } });
+        if (!res.ok) {
+          sawError = true;
+          continue;
+        }
+        sawResponse = true;
+        const data = await res.json();
+        if (!data || data.status === 0 || !data.product) continue;
+        const base = productToBase(data.product);
+        if (base) return base;
+      } catch (err) {
+        sawError = true;
+      }
+    }
+    if (!sawResponse && sawError) throw new Error("barcode");
+    return null;
+  }
+  function cacheFoodPack(list) {
+    if (!window.indexedDB || !list || !list.length) return;
+    const req = indexedDB.open("fittrack-foods", 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains("pack")) db.createObjectStore("pack");
+    };
+    req.onsuccess = () => {
+      const db = req.result;
+      const tx = db.transaction("pack", "readwrite");
+      tx.objectStore("pack").put(
+        list.map((food) => ({
+          name: food.name,
+          kcal100: food.kcal100,
+          pro100: food.pro100,
+          portions: food.portions,
+          hay: food.hay,
+          common: !!food.common,
+        })),
+        "list"
+      );
+      tx.oncomplete = () => db.close();
+    };
+  }
+  function mealForNow(now = new Date()) {
+    const hour = now.getHours();
+    if (hour < 11) return "breakfast";
+    if (hour < 15) return "lunch";
+    if (hour < 21) return "dinner";
+    return "snack";
+  }
+  function mealLabel(id) {
+    return { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snacks" }[id] || "Logged";
+  }
+  function showInlineLabel(code) {
+    offerLabelSave(true);
+    const form = document.getElementById("label-form");
+    if (!form) return;
+    form.hidden = false;
+    const hidden = form.querySelector('[name="code"]');
+    const key = canonicalUpc(code) || String(code || "").replace(/\D/g, "");
+    if (hidden) hidden.value = key;
+    const note = form.querySelector("[data-label-code]");
+    if (note) note.textContent = "Scanned " + key + ". Enter the label so the next scan finds it.";
+    form.scrollIntoView({ block: "nearest" });
   }
   async function lookupUsdaBarcode(code) {
     const url =
@@ -2239,8 +2332,8 @@
       return;
     }
     if (typeof navigator.onLine === "boolean" && navigator.onLine === false) {
-      if (status) status.textContent = "Read " + shown + ". You're offline, and that code is not in the saved foods. Type the name or add it by hand.";
-      offerLabelSave(true);
+      if (status) status.textContent = "Read " + shown + ". You're offline, and that code is not in the saved foods. Add it from the label below.";
+      showInlineLabel(shown);
       setBarcodeDebug(tried);
       return;
     }
@@ -2285,7 +2378,7 @@
         ? "Read " + shown + ". The product databases did not answer. Type the name or add it by hand."
         : barcodeMissMessage(shown);
     }
-    offerLabelSave(true);
+    showInlineLabel(shown);
     setBarcodeDebug(tried);
   }
   function offerLabelSave(show) {
@@ -2296,7 +2389,8 @@
   function applyFoodBase(base) {
     if (base.fixed) {
       const serving = base.serving || "1 serving";
-      const units = [{ key: "each", label: serving, gramsEach: 0 }];
+      const gramsEach = Number(base.grams) || 0;
+      const units = [{ key: /scoop/i.test(serving) ? "scoop" : "each", label: serving, gramsEach }];
       ui.foodBase = {
         name: base.name,
         fixed: true,
@@ -2491,7 +2585,7 @@
     if (ui.foodBase.fixed) {
       const menu = ui.foodBase.menu || {};
       const manual = {};
-      ["fat", "sat", "trans", "carb", "fiber", "sugar", "na", "chol"].forEach((key) => {
+      ["fat", "sat", "trans", "carb", "fiber", "sugar", "na", "chol", "ca", "fe", "k"].forEach((key) => {
         const n = Number(menu[key]);
         if (Number.isFinite(n)) manual[key] = round1(n * amount);
       });
@@ -2501,7 +2595,7 @@
         unit: unit.key,
         unitLabel: unit.label,
         quantityLabel: quantityLabel(amount, unit),
-        grams: 0,
+        grams: unit.gramsEach ? round1(unit.gramsEach * amount) : 0,
         calories: Math.round(ui.foodBase.perCalories * amount),
         protein: round1(ui.foodBase.perProtein * amount),
         organic: formOrganic(),
@@ -3791,11 +3885,33 @@
       </div>
       ${
         foods.length
-          ? `<div class="food-list" data-testid="food-list">${foods
-              .map(
-                (food) => `
+          ? `<div class="food-list" data-testid="food-list">${groupFoodRows(foods)}</div>`
+          : `<div class="empty" data-testid="food-empty"><strong>No food logged</strong>Add a meal or use a quick-add favorite.</div>`
+      }
+      <div style="height:12px"></div>
+      <button type="button" class="btn primary" data-act="add-food">+ Add food</button>
+    `;
+  }
+  function groupFoodRows(foods) {
+    const order = ["breakfast", "lunch", "dinner", "snack", ""];
+    const groups = {};
+    foods.forEach((food) => {
+      const key = food.meal && order.indexOf(food.meal) >= 0 ? food.meal : "";
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(food);
+    });
+    const keys = order.filter((key) => groups[key] && groups[key].length);
+    return keys
+      .map((key) => {
+        const heading = keys.length === 1 && key === "" ? "" : `<h3 class="meal-label">${esc(mealLabel(key))}</h3>`;
+        return heading + groups[key].map(foodRowHtml).join("");
+      })
+      .join("");
+  }
+  function foodRowHtml(food) {
+    return `
             <div class="food-row" data-id="${esc(food.id)}">
-              <div>
+              <button type="button" class="food-main" data-act="edit-food" data-id="${esc(food.id)}">
                 <div class="name">${esc(food.name)}</div>
                 ${
                   food.items && food.items.length
@@ -3810,7 +3926,7 @@
                       : ""
                 }
                 <div class="meta">${fmtNum(food.calories)} cal · ${fmtNum(food.protein, 1)} g protein${food.organic ? " · Organic" : ""}${food.loggedServings ? " · " + fmtNum(food.loggedServings, 2) + " serving" + (Number(food.loggedServings) === 1 ? "" : "s") : ""}</div>
-              </div>
+              </button>
               <div class="food-actions">
                 ${foodGradeButton(food)}
                 <button type="button" class="icon-btn" data-act="toggle-fav" data-id="${esc(food.id)}"
@@ -3821,14 +3937,7 @@
                 <button type="button" class="icon-btn" data-act="edit-food" data-id="${esc(food.id)}" aria-label="Edit ${esc(food.name)}">✎</button>
                 <button type="button" class="icon-btn" data-act="delete-food" data-id="${esc(food.id)}" aria-label="Delete ${esc(food.name)}">✕</button>
               </div>
-            </div>`
-              )
-              .join("")}</div>`
-          : `<div class="empty" data-testid="food-empty"><strong>No food logged</strong>Add a meal or use a quick-add favorite.</div>`
-      }
-      <div style="height:12px"></div>
-      <button type="button" class="btn primary" data-act="add-food">+ Add food</button>
-    `;
+            </div>`;
   }
 
   function formatSets(sets) {
@@ -4737,9 +4846,21 @@
         isEdit
           ? ""
           : `<div class="field">
+              <div class="seg meal-picker" data-testid="meal-picker" role="group" aria-label="Meal">
+                ${["breakfast", "lunch", "dinner", "snack"]
+                  .map(
+                    (id) =>
+                      `<button type="button" data-act="meal-slot" data-meal="${id}" aria-pressed="${(ui.meal || mealForNow()) === id}">${mealLabel(id)}</button>`
+                  )
+                  .join("")}
+              </div>
               <label for="food-search">Search foods</label>
-              <input id="food-search" placeholder="Chicken, banana, brand name…" autocomplete="off" enterkeyhint="search" />
-              <p class="hint">Club foods and restaurants are saved in the app. Common foods are the USDA list on this device. Everything else is looked up live from USDA FoodData Central and Open Food Facts.</p>
+              <div class="search-row">
+                <input id="food-search" placeholder="Eggs, chicken breast, banana…" autocomplete="off" enterkeyhint="search" />
+                <button type="button" class="btn secondary slim" data-act="scan-barcode" aria-label="Scan barcode">Scan</button>
+              </div>
+              <div id="sheet-recents" data-testid="sheet-recents"></div>
+              <p class="hint">Recent foods are on this phone. USDA foods on this device appear as you type. Brand results fill in underneath.</p>
             </div>
             <div class="field-row">
               <div class="field">
@@ -4773,11 +4894,27 @@
                 <input id="food-barcode" inputmode="numeric" autocomplete="off" placeholder="Type or scan" />
               </div>
               <button type="button" class="btn secondary slim" data-act="lookup-barcode">Look up</button>
-              <button type="button" class="btn secondary slim" data-act="scan-barcode">Scan barcode</button>
               <label class="btn secondary slim">Photo<input id="barcode-photo" data-testid="barcode-photo" type="file" accept="image/*" capture="environment" hidden /></label>
             </div>
             <p id="barcode-status" class="hint" data-testid="barcode-status"></p>
             <button type="button" class="btn secondary" id="add-from-label" data-act="add-from-label" data-testid="add-from-label" hidden>Add from label</button>
+            <form id="label-form" class="stack" data-mode="scan" hidden>
+              <p class="hint" data-label-code></p>
+              <input type="hidden" name="code" value="" />
+              <div class="field"><label>Name</label><input name="name" maxlength="140" /></div>
+              <div class="field"><label>Serving size</label><input name="serving" maxlength="80" /></div>
+              <div class="field-row">
+                <div class="field"><label>Calories</label><input name="calories" type="number" min="0" step="1" /></div>
+                <div class="field"><label>Protein (g)</label><input name="protein" type="number" min="0" step="0.1" /></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label>Carbs (g)</label><input name="carb" type="number" min="0" step="0.1" /></div>
+                <div class="field"><label>Fat (g)</label><input name="fat" type="number" min="0" step="0.1" /></div>
+              </div>
+              <div class="field"><label>Fiber (g)</label><input name="fiber" type="number" min="0" step="0.1" /></div>
+              <div class="field"><label>Ingredients (optional)</label><textarea name="ingredients" rows="2"></textarea></div>
+              <button type="submit" class="btn primary">Save label</button>
+            </form>
             <details class="barcode-debug">
               <summary>Scan details</summary>
               <pre id="barcode-debug" data-testid="barcode-debug"></pre>
@@ -4797,7 +4934,11 @@
           <div class="field-row">
             <div class="field">
               <label for="food-servings">Amount</label>
-              <input id="food-servings" type="number" inputmode="decimal" min="0" step="any" value="1" disabled />
+              <div class="qty-step">
+                <button type="button" class="btn secondary" data-act="qty-step" data-dir="-1" aria-label="Less">−</button>
+                <input id="food-servings" type="number" inputmode="decimal" min="0" step="any" value="1" disabled />
+                <button type="button" class="btn secondary" data-act="qty-step" data-dir="1" aria-label="More">+</button>
+              </div>
             </div>
             <div class="field">
               <label for="food-unit">Unit</label>
@@ -4861,9 +5002,35 @@
       </form>
     `);
     if (!isEdit) {
+      ui.meal = ui.meal || mealForNow();
+      renderSheetRecents();
       ensureRestaurants().then(() => fillRestaurantFilter()).catch(() => {});
       ensureClubs().catch(() => {});
     }
+  }
+  function renderSheetRecents() {
+    const box = document.getElementById("sheet-recents");
+    if (!box) return;
+    const favIds = new Set(store.data.favorites.map((item) => item.name.toLowerCase()));
+    const merged = [];
+    const seen = new Set();
+    store.data.favorites.concat(store.data.recents).forEach((item) => {
+      const key = String(item.name || "").toLowerCase();
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      merged.push(item);
+    });
+    if (!merged.length) {
+      box.innerHTML = "";
+      return;
+    }
+    box.innerHTML = `<div class="chip-row">${merged
+      .slice(0, 8)
+      .map(
+        (item) =>
+          `<button type="button" class="chip ${favIds.has(item.name.toLowerCase()) ? "fav" : ""}" data-act="quick-add" data-name="${esc(item.name)}" data-calories="${esc(item.calories)}" data-protein="${esc(item.protein)}"><span class="name">${esc(item.name)}</span><span class="meta">${fmtNum(item.calories)} cal</span></button>`
+      )
+      .join("")}</div>`;
   }
 
   function openWeightSheet(date) {
@@ -5093,6 +5260,7 @@
         fiber: src && src.fiber,
         recipeServings: src && src.recipeServings,
         loggedServings: src && src.recipeServings ? 1 : src && src.loggedServings,
+        meal: ui.meal || mealForNow(),
       });
       render();
       toast("Added " + name);
@@ -5352,8 +5520,47 @@
       return;
     }
     if (act === "add-from-label") {
+      const form = document.getElementById("label-form");
+      if (form && form.closest("#sheet")) {
+        showInlineLabel((document.getElementById("food-barcode") || {}).value || (form.querySelector('[name="code"]') || {}).value || "");
+        return;
+      }
       const code = (document.getElementById("food-barcode") || {}).value || "";
       openLabelEditor(code, "scan");
+      return;
+    }
+    if (act === "meal-slot") {
+      ui.meal = btn.getAttribute("data-meal") || mealForNow();
+      document.querySelectorAll("[data-act='meal-slot']").forEach((item) => {
+        item.setAttribute("aria-pressed", item.getAttribute("data-meal") === ui.meal ? "true" : "false");
+      });
+      return;
+    }
+    if (act === "qty-step") {
+      const input = document.getElementById("food-servings");
+      if (!input || input.disabled) return;
+      const dir = Number(btn.getAttribute("data-dir"));
+      const next = Math.max(0.25, Math.round(((Number(input.value) || 1) + (dir === -1 ? -1 : 1)) * 4) / 4);
+      input.value = String(next);
+      refreshQty();
+      return;
+    }
+    if (act === "log-default") {
+      store.addFood(ui.date, {
+        name: btn.getAttribute("data-name"),
+        calories: btn.getAttribute("data-cal"),
+        protein: btn.getAttribute("data-pro"),
+        meal: ui.meal || mealForNow(),
+        qty: {
+          amount: 1,
+          unit: "each",
+          unitLabel: btn.getAttribute("data-serving") || "",
+          quantityLabel: btn.getAttribute("data-serving") || "1 serving",
+          grams: Number(btn.getAttribute("data-grams")) || 0,
+        },
+      });
+      toast("Added " + (btn.getAttribute("data-name") || "food"));
+      render();
       return;
     }
     if (act === "edit-label") {
@@ -5706,6 +5913,7 @@
           ingredients: formIngredients(),
           recipeServings: yieldN,
           loggedServings: logN,
+          meal: ui.meal || mealForNow(),
         });
         toast("Meal added");
       } else {
@@ -5726,6 +5934,7 @@
           ingredients: line ? line.ingredients : formIngredients(),
           nova: line && line.nova,
           manualNutrients: manual,
+          meal: ui.meal || mealForNow(),
         });
         toast("Food added");
       }
@@ -5822,6 +6031,23 @@
       const stage = event.target.closest(".demo-stage");
       if (!stage) return;
       framePointer = { x: event.clientX, y: event.clientY, stage };
+    });
+    let rowSwipe = null;
+    document.addEventListener("pointerdown", (event) => {
+      const row = event.target.closest && event.target.closest(".food-row");
+      if (!row || event.target.closest(".food-actions")) return;
+      rowSwipe = { x: event.clientX, y: event.clientY, row };
+    });
+    document.addEventListener("pointerup", (event) => {
+      if (!rowSwipe) return;
+      const start = rowSwipe;
+      rowSwipe = null;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (dx < -72 && Math.abs(dx) > Math.abs(dy)) {
+        const del = start.row.querySelector('[data-act="delete-food"]');
+        if (del) del.click();
+      }
     });
     document.addEventListener("pointerup", (event) => {
       if (!framePointer) return;
