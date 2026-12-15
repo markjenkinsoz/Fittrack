@@ -379,7 +379,7 @@ test.describe("FitTrack PWA", () => {
     const scriptSrc = await page.locator("script[src]").getAttribute("src");
     const iconSrc = await page.locator("img.brand-icon").getAttribute("src");
     expect(manifestHref).toBe("manifest.json");
-    expect(scriptSrc).toBe("app.js?v=13");
+    expect(scriptSrc).toBe("app.js?v=14");
     expect(iconSrc).toBe("icons/icon-192.png");
 
     const pageUrl = page.url();
@@ -408,7 +408,8 @@ test.describe("FitTrack PWA", () => {
     expect(swRes.status()).toBe(200);
     const swText = await swRes.text();
     expect(swText).toContain("./index.html");
-    expect(swText).toContain("fittrack-v13");
+    expect(swText).toContain("fittrack-v14");
+    expect(swText).not.toContain("fittrack-v13");
     expect(swText).not.toContain("fittrack-v12");
     expect(swText).not.toContain("fittrack-v11");
     expect(swText).not.toContain("fittrack-v10");
@@ -484,10 +485,10 @@ test.describe("FitTrack PWA", () => {
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(async () => {
       const names = await caches.keys();
-      return names.includes("fittrack-v13") && !names.includes("fittrack-v6");
+      return names.includes("fittrack-v14") && !names.includes("fittrack-v6");
     });
     const names = await page.evaluate(() => caches.keys());
-    expect(names).toContain("fittrack-v13");
+    expect(names).toContain("fittrack-v14");
     expect(names).not.toContain("fittrack-v6");
     const script = await page.evaluate(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL);
     expect(script).toMatch(/\/Fittrack\/sw\.js$/);
@@ -1350,5 +1351,181 @@ test.describe("FitTrack PWA", () => {
     });
     await page.getByRole("button", { name: "Scan barcode" }).click();
     await expect(page.getByTestId("scan-status")).toContainText("permission was denied");
+  });
+
+  test("shows today's Return to Strength session and keeps the done check", async ({ page }) => {
+    await page.goto("/Fittrack/");
+    const plan = page.getByTestId("return-plan");
+    await expect(plan).toContainText("Week 1");
+    await expect(plan).toContainText("Recumbent bike");
+    await expect(plan).toContainText("Half-kneeling hip flexor stretch");
+    await expect(plan).toContainText("Figure-4 stretch");
+    await expect(page.getByTestId("protein-left")).toContainText(/protein still left today/);
+    await expect(page.getByTestId("macro-totals")).toContainText("Carbs");
+    await plan.locator('[data-act="plan-done"]').check();
+    await page.reload();
+    await expect(page.getByTestId("return-plan").locator('[data-act="plan-done"]')).toBeChecked();
+
+    await page.getByRole("tab", { name: "Workouts" }).click();
+    await page.getByTestId("open-return").click();
+    await expect(page.getByRole("button", { name: /Mon · Strength A/ }).first()).toBeVisible();
+    await expect(page.locator("body")).toContainText("Christmas Day");
+    await page.getByRole("button", { name: /2026-12-14/ }).click();
+    await expect(page.getByTestId("return-day")).toContainText("Monday · Strength A · Lower body");
+    await expect(page.locator(".plan-ex").first()).toContainText("Goblet squat");
+    await expect(page.locator(".plan-ex").first()).toContainText("2 × 8");
+    await expect(page.locator(".plan-ex").first()).toContainText("RPE 5, heels down");
+    await page.getByRole("button", { name: "Back to the plan" }).click();
+    await page.getByRole("button", { name: /2026-12-15/ }).click();
+    const bike = page.locator(".plan-ex", { hasText: "Recumbent bike" });
+    await expect(bike.getByTestId("exercise-timer")).toContainText("20:00");
+  });
+
+  test("saves an unknown barcode and finds every form of that code", async ({ page }) => {
+    await page.route("**/world.openfoodfacts.org/**", async (route) => {
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify({ status: 0 }) });
+    });
+    await page.route("**/api.nal.usda.gov/**", async (route) => {
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify({ foods: [] }) });
+    });
+    await page.goto("/Fittrack/");
+    await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.locator("#food-barcode").fill("011111111117");
+    await page.getByRole("button", { name: "Look up" }).click();
+    await expect(page.getByTestId("add-from-label")).toBeVisible();
+    await page.getByTestId("add-from-label").click();
+    await page.locator('form#label-form input[name="name"]').fill("Corner store egg whites");
+    await page.locator('form#label-form input[name="serving"]').fill("3 Tbsp (46 g)");
+    await page.locator('form#label-form input[name="calories"]').fill("50");
+    await page.locator('form#label-form input[name="protein"]').fill("6");
+    await page.locator('form#label-form input[name="carb"]').fill("1");
+    await page.locator('form#label-form input[name="fat"]').fill("0");
+    await page.locator('form#label-form input[name="fiber"]').fill("0");
+    await page.locator('form#label-form textarea[name="ingredients"]').fill("egg whites");
+    await page.getByRole("button", { name: "Save label" }).click();
+    await expect(page.locator("#food-name")).toHaveValue("Corner store egg whites");
+    await expect(page.locator("#food-cal")).toHaveValue("50");
+    await page.getByRole("button", { name: "Cancel" }).click();
+
+    await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.locator("#food-barcode").fill("00011111111117");
+    await page.getByRole("button", { name: "Look up" }).click();
+    await expect(page.locator("#food-name")).toHaveValue("Corner store egg whites");
+    await expect(page.getByTestId("barcode-status")).toContainText("saved on this device");
+    await page.getByRole("button", { name: "Cancel" }).click();
+
+    await page.getByRole("tab", { name: "Settings" }).click();
+    await expect(page.getByTestId("label-foods")).toContainText("Corner store egg whites");
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Delete Corner store egg whites" }).click();
+    await expect(page.getByTestId("label-foods")).toHaveCount(0);
+  });
+
+  test("copies yesterday and repeats one meal onto today", async ({ page }) => {
+    await page.goto("/Fittrack/");
+    await page.getByRole("button", { name: "Previous day" }).click();
+    await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.locator("#food-name").fill("Yesterday oats");
+    await page.locator("#food-cal").fill("180");
+    await page.locator("#food-pro").fill("6");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { name: "Next day" }).click();
+    await page.getByTestId("copy-yesterday").click();
+    await expect(page.getByTestId("food-list")).toContainText("Yesterday oats");
+    await page.getByRole("button", { name: "Repeat" }).click();
+    await expect(page.getByTestId("food-list").locator(".food-row")).toHaveCount(2);
+  });
+
+  test("estimates targets only after they are saved, and hints the next rep", async ({ page }) => {
+    const today = dateKey();
+    const days = {};
+    const weights = {};
+    const workouts = [
+      {
+        id: "w-easy",
+        date: addDays(today, -2),
+        rpe: "right",
+        notes: "Strength",
+        createdAt: 1,
+        updatedAt: 1,
+        exercises: [
+          {
+            id: "ex-goblet",
+            name: "Goblet squat",
+            target: "3 × 6–8",
+            sets: [{ id: "set-goblet", reps: 6, weight: 25 }],
+          },
+        ],
+      },
+    ];
+    for (let i = 20; i >= 0; i--) {
+      const key = addDays(today, -i);
+      days[key] = { foods: [{ id: "f" + i, name: "Oats", calories: 2000 + i, protein: 140, createdAt: 1 }] };
+      weights[key] = { lb: 190 - (20 - i) * 0.2, note: "", updatedAt: 1 };
+    }
+    await page.addInitScript((payload) => localStorage.setItem("fittrack-v1", JSON.stringify(payload)), {
+      version: 1,
+      settings: { calorieGoal: 2200, proteinGoal: 160 },
+      days,
+      favorites: [],
+      recents: [],
+      exerciseNames: ["Goblet squat"],
+      workouts,
+      weights,
+    });
+    await page.goto("/Fittrack/");
+    await page.getByRole("tab", { name: "Weight" }).click();
+    const card = page.getByTestId("target-estimate");
+    await expect(card).toContainText("Estimate only");
+    await expect(page.locator("#goal-cal")).toHaveCount(0);
+    const suggested = Number(await page.locator("#est-cal").inputValue());
+    await page.locator("#est-cal").fill(String(suggested + 30));
+    await page.getByRole("button", { name: "Save these targets" }).click();
+    await page.getByRole("tab", { name: "Settings" }).click();
+    await expect(page.locator("#goal-cal")).toHaveValue(String(suggested + 30));
+
+    await page.getByRole("tab", { name: "Workouts" }).click();
+    await page.getByRole("button", { name: "Start workout" }).click();
+    await page.locator("#start-wo-form").getByRole("button", { name: "Start" }).click();
+    await page.getByRole("button", { name: "+ Add exercise" }).click();
+    await page.locator("#ex-name").fill("Goblet squat");
+    await page.locator("#ex-form").getByRole("button", { name: "Add" }).click();
+    await expect(page.getByTestId("overload-hint")).toContainText("Estimate");
+    await expect(page.getByTestId("overload-hint")).toContainText("7 reps");
+    await expect(page.getByTestId("pr-line")).toContainText("25");
+    await page.getByRole("button", { name: "+ Add set" }).click();
+    await expect(page.getByTestId("rest-timer").getByRole("button", { name: "Pause" })).toBeVisible();
+  });
+
+  test("restores a daily snapshot and exports a CSV", async ({ page }) => {
+    await page.goto("/Fittrack/");
+    await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.locator("#food-name").fill("Snapshot oats");
+    await page.locator("#food-cal").fill("150");
+    await page.locator("#food-pro").fill("5");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("tab", { name: "Settings" }).click();
+    await expect(page.getByTestId("snapshot-list")).toContainText("Daily snapshot", { timeout: 8000 });
+    await page.getByRole("tab", { name: "Today" }).click();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Delete Snapshot oats" }).click();
+    await expect(page.getByTestId("food-empty")).toBeVisible();
+    await page.getByRole("tab", { name: "Settings" }).click();
+    await expect(page.getByTestId("snapshot-list")).toContainText("Before a later save");
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Restore" }).first().click();
+    await page.getByRole("tab", { name: "Today" }).click();
+    await expect(page.getByTestId("food-list")).toContainText("Snapshot oats");
+
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("tab", { name: "Settings" }).click();
+    await page.getByTestId("export-csv").click();
+    const download = await downloadPromise;
+    const tmp = path.join(SCREEN_DIR, "..", "test-results", "log.csv");
+    fs.mkdirSync(path.dirname(tmp), { recursive: true });
+    await download.saveAs(tmp);
+    const csv = fs.readFileSync(tmp, "utf8");
+    expect(csv).toContain("Snapshot oats");
+    expect(csv).toContain("kind,date,name");
   });
 });
