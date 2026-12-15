@@ -74,7 +74,18 @@
   function emptyData() {
     return {
       version: APP_VERSION,
-      settings: { calorieGoal: 2200, proteinGoal: 160, weightGoal: null, planLevel: 1, levelSnoozeAt: 0, lastBackupAt: 0, usdaKey: "" },
+      settings: {
+        calorieGoal: 2200,
+        proteinGoal: 160,
+        weightGoal: null,
+        carbGoal: null,
+        fiberGoal: null,
+        fatGoal: null,
+        planLevel: 1,
+        levelSnoozeAt: 0,
+        lastBackupAt: 0,
+        usdaKey: "",
+      },
       days: {},
       favorites: [],
       recents: [],
@@ -83,6 +94,8 @@
       weights: {},
       foodUses: {},
       foodCache: [],
+      upcFoods: {},
+      planChecks: {},
     };
   }
 
@@ -103,6 +116,33 @@
       const backed = Number(raw.settings.lastBackupAt);
       if (backed > 0) data.settings.lastBackupAt = Math.round(backed);
       if (typeof raw.settings.usdaKey === "string") data.settings.usdaKey = raw.settings.usdaKey.trim().slice(0, 80);
+      ["carbGoal", "fiberGoal", "fatGoal"].forEach((key) => {
+        const n = Number(raw.settings[key]);
+        data.settings[key] = n > 0 ? Math.round(n * 10) / 10 : null;
+      });
+    }
+    if (raw.upcFoods && typeof raw.upcFoods === "object") {
+      Object.keys(raw.upcFoods).forEach((code) => {
+        const item = raw.upcFoods[code];
+        const digits = String(code || "").replace(/\D/g, "");
+        if (!item || !digits || !item.name) return;
+        data.upcFoods[digits.slice(0, 14)] = {
+          name: String(item.name).slice(0, 140),
+          serving: item.serving ? String(item.serving).slice(0, 80) : "",
+          calories: numOrZero(item.calories),
+          protein: numOrZero(item.protein),
+          carb: item.carb == null || item.carb === "" ? null : numOrZero(item.carb),
+          fat: item.fat == null || item.fat === "" ? null : numOrZero(item.fat),
+          fiber: item.fiber == null || item.fiber === "" ? null : numOrZero(item.fiber),
+          ingredients: item.ingredients ? String(item.ingredients).slice(0, 1200) : "",
+          savedAt: Number(item.savedAt) || 0,
+        };
+      });
+    }
+    if (raw.planChecks && typeof raw.planChecks === "object") {
+      Object.keys(raw.planChecks).forEach((date) => {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date) && raw.planChecks[date]) data.planChecks[date] = true;
+      });
     }
     if (Array.isArray(raw.foodCache)) data.foodCache = raw.foodCache.slice(0, 120);
     if (raw.days && typeof raw.days === "object") data.days = raw.days;
@@ -150,6 +190,7 @@
     },
     save() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+      rememberSnapshot();
     },
     exportPayload() {
       return Object.assign({}, this.data, {
@@ -169,8 +210,11 @@
         (acc, food) => ({
           calories: acc.calories + numOrZero(food.calories),
           protein: acc.protein + numOrZero(food.protein),
+          carb: acc.carb + loggedMacro(food, "carb"),
+          fat: acc.fat + loggedMacro(food, "fat"),
+          fiber: acc.fiber + loggedMacro(food, "fiber"),
         }),
-        { calories: 0, protein: 0 }
+        { calories: 0, protein: 0, carb: 0, fat: 0, fiber: 0 }
       );
     },
     addFood(date, food) {
@@ -201,9 +245,14 @@
       if (food.manualNutrients && typeof food.manualNutrients === "object") {
         item.manualNutrients = copyManual(food.manualNutrients);
       }
+      ["carb", "fat", "fiber"].forEach((key) => {
+        if (food[key] != null && food[key] !== "") item[key] = numOrZero(food[key]);
+      });
+      if (food.recipeServings) item.recipeServings = Math.max(1, Math.round(numOrZero(food.recipeServings)));
+      if (food.loggedServings) item.loggedServings = numOrZero(food.loggedServings);
       this.data.days[date].foods.push(item);
       this._touchRecent(item);
-      if (food.favorite) this._ensureFavorite(item);
+      if (food.favorite) this._ensureFavorite(perServingCopy(item));
       this.save();
       return item;
     },
@@ -275,6 +324,10 @@
       if (item.organic) rec.organic = true;
       if (item.ingredients) rec.ingredients = item.ingredients;
       if (item.manualNutrients) rec.manualNutrients = item.manualNutrients;
+      if (item.recipeServings) rec.recipeServings = item.recipeServings;
+      ["carb", "fat", "fiber"].forEach((key) => {
+        if (item[key] != null) rec[key] = item[key];
+      });
       this.data.recents = [
         rec,
         ...this.data.recents.filter((r) => r.name.toLowerCase() !== rec.name.toLowerCase()),
@@ -293,6 +346,10 @@
         existing.ingredients = item.ingredients || "";
         if (item.manualNutrients) existing.manualNutrients = item.manualNutrients;
         else delete existing.manualNutrients;
+        if (item.recipeServings) existing.recipeServings = item.recipeServings;
+        ["carb", "fat", "fiber"].forEach((key) => {
+          if (item[key] != null) existing[key] = item[key];
+        });
       } else {
         const fav = {
           id: uid(),
@@ -305,6 +362,10 @@
         if (item.organic) fav.organic = true;
         if (item.ingredients) fav.ingredients = item.ingredients;
         if (item.manualNutrients) fav.manualNutrients = item.manualNutrients;
+        if (item.recipeServings) fav.recipeServings = item.recipeServings;
+        ["carb", "fat", "fiber"].forEach((key) => {
+          if (item[key] != null) fav[key] = item[key];
+        });
         this.data.favorites.push(fav);
       }
     },
@@ -424,6 +485,8 @@
       if (!w) return;
       if (patch.notes != null) w.notes = patch.notes;
       if (patch.date != null) w.date = patch.date;
+      if (patch.weightsUsed != null) w.weightsUsed = String(patch.weightsUsed).slice(0, 500);
+      if (patch.feltOff != null) w.feltOff = String(patch.feltOff).slice(0, 500);
       w.updatedAt = Date.now();
       this.save();
     },
@@ -527,6 +590,52 @@
     },
     workoutsInRange(startKey, endKey) {
       return this.data.workouts.filter((w) => w.date >= startKey && w.date <= endKey);
+    },
+    copyFoods(fromDate, toDate) {
+      const foods = this.foodsOn(fromDate).slice();
+      foods.forEach((food) => {
+        this.addFood(toDate, Object.assign({}, food, { favorite: false }));
+      });
+      return foods.length;
+    },
+    setPlanCheck(date, done) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+      if (done) this.data.planChecks[date] = true;
+      else delete this.data.planChecks[date];
+      this.save();
+    },
+    saveLabelFood(code, food) {
+      const key = canonicalUpc(code);
+      if (!key || !food || !String(food.name || "").trim()) return null;
+      this.data.upcFoods[key] = {
+        name: String(food.name).trim().slice(0, 140),
+        serving: String(food.serving || "").slice(0, 80),
+        calories: numOrZero(food.calories),
+        protein: numOrZero(food.protein),
+        carb: food.carb == null || food.carb === "" ? null : numOrZero(food.carb),
+        fat: food.fat == null || food.fat === "" ? null : numOrZero(food.fat),
+        fiber: food.fiber == null || food.fiber === "" ? null : numOrZero(food.fiber),
+        ingredients: String(food.ingredients || "").slice(0, 1200),
+        savedAt: Date.now(),
+      };
+      this.save();
+      return this.data.upcFoods[key];
+    },
+    deleteLabelFood(code) {
+      const key = canonicalUpc(code);
+      if (this.data.upcFoods[key]) delete this.data.upcFoods[key];
+      this.save();
+    },
+    setMacroGoals(carb, fiber, fat) {
+      const parse = (value) => {
+        if (value === "" || value == null) return null;
+        const n = Number(value);
+        return n > 0 ? Math.round(n * 10) / 10 : null;
+      };
+      this.data.settings.carbGoal = parse(carb);
+      this.data.settings.fiberGoal = parse(fiber);
+      this.data.settings.fatGoal = parse(fat);
+      this.save();
     },
   };
 
@@ -2003,6 +2112,31 @@
     if (el) el.textContent = lines.filter(Boolean).join("\n");
   }
   function findBarcodeLocal(code) {
+    const labelKey = Object.keys(store.data.upcFoods || {}).find((key) => upcMatches(key, code));
+    if (labelKey) {
+      const label = store.data.upcFoods[labelKey];
+      const manual = {};
+      if (label.carb != null) manual.carb = label.carb;
+      if (label.fat != null) manual.fat = label.fat;
+      if (label.fiber != null) manual.fiber = label.fiber;
+      return {
+        fixed: true,
+        label: true,
+        club: true,
+        name: label.name,
+        upc: labelKey,
+        badge: "Label",
+        source: "Saved from the package label",
+        calories: label.calories,
+        protein: label.protein,
+        carb: label.carb,
+        fat: label.fat,
+        fiber: label.fiber,
+        serving: label.serving || "1 serving",
+        ingredients: label.ingredients,
+        menu: manual,
+      };
+    }
     const saved = (store.data.foodCache || []).find((food) => food.upc && upcMatches(food.upc, code));
     if (saved) {
       return saved.fixed || saved.menu
@@ -2083,6 +2217,7 @@
     const shown = variants[0] || String(raw || "").replace(/\D/g, "");
     if (input && shown) input.value = shown;
     const tried = ["Scanned: " + String(raw || "").trim(), "Codes tried: " + (variants.join(", ") || "(none)")];
+    offerLabelSave(false);
     if (!variants.length) {
       if (status) status.textContent = "That is not a full barcode. Type at least 8 digits, or take a photo of the bars.";
       setBarcodeDebug(tried);
@@ -2105,6 +2240,7 @@
     }
     if (typeof navigator.onLine === "boolean" && navigator.onLine === false) {
       if (status) status.textContent = "Read " + shown + ". You're offline, and that code is not in the saved foods. Type the name or add it by hand.";
+      offerLabelSave(true);
       setBarcodeDebug(tried);
       return;
     }
@@ -2149,7 +2285,12 @@
         ? "Read " + shown + ". The product databases did not answer. Type the name or add it by hand."
         : barcodeMissMessage(shown);
     }
+    offerLabelSave(true);
     setBarcodeDebug(tried);
+  }
+  function offerLabelSave(show) {
+    const addLabel = document.getElementById("add-from-label");
+    if (addLabel) addLabel.hidden = !show;
   }
 
   function applyFoodBase(base) {
@@ -2986,6 +3127,638 @@
     openSheet(`<h3>Food detail</h3>${html}<div class="sheet-actions"><button type="button" class="btn secondary" data-act="close-sheet">Close</button></div>`);
   }
 
+  function loggedMacro(food, key) {
+    if (!food) return 0;
+    if (food[key] != null && food[key] !== "") return numOrZero(food[key]);
+    const manual = food.manualNutrients || {};
+    return manual[key] != null ? numOrZero(manual[key]) : 0;
+  }
+  function perServingCopy(item) {
+    const logged = Number(item.loggedServings) || 1;
+    if (!(logged > 0) || logged === 1) return item;
+    const factor = 1 / logged;
+    const copy = Object.assign({}, item, {
+      calories: Math.round(numOrZero(item.calories) * factor),
+      protein: round1(numOrZero(item.protein) * factor),
+      loggedServings: 1,
+    });
+    if (item.items) {
+      copy.items = item.items.map((line) =>
+        Object.assign({}, line, {
+          calories: Math.round(numOrZero(line.calories) * factor),
+          protein: round1(numOrZero(line.protein) * factor),
+        })
+      );
+    }
+    return copy;
+  }
+  function canonicalUpc(raw) {
+    const variants = barcodeVariants(raw);
+    return variants.find((code) => code.length === 12) || variants[0] || "";
+  }
+
+  const SNAP_DB = "fittrack-snapshots";
+  let snapshotPause = false;
+  function openSnapDb() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) {
+        reject(new Error("no idb"));
+        return;
+      }
+      const req = indexedDB.open(SNAP_DB, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains("snaps")) db.createObjectStore("snaps", { keyPath: "date" });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function rememberSnapshot() {
+    if (snapshotPause) return;
+    const payload = JSON.stringify(store.data);
+    const date = dateKey();
+    const savedAt = Date.now();
+    openSnapDb()
+      .then((db) => {
+        const tx = db.transaction("snaps", "readwrite");
+        const os = tx.objectStore("snaps");
+        const existing = os.get(date);
+        existing.onsuccess = () => {
+          const prev = existing.result;
+          if (prev && prev.payload !== payload) {
+            os.put({
+              date: "prior-" + prev.savedAt,
+              savedAt: prev.savedAt,
+              payload: prev.payload,
+              label: prev.label || prev.date,
+            });
+          }
+          os.put({ date, savedAt, payload, label: date });
+          const keysReq = os.getAllKeys();
+          keysReq.onsuccess = () => {
+            const keys = (keysReq.result || []).map(String);
+            keys
+              .filter((key) => key.indexOf("prior-") === 0)
+              .sort()
+              .slice(0, Math.max(0, keys.filter((key) => key.indexOf("prior-") === 0).length - 6))
+              .forEach((key) => os.delete(key));
+            keys
+              .filter((key) => /^\d{4}-\d{2}-\d{2}$/.test(key))
+              .sort()
+              .slice(0, Math.max(0, keys.filter((key) => /^\d{4}-\d{2}-\d{2}$/.test(key)).length - 7))
+              .forEach((key) => os.delete(key));
+          };
+        };
+        tx.oncomplete = () => db.close();
+      })
+      .catch(() => {});
+  }
+  function listSnapshots() {
+    return openSnapDb()
+      .then(
+        (db) =>
+          new Promise((resolve) => {
+            const tx = db.transaction("snaps", "readonly");
+            const req = tx.objectStore("snaps").getAll();
+            req.onsuccess = () => {
+              db.close();
+              resolve((req.result || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1)));
+            };
+            req.onerror = () => {
+              db.close();
+              resolve([]);
+            };
+          })
+      )
+      .catch(() => []);
+  }
+  function restoreSnapshot(date) {
+    return listSnapshots().then((rows) => {
+      const row = rows.find((item) => item.date === date);
+      if (!row) return false;
+      snapshotPause = true;
+      try {
+        store.importPayload(JSON.parse(row.payload));
+      } finally {
+        snapshotPause = false;
+      }
+      return true;
+    });
+  }
+
+  const TREND_ALPHA = 0.2;
+  function emaSeries(entries) {
+    let prev = null;
+    return (entries || []).map((entry) => {
+      prev = prev == null ? entry.lb : TREND_ALPHA * entry.lb + (1 - TREND_ALPHA) * prev;
+      return { date: entry.date, lb: Math.round(prev * 10) / 10 };
+    });
+  }
+  function weeklyTrend(entries) {
+    if (!entries || entries.length < 2) return null;
+    const series = emaSeries(entries);
+    const latest = series[series.length - 1];
+    const thenDate = addDays(latest.date, -7);
+    let then = null;
+    series.forEach((point) => {
+      if (point.date <= thenDate) then = point;
+    });
+    if (!then) return { series, latest, weekly: null };
+    const span = Math.max(1, daysBetween(then.date, latest.date));
+    const weekly = (latest.lb - then.lb) / (span / 7);
+    return { series, latest, then, weekly: Math.round(weekly * 100) / 100 };
+  }
+  function intakeDays() {
+    return Object.keys(store.data.days || {})
+      .filter((date) => store.foodsOn(date).length)
+      .sort()
+      .map((date) => Object.assign({ date }, store.totals(date)));
+  }
+  function targetEstimate() {
+    const weights = store.weightEntries();
+    const foods = intakeDays();
+    if (foods.length < 14 || weights.length < 2) return null;
+    if (daysBetween(weights[0].date, weights[weights.length - 1].date) < 14) return null;
+    const trend = weeklyTrend(weights);
+    if (!trend || trend.weekly == null) return null;
+    const avgCal = foods.reduce((sum, day) => sum + day.calories, 0) / foods.length;
+    const avgPro = foods.reduce((sum, day) => sum + day.protein, 0) / foods.length;
+    const maintenance = avgCal - trend.weekly * 500;
+    return {
+      avgCal,
+      avgPro,
+      weekly: trend.weekly,
+      trendLb: trend.latest.lb,
+      maintenance,
+      calories: Math.max(1, Math.round(maintenance / 10) * 10),
+      protein: Math.max(1, Math.round(avgPro)),
+    };
+  }
+
+  let returnCache = null;
+  let returnLoading = null;
+  function ensureReturn() {
+    if (returnCache) return Promise.resolve(returnCache);
+    if (!returnLoading) {
+      returnLoading = fetch("./data/return-strength.json")
+        .then((res) => {
+          if (!res.ok) throw new Error("return");
+          return res.json();
+        })
+        .then((data) => {
+          returnCache = data;
+          return data;
+        })
+        .catch((err) => {
+          returnLoading = null;
+          throw err;
+        });
+    }
+    return returnLoading;
+  }
+  function returnDay(date) {
+    if (!returnCache) return null;
+    for (const week of returnCache.weeks || []) {
+      const day = (week.days || []).find((item) => item.date === date);
+      if (day) return { week, day };
+    }
+    return null;
+  }
+  function returnRowsToExercises(rows) {
+    return (rows || []).map((row) => {
+      const lead = String(row.lead || "");
+      const match = lead.match(/^(\d+)\s*×\s*(\d+)/);
+      const sets = match
+        ? Array.from({ length: Number(match[1]) }, () => ({ reps: Number(match[2]) }))
+        : [{ reps: 0 }];
+      return { name: row.title, cue: row.detail || "", target: lead, sets };
+    });
+  }
+  function returnAdherence() {
+    if (!returnCache) return null;
+    const today = dateKey();
+    if (today < returnCache.start) return { done: 0, planned: 0, ahead: true };
+    const end = today < returnCache.end ? today : returnCache.end;
+    let planned = 0;
+    let done = 0;
+    (returnCache.weeks || []).forEach((week) => {
+      (week.days || []).forEach((day) => {
+        if (day.rest || day.date > end) return;
+        planned += 1;
+        if (store.data.planChecks[day.date] || store.workoutsInRange(day.date, day.date).length) done += 1;
+      });
+    });
+    return { done, planned, ahead: false };
+  }
+  function mondayKey(date) {
+    const weekday = parseKey(date).getDay();
+    return addDays(date, weekday === 0 ? -6 : 1 - weekday);
+  }
+  function weekSummary(monday) {
+    const keys = [0, 1, 2, 3, 4, 5, 6].map((offset) => addDays(monday, offset));
+    const logged = keys.filter((key) => store.foodsOn(key).length);
+    const avgCal = logged.length ? logged.reduce((sum, key) => sum + store.totals(key).calories, 0) / logged.length : 0;
+    const avgPro = logged.length ? logged.reduce((sum, key) => sum + store.totals(key).protein, 0) / logged.length : 0;
+    const trend = weeklyTrend(store.weightEntries());
+    let planned = 0;
+    let done = 0;
+    keys.forEach((key) => {
+      if (key > dateKey()) return;
+      const hit = returnDay(key);
+      if (!hit || hit.day.rest) return;
+      planned += 1;
+      if (store.data.planChecks[key] || store.workoutsInRange(key, key).length) done += 1;
+    });
+    return { avgCal, avgPro, weekly: trend && trend.weekly, done, planned, monday };
+  }
+  function returnTodayCard(date) {
+    if (!returnCache) {
+      return `<section class="chart-card" data-testid="return-plan"><h3>Return to Strength</h3><p class="hint">Loading the 12-week plan…</p></section>`;
+    }
+    const hit = returnDay(date);
+    if (!hit) {
+      const note = date < returnCache.start ? "Starts Monday, December 14, 2026." : "The 12 weeks ended Sunday, March 7, 2027.";
+      return `<section class="chart-card" data-testid="return-plan"><h3>Return to Strength</h3><p class="hint">${esc(note)}</p></section>`;
+    }
+    const checked = !!store.data.planChecks[date];
+    const rows = (hit.day.rows || [])
+      .map(
+        (row) => `<li><strong>${esc(row.lead)}</strong> ${esc(row.title)}<div class="meta">${esc(row.detail)}</div></li>`
+      )
+      .join("");
+    return `
+      <section class="chart-card" data-testid="return-plan">
+        <h3>Return to Strength · Week ${esc(hit.week.id)}</h3>
+        <p class="meta">${esc(hit.week.phase)} · ${esc(hit.week.dates)}</p>
+        <p data-testid="return-session"><strong>${esc(hit.day.heading)}</strong></p>
+        ${hit.week.note ? `<p class="hint" data-testid="return-note">${esc(hit.week.note)}</p>` : ""}
+        ${hit.day.rest ? `<p class="hint">Rest day.</p>` : `<ul class="plan-rows">${rows}</ul>`}
+        <label class="check"><input type="checkbox" data-act="plan-done" data-date="${esc(date)}" ${checked ? "checked" : ""} /> Done for this date</label>
+        ${
+          hit.day.rest
+            ? ""
+            : `<button type="button" class="btn wo" data-act="start-return" data-date="${esc(date)}">Start this session</button>`
+        }
+      </section>`;
+  }
+  function proteinLeftLine(totals, goal) {
+    const left = goal - totals.protein;
+    const text = left > 0.049 ? fmtNum(left, 1) + " g of protein still left today" : "Protein goal is met";
+    return `<p class="macro-line" data-testid="protein-left">${esc(text)}</p>`;
+  }
+  function macroLine(totals) {
+    const settings = store.data.settings;
+    const bit = (label, value, goal) => {
+      const shown = fmtNum(value, 1) + " g";
+      return goal ? label + " " + shown + " / " + fmtNum(goal, 1) + " g" : label + " " + shown;
+    };
+    return `<p class="macro-line" data-testid="macro-totals">${esc(
+      bit("Carbs", totals.carb, settings.carbGoal) + " · " + bit("Fiber", totals.fiber, settings.fiberGoal) + " · " + bit("Fat", totals.fat, settings.fatGoal)
+    )}</p><p class="hint">Carbs, fiber, and fat add up only where a food lists them. Protein stays the main target.</p>`;
+  }
+  function copyDayButtons(date) {
+    if (isToday(date)) {
+      return `<button type="button" class="btn secondary" data-act="copy-yesterday" data-testid="copy-yesterday">Copy yesterday</button>`;
+    }
+    return `<button type="button" class="btn secondary" data-act="copy-to-today" data-testid="copy-to-today">Copy this day to today</button>`;
+  }
+
+  function epley(weight, reps) {
+    if (!(weight > 0) || !(reps > 0)) return 0;
+    if (Number(reps) === 1) return Number(weight);
+    return Number(weight) * (1 + Number(reps) / 30);
+  }
+  function exerciseBests(name) {
+    const key = String(name || "").trim().toLowerCase();
+    const points = [];
+    store.data.workouts.forEach((workout) => {
+      const ex = (workout.exercises || []).find((item) => item.name.toLowerCase() === key);
+      if (!ex) return;
+      let best = null;
+      (ex.sets || []).forEach((set) => {
+        const score = epley(set.weight, set.reps);
+        if (!(set.weight > 0) || !(set.reps > 0)) return;
+        if (!best || score > best.e1rm) best = { date: workout.date, weight: Number(set.weight), reps: Number(set.reps), e1rm: score };
+      });
+      if (best) points.push(best);
+    });
+    points.sort((a, b) => (a.date < b.date ? -1 : 1));
+    return points;
+  }
+  function prLine(name) {
+    const points = exerciseBests(name);
+    if (!points.length) return "";
+    const best = points.slice().sort((a, b) => b.e1rm - a.e1rm)[0];
+    const width = 240;
+    const height = 48;
+    const max = Math.max.apply(null, points.map((point) => point.e1rm));
+    const min = Math.min.apply(null, points.map((point) => point.e1rm));
+    const span = Math.max(max - min, 1);
+    const coords = points
+      .map((point, index) => {
+        const x = points.length === 1 ? width / 2 : (index / (points.length - 1)) * width;
+        const y = height - ((point.e1rm - min) / span) * (height - 8) - 4;
+        return x.toFixed(1) + "," + y.toFixed(1);
+      })
+      .join(" ");
+    return `<div class="pr-line" data-testid="pr-line"><span class="label">Record</span> ${esc(fmtNum(best.weight, 1))} lb × ${esc(fmtNum(best.reps))} · estimated 1RM ${esc(fmtNum(best.e1rm, 1))} lb
+      <svg class="pr-chart" data-testid="pr-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Estimated one-rep max"><polyline points="${coords}" class="ma"></polyline></svg>
+      <p class="hint">Estimated 1RM uses weight × (1 + reps / 30). It is an estimate.</p></div>`;
+  }
+  function repCap(text) {
+    const range = String(text || "").match(/(\d+)\s*[–-]\s*(\d+)/);
+    if (range) return { low: Number(range[1]), high: Number(range[2]) };
+    const single = String(text || "").match(/×\s*(\d+)/);
+    if (single) return { low: Number(single[1]), high: Number(single[1]) };
+    return null;
+  }
+  function overloadHint(ex, workout) {
+    const last = store.lastTimeFor(ex.name, workout.id);
+    if (!last || (last.workout.rpe !== "easy" && last.workout.rpe !== "right")) return "";
+    const felt = last.workout.rpe === "easy" ? "too easy" : "just right";
+    const top = (last.exercise.sets || []).slice().sort((a, b) => b.reps - a.reps || b.weight - a.weight)[0];
+    if (!top) return "";
+    let cap = repCap(ex.target || "") || repCap((last.exercise && last.exercise.target) || "");
+    if (!cap && workout.level) {
+      const level = PLAN_LEVELS.find((item) => item.id === Number(workout.level));
+      if (level) cap = repCap(level.repLabel) || { low: level.reps, high: level.reps };
+    }
+    if (cap && top.reps < cap.high) {
+      const next = Math.min(cap.high, Number(top.reps) + 1);
+      return `Estimate: last time felt ${felt}. Try ${next} reps at ${fmtNum(top.weight, 1)} lb, inside ${cap.low}–${cap.high}.`;
+    }
+    if (cap) {
+      return `Estimate: last time felt ${felt}. Try ${fmtNum(Number(top.weight) + 2.5, 1)} lb for ${cap.low} reps. That adds 2.5 lb at the top of ${cap.low}–${cap.high}.`;
+    }
+    if (Number(top.reps) < 12) return `Estimate: last time felt ${felt}. Try ${Number(top.reps) + 1} reps at the same weight.`;
+    return `Estimate: last time felt ${felt}. Try ${fmtNum(Number(top.weight) + 2.5, 1)} lb.`;
+  }
+  function exerciseTimers(ex) {
+    const built = timerBlock("wo-" + ex.id, ex.target || "");
+    if (/rest\s+\d+s/.test(String(ex.target || ""))) return built;
+    return built + timerWidget("rest-" + ex.id, [{ label: "Rest", seconds: 90 }], "rest-timer");
+  }
+  function restTimerKey(ex) {
+    if (/rest\s+\d+s/.test(String(ex.target || ""))) return "wo-" + ex.id + ":rest";
+    return "rest-" + ex.id;
+  }
+  function renderReturn() {
+    if (!returnCache) {
+      return `<div class="detail-head"><button type="button" class="icon-btn" data-act="close-return" aria-label="Back to workouts">${chevron("left")}</button><h2>Return to Strength</h2></div><p class="hint">Loading…</p>`;
+    }
+    if (ui.returnDate) {
+      const hit = returnDay(ui.returnDate);
+      if (!hit) {
+        ui.returnDate = null;
+        return renderReturn();
+      }
+      const rows = (hit.day.rows || [])
+        .map((row, index) => {
+          const seconds = timerSeconds(row.lead);
+          return `<article class="plan-ex"><h4>${esc(row.title)}</h4><p class="meta">${esc(row.lead)}</p><p class="ex-cue">${esc(row.detail)}</p>${
+            seconds ? timerWidget("return-" + hit.day.date + "-" + index, [{ label: row.lead, seconds }], "exercise-timer") : ""
+          }</article>`;
+        })
+        .join("");
+      return `
+        <div class="detail-head">
+          <button type="button" class="icon-btn" data-act="return-back" aria-label="Back to the plan">${chevron("left")}</button>
+          <h2>Week ${esc(hit.week.id)}</h2>
+        </div>
+        <p data-testid="return-day"><strong>${esc(hit.day.heading)}</strong></p>
+        <p class="meta">${esc(hit.week.phase)} · ${esc(hit.week.dates)}</p>
+        ${hit.week.note ? `<p class="hint">${esc(hit.week.note)}</p>` : ""}
+        ${hit.day.rest ? `<p>Rest</p>` : `<div class="plan-blocks">${rows}</div><button type="button" class="btn wo" data-act="start-return" data-date="${esc(hit.day.date)}">Start this session</button>`}
+      `;
+    }
+    return `
+      <div class="detail-head">
+        <button type="button" class="icon-btn" data-act="close-return" aria-label="Back to workouts">${chevron("left")}</button>
+        <h2>Return to Strength</h2>
+      </div>
+      <p class="sub">Monday, December 14, 2026 through Sunday, March 7, 2027. Twelve weeks, as written.</p>
+      ${(returnCache.weeks || [])
+        .map(
+          (week) => `<section class="chart-card"><h3>Week ${esc(week.id)} · ${esc(week.phase)}</h3><p class="meta">${esc(week.dates)}</p>${
+            week.note ? `<p class="hint">${esc(week.note)}</p>` : ""
+          }<div class="wo-list">${(week.days || [])
+            .map(
+              (day) => `<button type="button" class="wo-row" data-act="open-return-day" data-date="${esc(day.date)}"><div><div class="title">${esc(day.dow)} · ${esc(day.label)}</div><div class="meta">${esc(day.date)}</div></div><span class="chev">›</span></button>`
+            )
+            .join("")}</div></section>`
+        )
+        .join("")}
+    `;
+  }
+  function timerSeconds(lead) {
+    const text = String(lead || "");
+    const minutes = text.match(/(\d+)\s*(?:[–-]\s*\d+\s*)?min/);
+    if (minutes) return Number(minutes[1]) * 60;
+    const seconds = text.match(/(\d+)\s*(?:[–-]\s*\d+\s*)?s\b/);
+    if (seconds) return Number(seconds[1]);
+    return 0;
+  }
+  function weeklySummaryCard() {
+    const summary = weekSummary(mondayKey(dateKey()));
+    const rate = summary.weekly == null ? "not enough weigh-ins" : (summary.weekly > 0 ? "+" : "") + summary.weekly.toFixed(2) + " lb/week";
+    const adherence = returnAdherence();
+    return `
+      <section class="chart-card" data-testid="week-summary">
+        <h3>This week</h3>
+        <div class="stats">
+          <div class="stat"><div class="k">Avg calories</div><div class="v">${fmtNum(summary.avgCal)}</div></div>
+          <div class="stat"><div class="k">Avg protein</div><div class="v">${fmtNum(summary.avgPro, 1)} g</div></div>
+          <div class="stat"><div class="k">Trend weight</div><div class="v">${esc(rate)}</div></div>
+          <div class="stat"><div class="k">Sessions</div><div class="v" data-testid="week-sessions">${summary.done}/${summary.planned}</div></div>
+        </div>
+        <p class="hint">Trend weight is a smoothed estimate. Sessions count a checked day or a logged workout against the Return to Strength plan.</p>
+        ${
+          adherence
+            ? `<p data-testid="plan-adherence">12-week adherence: ${adherence.done} of ${adherence.planned} training days so far.</p>`
+            : ""
+        }
+      </section>`;
+  }
+  function intakeTrendChart() {
+    const keys = daysBack(14);
+    const cals = keys.map((key) => store.totals(key).calories);
+    const series = emaSeries(store.weightEntries()).filter((point) => point.date >= keys[0] && point.date <= keys[keys.length - 1]);
+    const maxCal = Math.max.apply(null, cals.concat([1]));
+    const weights = series.map((point) => point.lb);
+    let minW = weights.length ? Math.min.apply(null, weights) : 0;
+    let maxW = weights.length ? Math.max.apply(null, weights) : 1;
+    if (minW === maxW) {
+      minW -= 1;
+      maxW += 1;
+    }
+    const bars = keys
+      .map((key, index) => {
+        const h = Math.max(cals[index] > 0 ? 4 : 1, (cals[index] / maxCal) * 70);
+        return `<div class="chart-col" title="${esc(formatDate(key))}: ${fmtNum(cals[index])} cal"><div class="bar-track"><div class="bar cal" style="height:${h}%"></div></div><div class="lbl">${esc(weekdayNarrow(key))}</div></div>`;
+      })
+      .join("");
+    const line = series
+      .map((point) => {
+        const index = keys.indexOf(point.date);
+        if (index < 0) return "";
+        const x = ((index + 0.5) / keys.length) * 100;
+        const y = 100 - ((point.lb - minW) / (maxW - minW)) * 100;
+        return x.toFixed(1) + "," + y.toFixed(1);
+      })
+      .filter(Boolean)
+      .join(" ");
+    return `
+      <section class="chart-card" data-testid="intake-trend">
+        <h3>Intake and trend weight</h3>
+        <p class="hint">Bars are calories. The line is the smoothed trend weight, scaled to this chart. The line is an estimate.</p>
+        <div class="chart overlay-chart">${bars}${line ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="overlay-line"><polyline points="${line}" class="ma"></polyline></svg>` : ""}</div>
+      </section>`;
+  }
+  function weightTrendCard() {
+    const trend = weeklyTrend(store.weightEntries());
+    if (!trend) return `<section class="chart-card" data-testid="weight-trend"><h3>Trend</h3><p class="hint">Log at least two weights to see a smoothed trend.</p></section>`;
+    const rate = trend.weekly == null ? "Need a week between points for a rate." : (trend.weekly > 0 ? "+" : "") + trend.weekly.toFixed(2) + " lb/week";
+    return `<section class="chart-card" data-testid="weight-trend"><h3>Trend</h3><p>Smoothed weight ${esc(fmtLb(trend.latest.lb))} lb.</p><p data-testid="weight-rate">${esc(rate)}</p><p class="hint">The trend is an exponential moving average. It is an estimate, not a scale reading.</p></section>`;
+  }
+  function estimateCard() {
+    const estimate = targetEstimate();
+    if (!estimate) {
+      return `<section class="chart-card" data-testid="target-estimate"><h3>Target check-in</h3><p class="hint">After 14 days of meals and weigh-ins that span 14 days, FitTrack can estimate calorie and protein targets. Nothing changes until you save it.</p></section>`;
+    }
+    const direction = estimate.weekly > 0.05 ? "up" : estimate.weekly < -0.05 ? "down" : "about flat";
+    return `
+      <section class="chart-card" data-testid="target-estimate">
+        <h3>Target check-in</h3>
+        <p class="hint">Estimate only. Average intake was ${fmtNum(estimate.avgCal)} kcal and ${fmtNum(estimate.avgPro, 1)} g protein. Trend weight is ${direction} about ${Math.abs(estimate.weekly).toFixed(2)} lb/week. A rough maintenance estimate is ${fmtNum(estimate.maintenance)} kcal, using about 500 kcal a day for each pound per week. Edit the numbers if you want, then save. Nothing changes until you do.</p>
+        <form id="estimate-form" class="stack">
+          <div class="field-row">
+            <div class="field"><label for="est-cal">Suggested calories</label><input id="est-cal" type="number" min="1" step="10" value="${esc(estimate.calories)}" /></div>
+            <div class="field"><label for="est-pro">Suggested protein (g)</label><input id="est-pro" type="number" min="1" step="1" value="${esc(estimate.protein)}" /></div>
+          </div>
+          <button type="button" class="btn primary" data-act="save-estimate">Save these targets</button>
+        </form>
+      </section>`;
+  }
+  function labelFoodList() {
+    const foods = store.data.upcFoods || {};
+    const keys = Object.keys(foods);
+    if (!keys.length) return `<p class="hint">No label foods yet. A barcode that is not found can be saved with Add from label.</p>`;
+    return `<div class="food-list" data-testid="label-foods">${keys
+      .map((key) => {
+        const food = foods[key];
+        return `<div class="food-row"><div><div class="name">${esc(food.name)}</div><div class="meta">${esc(key)} · ${fmtNum(food.calories)} cal · ${fmtNum(food.protein, 1)} g</div></div><div class="food-actions"><button type="button" class="icon-btn" data-act="edit-label" data-code="${esc(key)}" aria-label="Edit ${esc(food.name)}">✎</button><button type="button" class="icon-btn" data-act="delete-label" data-code="${esc(key)}" aria-label="Delete ${esc(food.name)}">✕</button></div></div>`;
+      })
+      .join("")}</div>`;
+  }
+  function openLabelEditor(code, mode) {
+    const key = canonicalUpc(code);
+    const food = (store.data.upcFoods || {})[key] || {};
+    openSheet(`
+      <h3>${food.name ? "Edit label food" : "Add from label"}</h3>
+      <form id="label-form" class="stack" data-mode="${mode === "scan" ? "scan" : "settings"}">
+        <input type="hidden" name="code" value="${esc(key)}" />
+        <div class="field"><label>Name</label><input name="name" required maxlength="140" value="${esc(food.name || "")}" /></div>
+        <div class="field"><label>Serving size</label><input name="serving" maxlength="80" value="${esc(food.serving || "")}" /></div>
+        <div class="field-row">
+          <div class="field"><label>Calories</label><input name="calories" type="number" min="0" step="1" value="${food.calories != null ? esc(food.calories) : ""}" /></div>
+          <div class="field"><label>Protein (g)</label><input name="protein" type="number" min="0" step="0.1" value="${food.protein != null ? esc(food.protein) : ""}" /></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Carbs (g)</label><input name="carb" type="number" min="0" step="0.1" value="${food.carb != null ? esc(food.carb) : ""}" /></div>
+          <div class="field"><label>Fat (g)</label><input name="fat" type="number" min="0" step="0.1" value="${food.fat != null ? esc(food.fat) : ""}" /></div>
+        </div>
+        <div class="field"><label>Fiber (g)</label><input name="fiber" type="number" min="0" step="0.1" value="${food.fiber != null ? esc(food.fiber) : ""}" /></div>
+        <div class="field"><label>Ingredients (optional)</label><textarea name="ingredients" rows="2">${esc(food.ingredients || "")}</textarea></div>
+        <div class="sheet-actions"><button type="button" class="btn secondary" data-act="close-sheet">Cancel</button><button type="submit" class="btn primary">Save label</button></div>
+      </form>`);
+  }
+  function fillLabelFields(food) {
+    const name = document.getElementById("food-name");
+    const cal = document.getElementById("food-cal");
+    const pro = document.getElementById("food-pro");
+    const ingredients = document.getElementById("food-ingredients");
+    if (name) name.value = food.name || "";
+    if (cal) cal.value = food.calories != null ? food.calories : "";
+    if (pro) pro.value = food.protein != null ? food.protein : "";
+    if (ingredients && food.ingredients) ingredients.value = food.ingredients;
+    ["fat", "fiber"].forEach((key) => {
+      const el = document.getElementById("food-" + (key === "fat" ? "fat" : "fiber"));
+      if (el && food[key] != null) el.value = food[key];
+    });
+  }
+  function shareOrDownload(filename, blob, sharedToast, downloadedToast) {
+    const file = new File([blob], filename, { type: blob.type || "application/octet-stream" });
+    const finishDownload = () => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      toast(downloadedToast);
+    };
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator
+        .share({ files: [file], title: "FitTrack backup" })
+        .then(() => toast(sharedToast))
+        .catch((err) => {
+          if (err && err.name === "AbortError") return;
+          finishDownload();
+        });
+      return;
+    }
+    finishDownload();
+  }
+  function exportCsv() {
+    const lines = ["kind,date,name,calories,protein,carb,fat,fiber,detail"];
+    const cell = (value) => {
+      const text = value == null ? "" : String(value);
+      return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    };
+    Object.keys(store.data.days || {})
+      .sort()
+      .forEach((date) => {
+        store.foodsOn(date).forEach((food) => {
+          lines.push(
+            ["food", date, food.name, food.calories, food.protein, loggedMacro(food, "carb"), loggedMacro(food, "fat"), loggedMacro(food, "fiber"), food.qty && food.qty.quantityLabel]
+              .map(cell)
+              .join(",")
+          );
+        });
+      });
+    store.weightEntries().forEach((entry) => {
+      lines.push(["weight", entry.date, "", "", "", "", "", "", entry.lb + (entry.note ? " " + entry.note : "")].map(cell).join(","));
+    });
+    store.listWorkouts().forEach((workout) => {
+      (workout.exercises || []).forEach((ex) => {
+        const detail = (ex.sets || []).map((set) => set.reps + "x" + set.weight).join("; ");
+        lines.push(["workout", workout.date, ex.name, "", "", "", "", "", detail].map(cell).join(","));
+      });
+    });
+    shareOrDownload(`fittrack-${dateKey()}.csv`, new Blob([lines.join("\n")], { type: "text/csv" }), "CSV shared", "CSV downloaded");
+  }
+  function paintSnapshots() {
+    const box = document.getElementById("snapshot-list");
+    if (!box) return;
+    listSnapshots().then((rows) => {
+      if (!document.getElementById("snapshot-list")) return;
+      ui.snapshots = rows;
+      box.innerHTML = rows.length
+        ? rows
+            .map((row) => {
+              const prior = String(row.date).indexOf("prior-") === 0;
+              const label = prior ? "Before a later save · " + (row.label || "") : formatDate(String(row.label || row.date));
+              return `<div class="food-row"><div><div class="name">${esc(label)}</div><div class="meta">${prior ? "Earlier today" : "Daily snapshot"}</div></div><button type="button" class="btn secondary slim" data-act="restore-snapshot" data-date="${esc(row.date)}">Restore</button></div>`;
+            })
+            .join("")
+        : `<p class="hint">Snapshots appear after the next save. The newest seven days are kept, plus the save just before the latest change.</p>`;
+    });
+  }
+
+
   function renderToday() {
     const date = ui.date;
     const foods = store.foodsOn(date);
@@ -3006,6 +3779,10 @@
         ${ringCard("cal", totals.calories, calorieGoal, "")}
         ${ringCard("pro", totals.protein, proteinGoal, " g")}
       </div>
+      ${proteinLeftLine(totals, proteinGoal)}
+      ${macroLine(totals)}
+      <div class="sheet-actions">${copyDayButtons(date)}</div>
+      ${returnTodayCard(date)}
       ${dailyGradeCard(foods)}
       ${quickAdds()}
       <div class="section-head">
@@ -3032,7 +3809,7 @@
                       ? `<div class="meta">${esc(food.qty.quantityLabel)}</div>`
                       : ""
                 }
-                <div class="meta">${fmtNum(food.calories)} cal · ${fmtNum(food.protein, 1)} g protein${food.organic ? " · Organic" : ""}</div>
+                <div class="meta">${fmtNum(food.calories)} cal · ${fmtNum(food.protein, 1)} g protein${food.organic ? " · Organic" : ""}${food.loggedServings ? " · " + fmtNum(food.loggedServings, 2) + " serving" + (Number(food.loggedServings) === 1 ? "" : "s") : ""}</div>
               </div>
               <div class="food-actions">
                 ${foodGradeButton(food)}
@@ -3040,6 +3817,7 @@
                   aria-label="${store.isFavorite(food.name) ? "Remove favorite" : "Save favorite"}" title="Favorite">
                   ${store.isFavorite(food.name) ? "★" : "☆"}
                 </button>
+                <button type="button" class="btn secondary slim" data-act="repeat-food" data-id="${esc(food.id)}">Repeat</button>
                 <button type="button" class="icon-btn" data-act="edit-food" data-id="${esc(food.id)}" aria-label="Edit ${esc(food.name)}">✎</button>
                 <button type="button" class="icon-btn" data-act="delete-food" data-id="${esc(food.id)}" aria-label="Delete ${esc(food.name)}">✕</button>
               </div>
@@ -3072,6 +3850,8 @@
       <p class="sub">Log sets in pounds, and FitTrack will remember the last time you did an exercise.</p>
       <div style="height:8px"></div>
       <button type="button" class="btn secondary" data-act="open-plans">Home plans</button>
+      <div style="height:8px"></div>
+      <button type="button" class="btn secondary" data-act="open-return" data-testid="open-return">Return to Strength</button>
       <div style="height:8px"></div>
       <button type="button" class="btn wo" data-act="start-workout">Start workout</button>
       <div class="section-head"><h3>History</h3></div>
@@ -3117,7 +3897,16 @@
           <label for="wo-notes">Notes</label>
           <textarea id="wo-notes" data-act="wo-notes" placeholder="Push day, how it felt…">${esc(w.notes || "")}</textarea>
         </div>
+        <div class="field">
+          <label for="wo-weights">Weights used</label>
+          <textarea id="wo-weights" data-act="wo-weights" placeholder="Goblet squat 35 lb…">${esc(w.weightsUsed || "")}</textarea>
+        </div>
+        <div class="field">
+          <label for="wo-off">Anything that felt off</label>
+          <textarea id="wo-off" data-act="wo-off" placeholder="Optional">${esc(w.feltOff || "")}</textarea>
+        </div>
       </div>
+      ${rpeBar(w)}
       <div class="section-head"><h3>Exercises</h3></div>
       <div class="ex-list" data-testid="exercise-list">
         ${(w.exercises || [])
@@ -3132,7 +3921,9 @@
               ${ex.target ? `<p class="ex-target">${esc(ex.target)}</p>` : ""}
               ${ex.cue ? `<p class="ex-cue">${esc(ex.cue)}</p>` : ""}
               ${exerciseFigure(ex.name)}
-              ${timerBlock("wo-" + ex.id, ex.target || "")}
+              ${exerciseTimers(ex)}
+              ${prLine(ex.name)}
+              ${overloadHint(ex, w) ? `<p class="hint" data-testid="overload-hint">${esc(overloadHint(ex, w))}</p>` : ""}
               ${
                 last
                   ? `<div class="last-time" data-testid="last-time">
@@ -3173,7 +3964,6 @@
           })
           .join("")}
       </div>
-      ${rpeBar(w)}
       <div style="height:12px"></div>
       <button type="button" class="btn wo" data-act="add-exercise">+ Add exercise</button>
       ${
@@ -3186,6 +3976,7 @@
 
   function renderWorkouts() {
     if (ui.workoutId) return renderWorkoutDetail();
+    if (ui.workoutsMode === "return") return renderReturn();
     if (ui.workoutsMode === "plans") return renderPlans();
     return renderWorkoutList();
   }
@@ -3251,6 +4042,8 @@
 
     return `
       <h2 class="page-title">History</h2>
+      ${weeklySummaryCard()}
+      ${intakeTrendChart()}
       <div class="seg" role="group" aria-label="Range">
         <button type="button" data-act="range" data-range="7" aria-pressed="${range === 7}">7 days</button>
         <button type="button" data-act="range" data-range="30" aria-pressed="${range === 30}">30 days</button>
@@ -3316,7 +4109,12 @@
             <label for="goal-weight">Goal weight (lb, optional)</label>
             <input id="goal-weight" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Optional" value="${s.weightGoal ? esc(fmtLb(s.weightGoal)) : ""}" data-act="goal-weight" />
           </div>
-          <p class="hint">Calorie and protein goals drive the rings. A goal weight draws a line on the weight chart. Leave it blank to hide the line.</p>
+          <div class="field-row" style="margin-top:10px">
+            <div class="field"><label for="goal-carb">Carbs (g, optional)</label><input id="goal-carb" type="number" inputmode="decimal" min="0" step="1" placeholder="Optional" value="${s.carbGoal ? esc(s.carbGoal) : ""}" data-act="goal-carb" /></div>
+            <div class="field"><label for="goal-fiber">Fiber (g, optional)</label><input id="goal-fiber" type="number" inputmode="decimal" min="0" step="1" placeholder="Optional" value="${s.fiberGoal ? esc(s.fiberGoal) : ""}" data-act="goal-fiber" /></div>
+          </div>
+          <div class="field" style="margin-top:10px"><label for="goal-fat">Fat (g, optional)</label><input id="goal-fat" type="number" inputmode="decimal" min="0" step="1" placeholder="Optional" value="${s.fatGoal ? esc(s.fatGoal) : ""}" data-act="goal-fat" /></div>
+          <p class="hint">Calorie and protein goals drive the rings. Carb, fiber, and fat targets are optional. A goal weight draws a line on the weight chart. Leave a box blank to hide that target.</p>
         </section>
         <section class="settings-card" data-testid="usda-key-card">
           <h3 style="margin:0 0 8px">USDA FoodData Central</h3>
@@ -3335,9 +4133,21 @@
           <p class="hint">Logged meals, weight, and workouts stay in this device’s local storage. Export a JSON file to Files or iCloud.</p>
           <p data-testid="backup-status">${backupStatusText(s)}</p>
           <div class="stack" style="margin-top:12px">
-            <button type="button" class="btn primary" data-act="export">Export backup</button>
+            <button type="button" class="btn primary" data-act="share-backup" data-testid="share-backup">Share backup</button>
+            <button type="button" class="btn secondary" data-act="export">Export backup</button>
+            <button type="button" class="btn secondary" data-act="export-csv" data-testid="export-csv">Export CSV</button>
             <button type="button" class="btn secondary" data-act="import">Import backup</button>
           </div>
+          <p class="hint">Share sends the JSON file to Files or iCloud when the phone allows it, and downloads the file otherwise.</p>
+        </section>
+        <section class="settings-card" data-testid="label-card">
+          <h3 style="margin:0 0 8px">Saved label foods</h3>
+          ${labelFoodList()}
+        </section>
+        <section class="settings-card" data-testid="snapshot-card">
+          <h3 style="margin:0 0 8px">Automatic snapshots</h3>
+          <p class="hint">FitTrack keeps a daily snapshot for the last 7 days, plus the save from just before the latest change. Restore replaces the log on this device with that copy.</p>
+          <div id="snapshot-list" data-testid="snapshot-list"></div>
         </section>
         <section class="settings-card">
           <h3 style="margin:0 0 8px">Add to iPhone Home Screen</h3>
@@ -3356,7 +4166,6 @@
   }
 
   function rpeBar(workout) {
-    if (!workout.planId) return "";
     const current = workout.rpe || "";
     return `
       <div class="rpe" data-testid="rpe">
@@ -3384,6 +4193,14 @@
     if (seconds) work.push({ label: "Hold", seconds: Number(seconds[1]) });
     const minutes = text.match(/^(\d+)\s*min$/);
     if (minutes) work.push({ label: "Time", seconds: Number(minutes[1]) * 60 });
+    if (!minutes) {
+      const rangeMin = text.match(/(\d+)\s*[–-]\s*\d+\s*min/);
+      if (rangeMin) work.push({ label: "Time", seconds: Number(rangeMin[1]) * 60 });
+    }
+    if (!seconds && !/rest\s+\d+s/.test(text)) {
+      const hold = text.match(/(\d+)\s*(?:[–-]\s*\d+\s*)?s\b/);
+      if (hold) work.push({ label: "Hold", seconds: Number(hold[1]) });
+    }
     const interval = text.match(/(\d+)\s*rounds?\s*·\s*(\d+)\s*min harder\s*\/\s*(\d+)\s*min easy/);
     if (interval) {
       const rounds = Number(interval[1]);
@@ -3809,6 +4626,8 @@
           <button type="submit" class="btn primary">Save weight</button>
         </form>
       </section>
+      ${weightTrendCard()}
+      ${estimateCard()}
       <div class="stats">
         <div class="stat"><div class="k">Current</div><div class="v" data-testid="weight-current">${latest ? esc(fmtLb(latest.lb)) + " lb" : "—"}</div></div>
         <div class="stat"><div class="k">Change in view</div><div class="v" data-testid="weight-change">${esc(changeText)}</div></div>
@@ -3858,6 +4677,7 @@
 
   function render() {
     setTabSelected();
+    const onSettings = ui.tab === "settings";
     const view =
       ui.tab === "today"
         ? renderToday()
@@ -3870,6 +4690,7 @@
               : renderSettings();
     els.main.innerHTML = view;
     els.main.scrollTop = 0;
+    if (onSettings) paintSnapshots();
   }
 
   function manualValue(food, key) {
@@ -3956,6 +4777,7 @@
               <label class="btn secondary slim">Photo<input id="barcode-photo" data-testid="barcode-photo" type="file" accept="image/*" capture="environment" hidden /></label>
             </div>
             <p id="barcode-status" class="hint" data-testid="barcode-status"></p>
+            <button type="button" class="btn secondary" id="add-from-label" data-act="add-from-label" data-testid="add-from-label" hidden>Add from label</button>
             <details class="barcode-debug">
               <summary>Scan details</summary>
               <pre id="barcode-debug" data-testid="barcode-debug"></pre>
@@ -3991,6 +4813,11 @@
           <div class="field" id="meal-name-wrap" hidden>
             <label for="meal-name">Meal name</label>
             <input id="meal-name" maxlength="80" placeholder="Breakfast" />
+            <label for="meal-servings">Servings this recipe makes</label>
+            <input id="meal-servings" type="number" inputmode="numeric" min="1" step="1" value="1" />
+            <label for="meal-log-servings">Servings to log now</label>
+            <input id="meal-log-servings" type="number" inputmode="decimal" min="0.25" step="0.25" value="1" />
+            <p class="hint">Logging uses one serving of the saved recipe. A recipe that makes 4 servings is stored per serving.</p>
           </div>
         </div>
         <div class="field">
@@ -4200,6 +5027,7 @@
         ui.workoutsMode = "list";
         ui.planSession = null;
         ui.workoutId = null;
+        ui.returnDate = null;
       }
       ui.tab = next;
       if (ui.tab !== "workouts") ui.workoutId = null;
@@ -4260,6 +5088,11 @@
         organic: src && src.organic,
         ingredients: src && src.ingredients,
         manualNutrients: src && src.manualNutrients,
+        carb: src && src.carb,
+        fat: src && src.fat,
+        fiber: src && src.fiber,
+        recipeServings: src && src.recipeServings,
+        loggedServings: src && src.recipeServings ? 1 : src && src.loggedServings,
       });
       render();
       toast("Added " + name);
@@ -4443,6 +5276,134 @@
       render();
       return;
     }
+    if (act === "open-return") {
+      ui.workoutId = null;
+      ui.planSession = null;
+      ui.returnDate = null;
+      ui.workoutsMode = "return";
+      render();
+      ensureReturn()
+        .then(() => {
+          if (ui.workoutsMode === "return") render();
+        })
+        .catch(() => toast("Could not load the Return to Strength plan"));
+      return;
+    }
+    if (act === "close-return") {
+      ui.workoutsMode = "list";
+      ui.returnDate = null;
+      render();
+      return;
+    }
+    if (act === "return-back") {
+      ui.returnDate = null;
+      render();
+      return;
+    }
+    if (act === "open-return-day") {
+      ui.returnDate = btn.getAttribute("data-date");
+      render();
+      return;
+    }
+    if (act === "start-return") {
+      const date = btn.getAttribute("data-date");
+      const hit = returnDay(date);
+      if (!hit || hit.day.rest) return;
+      const built = {
+        sessionId: "return-to-strength",
+        planName: "Return to Strength",
+        level: null,
+        notes:
+          "Return to Strength · Week " +
+          hit.week.id +
+          " · " +
+          hit.day.heading +
+          (hit.week.note ? "\n" + hit.week.note : ""),
+        exercises: returnRowsToExercises(hit.day.rows),
+      };
+      const workout = store.createPlannedWorkout(date, built);
+      ui.workoutsMode = "list";
+      ui.returnDate = null;
+      ui.workoutId = workout.id;
+      render();
+      return;
+    }
+    if (act === "copy-yesterday") {
+      const from = addDays(ui.date, -1);
+      const count = store.copyFoods(from, ui.date);
+      render();
+      toast(count ? "Copied " + count + " item" + (count === 1 ? "" : "s") : "Yesterday has no foods");
+      return;
+    }
+    if (act === "copy-to-today") {
+      const count = store.copyFoods(ui.date, dateKey());
+      ui.date = dateKey();
+      render();
+      toast(count ? "Copied " + count + " item" + (count === 1 ? "" : "s") + " to today" : "That day has no foods");
+      return;
+    }
+    if (act === "repeat-food") {
+      const food = store.foodsOn(ui.date).find((item) => item.id === btn.getAttribute("data-id"));
+      if (!food) return;
+      store.addFood(dateKey(), Object.assign({}, food, { favorite: false }));
+      if (ui.date !== dateKey()) ui.date = dateKey();
+      render();
+      toast("Added " + food.name + " to today");
+      return;
+    }
+    if (act === "add-from-label") {
+      const code = (document.getElementById("food-barcode") || {}).value || "";
+      openLabelEditor(code, "scan");
+      return;
+    }
+    if (act === "edit-label") {
+      openLabelEditor(btn.getAttribute("data-code"), "settings");
+      return;
+    }
+    if (act === "delete-label") {
+      const code = btn.getAttribute("data-code");
+      if (confirm("Delete this saved label food?")) {
+        store.deleteLabelFood(code);
+        render();
+      }
+      return;
+    }
+    if (act === "restore-snapshot") {
+      const date = btn.getAttribute("data-date");
+      if (!confirm("Replace the log on this device with the snapshot from " + date + "?")) return;
+      restoreSnapshot(date).then((ok) => {
+        if (!ok) {
+          toast("That snapshot is missing");
+          return;
+        }
+        ui.date = dateKey();
+        ui.workoutId = null;
+        closeSheet();
+        render();
+        toast("Snapshot restored");
+      });
+      return;
+    }
+    if (act === "save-estimate") {
+      const cal = document.getElementById("est-cal");
+      const pro = document.getElementById("est-pro");
+      store.setGoals(
+        cal ? cal.value : store.data.settings.calorieGoal,
+        pro ? pro.value : store.data.settings.proteinGoal,
+        store.data.settings.weightGoal
+      );
+      render();
+      toast("Targets saved");
+      return;
+    }
+    if (act === "share-backup") {
+      exportBackup();
+      return;
+    }
+    if (act === "export-csv") {
+      exportCsv();
+      return;
+    }
     if (act === "open-plans") {
       ui.workoutId = null;
       ui.planSession = null;
@@ -4553,6 +5514,9 @@
       const lastSet = ex && ex.sets.length ? ex.sets[ex.sets.length - 1] : { reps: 0, weight: 0 };
       store.addSet(ui.workoutId, exId, lastSet);
       render();
+      const fresh = store.getWorkout(ui.workoutId);
+      const exercise = fresh && fresh.exercises.find((item) => item.id === exId);
+      if (exercise) startTimer(restTimerKey(exercise));
       return;
     }
     if (act === "delete-set") {
@@ -4619,6 +5583,26 @@
       store.updateWorkout(ui.workoutId, { notes: el.value });
       return;
     }
+    if (act === "wo-weights") {
+      store.updateWorkout(ui.workoutId, { weightsUsed: el.value });
+      return;
+    }
+    if (act === "wo-off") {
+      store.updateWorkout(ui.workoutId, { feltOff: el.value });
+      return;
+    }
+    if (act === "plan-done") {
+      store.setPlanCheck(el.getAttribute("data-date") || ui.date, el.checked);
+      return;
+    }
+    if (act === "goal-carb" || act === "goal-fiber" || act === "goal-fat") {
+      store.setMacroGoals(
+        (document.getElementById("goal-carb") || {}).value,
+        (document.getElementById("goal-fiber") || {}).value,
+        (document.getElementById("goal-fat") || {}).value
+      );
+      return;
+    }
     if (act === "set-reps") {
       store.updateSet(ui.workoutId, el.getAttribute("data-ex-id"), el.getAttribute("data-set-id"), {
         reps: el.value,
@@ -4635,6 +5619,47 @@
   function onSubmit(event) {
     const form = event.target;
     if (!(form instanceof HTMLFormElement)) return;
+    if (form.id === "estimate-form") {
+      event.preventDefault();
+      const cal = document.getElementById("est-cal");
+      const pro = document.getElementById("est-pro");
+      store.setGoals(cal ? cal.value : store.data.settings.calorieGoal, pro ? pro.value : store.data.settings.proteinGoal, store.data.settings.weightGoal);
+      render();
+      toast("Targets saved");
+      return;
+    }
+    if (form.id === "label-form") {
+      event.preventDefault();
+      const data = new FormData(form);
+      const code = String(data.get("code") || "");
+      const saved = store.saveLabelFood(code, {
+        name: data.get("name"),
+        serving: data.get("serving"),
+        calories: data.get("calories"),
+        protein: data.get("protein"),
+        carb: data.get("carb"),
+        fat: data.get("fat"),
+        fiber: data.get("fiber"),
+        ingredients: data.get("ingredients"),
+      });
+      if (!saved) {
+        toast("Enter a name for the label");
+        return;
+      }
+      const scan = form.getAttribute("data-mode") === "scan";
+      closeSheet();
+      if (scan) {
+        openFoodSheet(null);
+        const input = document.getElementById("food-barcode");
+        if (input) input.value = canonicalUpc(code);
+        lookupBarcode(code);
+        toast("Label saved");
+        return;
+      }
+      render();
+      toast("Label saved");
+      return;
+    }
     if (form.id === "food-form") {
       event.preventDefault();
       const fav = form.querySelector("#food-fav");
@@ -4657,19 +5682,30 @@
         const items = ui.mealItems.slice();
         if (pending && pending.name) items.push(pending);
         const mealName = ((document.getElementById("meal-name") || {}).value || items[0].name || "Meal").trim();
-        const calories = items.reduce((sum, item) => sum + item.calories, 0);
-        const protein = round1(items.reduce((sum, item) => sum + item.protein, 0));
+        const yieldN = Math.max(1, Math.round(numOrZero((document.getElementById("meal-servings") || {}).value) || 1));
+        const logN = Math.max(0.25, numOrZero((document.getElementById("meal-log-servings") || {}).value) || 1);
+        const fullCal = items.reduce((sum, item) => sum + item.calories, 0);
+        const fullPro = items.reduce((sum, item) => sum + item.protein, 0);
+        const factor = logN / yieldN;
+        const loggedItems = items.map((item) =>
+          Object.assign({}, item, {
+            calories: Math.round(item.calories * factor),
+            protein: round1(item.protein * factor),
+          })
+        );
         items.forEach((item) => {
           if (item.unit && item.unit !== "manual") store.rememberFoodUse(item.name, { amount: item.amount, unit: item.unit });
         });
         store.addFood(ui.date, {
           name: mealName,
-          calories,
-          protein,
-          items,
+          calories: Math.round(fullCal * factor),
+          protein: round1(fullPro * factor),
+          items: loggedItems,
           favorite: fav && fav.checked,
           organic: formOrganic(),
           ingredients: formIngredients(),
+          recipeServings: yieldN,
+          loggedServings: logN,
         });
         toast("Meal added");
       } else {
@@ -4825,6 +5861,11 @@
       })
       .catch(() => {});
     ensurePlans().catch(() => {});
+    ensureReturn()
+      .then(() => {
+        if (ui.tab === "today" || ui.tab === "history" || ui.tab === "weight" || (ui.tab === "workouts" && ui.workoutsMode === "return")) render();
+      })
+      .catch(() => {});
     ensureDemos().catch(() => {});
     ensureRestaurants().catch(() => {});
     if (navigator.storage && navigator.storage.persist) {
@@ -4862,5 +5903,6 @@
   }
 
   window.FitTrackBarcode = { variants: barcodeVariants, expandUpcE: expandUpcE, checkDigit: upcCheckDigit };
+  window.FitTrackTrend = { emaSeries: emaSeries, weeklyTrend: weeklyTrend, targetEstimate: targetEstimate };
   init();
 })();

@@ -1,0 +1,2540 @@
+{
+  "id": "return-to-strength",
+  "name": "Return to Strength",
+  "start": "2026-12-14",
+  "end": "2027-03-07",
+  "weeks": [
+    {
+      "id": "1",
+      "dates": "Mon, Dec 14 to Sun, Dec 20, 2026",
+      "start": "2026-12-14",
+      "end": "2026-12-20",
+      "phase": "Rebuild",
+      "note": "",
+      "days": [
+        {
+          "date": "2026-12-14",
+          "dow": "Mon",
+          "label": "Strength A · Lower body",
+          "heading": "Monday · Strength A · Lower body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "2 × 8",
+              "title": "Goblet squat",
+              "detail": "RPE 5, heels down, exhale as you stand"
+            },
+            {
+              "lead": "2 × 8",
+              "title": "Romanian deadlift",
+              "detail": "Kettlebell or dumbbells, soft knees, push the hips back, exhale as you stand"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Reverse lunge",
+              "detail": "Short steps, a light weight at the chest if you have one that feels easy"
+            },
+            {
+              "lead": "2 × 10",
+              "title": "Glute bridge",
+              "detail": "Optional light dumbbell on the hips, exhale as you lift"
+            },
+            {
+              "lead": "2 × 10",
+              "title": "Calf raise",
+              "detail": "On the floor, pause at the top"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Dead bug",
+              "detail": "Exhale as the leg reaches away, keep the lower back quiet"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-15",
+          "dow": "Tue",
+          "label": "Recumbent bike and hip mobility",
+          "heading": "Tuesday · Recumbent bike and hip mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "20 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Half-kneeling hip flexor stretch",
+              "detail": "Back knee down, gently tuck the pelvis, stand tall"
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Figure-4 stretch",
+              "detail": "Lying on the mat, ankle across the opposite knee, easy range"
+            },
+            {
+              "lead": "2 × 8 / side",
+              "title": "Ankle rocks",
+              "detail": "Knee over the toes, heel stays down"
+            },
+            {
+              "lead": "6–8 breaths",
+              "title": "Gentle cat-cow",
+              "detail": "Slow, comfortable range, no forcing"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-16",
+          "dow": "Wed",
+          "label": "Strength B · Upper body",
+          "heading": "Wednesday · Strength B · Upper body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "2 × 8",
+              "title": "Dumbbell bench press",
+              "detail": "RPE 5, exhale as you press"
+            },
+            {
+              "lead": "2 × 8 / side",
+              "title": "One-arm row",
+              "detail": "Free hand on the bench, pull to the hip, not the chest"
+            },
+            {
+              "lead": "2 × 8",
+              "title": "Seated dumbbell press",
+              "detail": "Conservative load, sit tall on the bench, exhale as you press"
+            },
+            {
+              "lead": "2 × 10",
+              "title": "Bent-over reverse fly",
+              "detail": "Light weight, squeeze the shoulder blades"
+            },
+            {
+              "lead": "2 × 20–30 s",
+              "title": "Farmer hold",
+              "detail": "Light weights at your sides, breathe the whole time, do not hold your breath"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Bird dog",
+              "detail": "Slow, reach long, no sag through the back"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-17",
+          "dow": "Thu",
+          "label": "Recumbent bike and golf mobility",
+          "heading": "Thursday · Recumbent bike and golf mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "20 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Open-book stretch",
+              "detail": "Side-lying, follow the top arm with your eyes, easy thoracic rotation"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Thread the needle",
+              "detail": "From all fours, reach one arm under the other, breathe out as you reach"
+            },
+            {
+              "lead": "2 × 8 / way",
+              "title": "Slow arm circles",
+              "detail": "Standing, full easy circles, no shrug"
+            },
+            {
+              "lead": "1–2 min",
+              "title": "Wrist circles and easy grip holds",
+              "detail": "Light holds on a dumbbell or kettlebell handle, keep breathing"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-18",
+          "dow": "Fri",
+          "label": "Strength C · Full body",
+          "heading": "Friday · Strength C · Full body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "2 × 8",
+              "title": "Goblet squat",
+              "detail": "The same weight as Monday, or a little lighter"
+            },
+            {
+              "lead": "2 × 8",
+              "title": "Dumbbell bench press or hands-elevated push-up",
+              "detail": "Hands on the bench for the push-up if that feels smoother"
+            },
+            {
+              "lead": "2 × 8",
+              "title": "Romanian deadlift",
+              "detail": "The same weight as Monday, or a little lighter"
+            },
+            {
+              "lead": "2 × 20 s / side",
+              "title": "Suitcase hold",
+              "detail": "One weight at your side, stay tall, keep breathing"
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Figure-4 stretch",
+              "detail": "Lying on the mat, easy range"
+            },
+            {
+              "lead": "5–8 min",
+              "title": "Easy recumbent bike",
+              "detail": "Cool down"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-19",
+          "dow": "Sat",
+          "label": "Rest",
+          "heading": "Saturday · Rest",
+          "rest": true,
+          "rows": []
+        },
+        {
+          "date": "2026-12-20",
+          "dow": "Sun",
+          "label": "Rest",
+          "heading": "Sunday · Rest",
+          "rest": true,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "dates": "Mon, Dec 21 to Sun, Dec 27, 2026",
+      "start": "2026-12-21",
+      "end": "2026-12-27",
+      "phase": "Rebuild",
+      "note": "Friday is Christmas Day. If you skip the session, do not make it up with a harder weekend workout.",
+      "days": [
+        {
+          "date": "2026-12-21",
+          "dow": "Mon",
+          "label": "Strength A · Lower body",
+          "heading": "Monday · Strength A · Lower body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 8",
+              "title": "Goblet squat",
+              "detail": "RPE 5–6, heels down, exhale as you stand"
+            },
+            {
+              "lead": "3 × 8",
+              "title": "Romanian deadlift",
+              "detail": "Kettlebell or dumbbells, soft knees, exhale as you stand"
+            },
+            {
+              "lead": "3 × 6 / side",
+              "title": "Reverse lunge",
+              "detail": "Short steps, a light weight at the chest"
+            },
+            {
+              "lead": "3 × 10",
+              "title": "Glute bridge",
+              "detail": "Optional light dumbbell on the hips"
+            },
+            {
+              "lead": "3 × 10",
+              "title": "Calf raise",
+              "detail": "On the floor, pause at the top"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Dead bug",
+              "detail": "Exhale as the leg reaches away, keep the lower back quiet"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-22",
+          "dow": "Tue",
+          "label": "Recumbent bike and hip mobility",
+          "heading": "Tuesday · Recumbent bike and hip mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "25 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Half-kneeling hip flexor stretch",
+              "detail": "Back knee down, gently tuck the pelvis, stand tall"
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Figure-4 stretch",
+              "detail": "Lying on the mat, ankle across the opposite knee, easy range"
+            },
+            {
+              "lead": "2 × 8 / side",
+              "title": "Ankle rocks",
+              "detail": "Knee over the toes, heel stays down"
+            },
+            {
+              "lead": "6–8 breaths",
+              "title": "Gentle cat-cow",
+              "detail": "Slow, comfortable range, no forcing"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-23",
+          "dow": "Wed",
+          "label": "Strength B · Upper body",
+          "heading": "Wednesday · Strength B · Upper body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 8",
+              "title": "Dumbbell bench press",
+              "detail": "RPE 5–6, exhale as you press"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "One-arm row",
+              "detail": "Free hand on the bench, pull to the hip"
+            },
+            {
+              "lead": "3 × 8",
+              "title": "Seated dumbbell press",
+              "detail": "Still conservative, exhale as you press"
+            },
+            {
+              "lead": "2 × 12",
+              "title": "Bent-over reverse fly",
+              "detail": "Light weight, squeeze the shoulder blades"
+            },
+            {
+              "lead": "3 × 30 s",
+              "title": "Farmer hold",
+              "detail": "Light weights, breathe the whole time"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Bird dog",
+              "detail": "Slow, reach long, no sag"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-24",
+          "dow": "Thu",
+          "label": "Recumbent bike and golf mobility",
+          "heading": "Thursday · Recumbent bike and golf mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "25 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Open-book stretch",
+              "detail": "Side-lying, follow the top arm with your eyes, easy thoracic rotation"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Thread the needle",
+              "detail": "From all fours, reach one arm under the other, breathe out as you reach"
+            },
+            {
+              "lead": "2 × 8 / way",
+              "title": "Slow arm circles",
+              "detail": "Standing, full easy circles, no shrug"
+            },
+            {
+              "lead": "1–2 min",
+              "title": "Wrist circles and easy grip holds",
+              "detail": "Light holds on a dumbbell or kettlebell handle, keep breathing"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-25",
+          "dow": "Fri",
+          "label": "Strength C · Full body",
+          "heading": "Friday · Strength C · Full body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 8",
+              "title": "Goblet squat",
+              "detail": "The same weight as Monday, or a little lighter"
+            },
+            {
+              "lead": "3 × 8",
+              "title": "Dumbbell bench press or hands-elevated push-up",
+              "detail": "Choose the version that feels smoother"
+            },
+            {
+              "lead": "3 × 8",
+              "title": "Romanian deadlift",
+              "detail": "The same weight as Monday, or a little lighter"
+            },
+            {
+              "lead": "3 × 20–30 s / side",
+              "title": "Suitcase hold",
+              "detail": "One weight at your side, stay tall, keep breathing"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Open-book stretch",
+              "detail": "Easy thoracic rotation on the mat"
+            },
+            {
+              "lead": "5–8 min",
+              "title": "Easy recumbent bike",
+              "detail": "Cool down"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-26",
+          "dow": "Sat",
+          "label": "Rest",
+          "heading": "Saturday · Rest",
+          "rest": true,
+          "rows": []
+        },
+        {
+          "date": "2026-12-27",
+          "dow": "Sun",
+          "label": "Rest",
+          "heading": "Sunday · Rest",
+          "rest": true,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "dates": "Mon, Dec 28, 2026 to Sun, Jan 3, 2027",
+      "start": "2026-12-28",
+      "end": "2027-01-03",
+      "phase": "Rebuild",
+      "note": "Friday is New Year’s Day. If you skip the session, that is fine; do not make it up with a harder weekend workout.",
+      "days": [
+        {
+          "date": "2026-12-28",
+          "dow": "Mon",
+          "label": "Strength A · Lower body",
+          "heading": "Monday · Strength A · Lower body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 8",
+              "title": "Goblet squat",
+              "detail": "RPE 6, heels down, exhale as you stand"
+            },
+            {
+              "lead": "3 × 8",
+              "title": "Romanian deadlift",
+              "detail": "Kettlebell or dumbbells, soft knees, exhale as you stand"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "Reverse lunge",
+              "detail": "Short steps, a light to moderate weight at the chest"
+            },
+            {
+              "lead": "3 × 10",
+              "title": "Glute bridge",
+              "detail": "Optional dumbbell on the hips"
+            },
+            {
+              "lead": "3 × 12",
+              "title": "Calf raise",
+              "detail": "On the floor, pause at the top"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Dead bug",
+              "detail": "Exhale as the leg reaches away, keep the lower back quiet"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-29",
+          "dow": "Tue",
+          "label": "Recumbent bike and hip mobility",
+          "heading": "Tuesday · Recumbent bike and hip mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "25–30 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Half-kneeling hip flexor stretch",
+              "detail": "Back knee down, gently tuck the pelvis, stand tall"
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Figure-4 stretch",
+              "detail": "Lying on the mat, ankle across the opposite knee, easy range"
+            },
+            {
+              "lead": "2 × 8 / side",
+              "title": "Ankle rocks",
+              "detail": "Knee over the toes, heel stays down"
+            },
+            {
+              "lead": "6–8 breaths",
+              "title": "Gentle cat-cow",
+              "detail": "Slow, comfortable range, no forcing"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-30",
+          "dow": "Wed",
+          "label": "Strength B · Upper body",
+          "heading": "Wednesday · Strength B · Upper body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 8",
+              "title": "Dumbbell bench press",
+              "detail": "RPE 6, exhale as you press"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "One-arm row",
+              "detail": "Free hand on the bench, pull to the hip"
+            },
+            {
+              "lead": "3 × 8",
+              "title": "Seated dumbbell press",
+              "detail": "Exhale as you press, stop if you need to hold your breath"
+            },
+            {
+              "lead": "3 × 12",
+              "title": "Bent-over reverse fly",
+              "detail": "Light weight, squeeze the shoulder blades"
+            },
+            {
+              "lead": "3 × 30 s",
+              "title": "Farmer hold",
+              "detail": "Light to moderate weights, breathe the whole time"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Bird dog",
+              "detail": "Slow, reach long, no sag"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-31",
+          "dow": "Thu",
+          "label": "Recumbent bike and golf mobility",
+          "heading": "Thursday · Recumbent bike and golf mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "25–30 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Open-book stretch",
+              "detail": "Side-lying, follow the top arm with your eyes, easy thoracic rotation"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Thread the needle",
+              "detail": "From all fours, reach one arm under the other, breathe out as you reach"
+            },
+            {
+              "lead": "2 × 8 / way",
+              "title": "Slow arm circles",
+              "detail": "Standing, full easy circles, no shrug"
+            },
+            {
+              "lead": "1–2 min",
+              "title": "Wrist circles and easy grip holds",
+              "detail": "Light holds on a dumbbell or kettlebell handle, keep breathing"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-01",
+          "dow": "Fri",
+          "label": "Strength C · Full body",
+          "heading": "Friday · Strength C · Full body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 8",
+              "title": "Goblet squat",
+              "detail": "RPE 6, the same weight as Monday, or a little lighter"
+            },
+            {
+              "lead": "3 × 8",
+              "title": "Dumbbell bench press or hands-elevated push-up",
+              "detail": "Choose the version that feels smoother"
+            },
+            {
+              "lead": "3 × 8",
+              "title": "Romanian deadlift",
+              "detail": "The same weight as Monday, or a little lighter"
+            },
+            {
+              "lead": "3 × 30 s / side",
+              "title": "Suitcase hold",
+              "detail": "One weight at your side, stay tall, keep breathing"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Open-book stretch",
+              "detail": "Easy thoracic rotation on the mat"
+            },
+            {
+              "lead": "5–8 min",
+              "title": "Easy recumbent bike",
+              "detail": "Cool down"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-02",
+          "dow": "Sat",
+          "label": "Rest",
+          "heading": "Saturday · Rest",
+          "rest": true,
+          "rows": []
+        },
+        {
+          "date": "2027-01-03",
+          "dow": "Sun",
+          "label": "Rest",
+          "heading": "Sunday · Rest",
+          "rest": true,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "dates": "Mon, Jan 4 to Sun, Jan 10, 2027",
+      "start": "2027-01-04",
+      "end": "2027-01-10",
+      "phase": "Deload",
+      "note": "This is a deload week. Two easier sets are enough. A short bike and mobility session is fine if Friday does not fit.",
+      "days": [
+        {
+          "date": "2027-01-04",
+          "dow": "Mon",
+          "label": "Strength A · Lower body",
+          "heading": "Monday · Strength A · Lower body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "2 × 8",
+              "title": "Goblet squat",
+              "detail": "RPE 4–5, easier than week 3, same movements"
+            },
+            {
+              "lead": "2 × 8",
+              "title": "Romanian deadlift",
+              "detail": "Light, smooth, exhale as you stand"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Reverse lunge",
+              "detail": "Comfortable range, no grinding"
+            },
+            {
+              "lead": "2 × 10",
+              "title": "Glute bridge",
+              "detail": "Bodyweight is enough this week"
+            },
+            {
+              "lead": "2 × 10",
+              "title": "Calf raise",
+              "detail": "Easy, pause at the top"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Dead bug",
+              "detail": "Slow and easy, keep the breathing smooth"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-05",
+          "dow": "Tue",
+          "label": "Recumbent bike and hip mobility",
+          "heading": "Tuesday · Recumbent bike and hip mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "20 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Half-kneeling hip flexor stretch",
+              "detail": "Back knee down, gently tuck the pelvis, stand tall"
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Figure-4 stretch",
+              "detail": "Lying on the mat, ankle across the opposite knee, easy range"
+            },
+            {
+              "lead": "2 × 8 / side",
+              "title": "Ankle rocks",
+              "detail": "Knee over the toes, heel stays down"
+            },
+            {
+              "lead": "6–8 breaths",
+              "title": "Gentle cat-cow",
+              "detail": "Slow, comfortable range, no forcing"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-06",
+          "dow": "Wed",
+          "label": "Strength B · Upper body",
+          "heading": "Wednesday · Strength B · Upper body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "2 × 8",
+              "title": "Dumbbell bench press",
+              "detail": "RPE 4–5, lighter than week 3"
+            },
+            {
+              "lead": "2 × 8 / side",
+              "title": "One-arm row",
+              "detail": "Pull to the hip, no strain"
+            },
+            {
+              "lead": "2 × 8",
+              "title": "Seated dumbbell press",
+              "detail": "Light, exhale as you press"
+            },
+            {
+              "lead": "2 × 10",
+              "title": "Bent-over reverse fly",
+              "detail": "Very light"
+            },
+            {
+              "lead": "2 × 20 s",
+              "title": "Farmer hold",
+              "detail": "Light, keep breathing"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Bird dog",
+              "detail": "Slow and easy"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-07",
+          "dow": "Thu",
+          "label": "Recumbent bike and golf mobility",
+          "heading": "Thursday · Recumbent bike and golf mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "20 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Open-book stretch",
+              "detail": "Side-lying, follow the top arm with your eyes, easy thoracic rotation"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Thread the needle",
+              "detail": "From all fours, reach one arm under the other, breathe out as you reach"
+            },
+            {
+              "lead": "2 × 8 / way",
+              "title": "Slow arm circles",
+              "detail": "Standing, full easy circles, no shrug"
+            },
+            {
+              "lead": "1–2 min",
+              "title": "Wrist circles and easy grip holds",
+              "detail": "Light holds on a dumbbell or kettlebell handle, keep breathing"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-08",
+          "dow": "Fri",
+          "label": "Strength C · Full body",
+          "heading": "Friday · Strength C · Full body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "2 × 8",
+              "title": "Goblet squat",
+              "detail": "RPE 4–5, keep it easy"
+            },
+            {
+              "lead": "2 × 8",
+              "title": "Dumbbell bench press or hands-elevated push-up",
+              "detail": "The easier option is the right one this week"
+            },
+            {
+              "lead": "2 × 8",
+              "title": "Romanian deadlift",
+              "detail": "Light and smooth"
+            },
+            {
+              "lead": "2 × 20 s / side",
+              "title": "Suitcase hold",
+              "detail": "Light, stay tall, keep breathing"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Open-book stretch",
+              "detail": "Easy thoracic rotation"
+            },
+            {
+              "lead": "5 min",
+              "title": "Easy recumbent bike",
+              "detail": "Cool down, or skip if Friday is a short mobility-only day"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-09",
+          "dow": "Sat",
+          "label": "Rest",
+          "heading": "Saturday · Rest",
+          "rest": true,
+          "rows": []
+        },
+        {
+          "date": "2027-01-10",
+          "dow": "Sun",
+          "label": "Rest",
+          "heading": "Sunday · Rest",
+          "rest": true,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "dates": "Mon, Jan 11 to Sun, Jan 17, 2027",
+      "start": "2027-01-11",
+      "end": "2027-01-17",
+      "phase": "Build",
+      "note": "",
+      "days": [
+        {
+          "date": "2027-01-11",
+          "dow": "Mon",
+          "label": "Strength A · Lower body",
+          "heading": "Monday · Strength A · Lower body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 8",
+              "title": "Goblet squat",
+              "detail": "RPE 6, add a little weight if week 3 felt comfortable"
+            },
+            {
+              "lead": "3 × 8",
+              "title": "Romanian deadlift",
+              "detail": "Exhale as you stand, keep the back long"
+            },
+            {
+              "lead": "3 × 6 / side",
+              "title": "Split squat",
+              "detail": "Back foot can rest lightly. Stay with reverse lunges if balance feels off."
+            },
+            {
+              "lead": "3 × 10",
+              "title": "Glute bridge",
+              "detail": "Dumbbell on the hips if that still feels comfortable"
+            },
+            {
+              "lead": "3 × 12",
+              "title": "Calf raise",
+              "detail": "Pause at the top"
+            },
+            {
+              "lead": "3 × 6 / side",
+              "title": "Dead bug",
+              "detail": "Exhale as the leg reaches away"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-12",
+          "dow": "Tue",
+          "label": "Recumbent bike and hip mobility",
+          "heading": "Tuesday · Recumbent bike and hip mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "30 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Half-kneeling hip flexor stretch",
+              "detail": "Back knee down, gently tuck the pelvis, stand tall"
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Figure-4 stretch",
+              "detail": "Lying on the mat, ankle across the opposite knee, easy range"
+            },
+            {
+              "lead": "2 × 8 / side",
+              "title": "Ankle rocks",
+              "detail": "Knee over the toes, heel stays down"
+            },
+            {
+              "lead": "6–8 breaths",
+              "title": "Gentle cat-cow",
+              "detail": "Slow, comfortable range, no forcing"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-13",
+          "dow": "Wed",
+          "label": "Strength B · Upper body",
+          "heading": "Wednesday · Strength B · Upper body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 8",
+              "title": "Dumbbell bench press",
+              "detail": "RPE 6, exhale as you press"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "One-arm row",
+              "detail": "Pull to the hip"
+            },
+            {
+              "lead": "3 × 8",
+              "title": "Seated dumbbell press",
+              "detail": "Exhale as you press"
+            },
+            {
+              "lead": "3 × 12",
+              "title": "Bent-over reverse fly",
+              "detail": "Light to moderate, squeeze the shoulder blades"
+            },
+            {
+              "lead": "3 × 20–30 s / side",
+              "title": "Suitcase carry",
+              "detail": "Walk a short path in the room, one weight at your side, stay tall, breathe"
+            },
+            {
+              "lead": "2 × 20–30 s / side",
+              "title": "Side plank from the knees",
+              "detail": "Stop if you feel abdominal strain or have to hold your breath"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-14",
+          "dow": "Thu",
+          "label": "Recumbent bike and golf mobility",
+          "heading": "Thursday · Recumbent bike and golf mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "30 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Open-book stretch",
+              "detail": "Side-lying, follow the top arm with your eyes, easy thoracic rotation"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Thread the needle",
+              "detail": "From all fours, reach one arm under the other, breathe out as you reach"
+            },
+            {
+              "lead": "2 × 8 / way",
+              "title": "Slow arm circles",
+              "detail": "Standing, full easy circles, no shrug"
+            },
+            {
+              "lead": "1–2 min",
+              "title": "Wrist circles and easy grip holds",
+              "detail": "Light holds on a dumbbell or kettlebell handle, keep breathing"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-15",
+          "dow": "Fri",
+          "label": "Strength C · Full body",
+          "heading": "Friday · Strength C · Full body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 8",
+              "title": "Goblet squat",
+              "detail": "RPE 6"
+            },
+            {
+              "lead": "3 × 8",
+              "title": "Dumbbell bench press or hands-elevated push-up",
+              "detail": "Choose the smoother version"
+            },
+            {
+              "lead": "3 × 8",
+              "title": "Romanian deadlift",
+              "detail": "Smooth, not a grind"
+            },
+            {
+              "lead": "2 × 6 / direction",
+              "title": "Half-kneeling kettlebell halo",
+              "detail": "Light bell, slow circles around the head, keep breathing"
+            },
+            {
+              "lead": "3 × 30 s",
+              "title": "Farmer carry",
+              "detail": "Walk a short path, breathe the whole time"
+            },
+            {
+              "lead": "2 × 4 / side",
+              "title": "90/90 hip switches",
+              "detail": "Easy range on the mat, no forcing"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-16",
+          "dow": "Sat",
+          "label": "Rest",
+          "heading": "Saturday · Rest",
+          "rest": true,
+          "rows": []
+        },
+        {
+          "date": "2027-01-17",
+          "dow": "Sun",
+          "label": "Rest",
+          "heading": "Sunday · Rest",
+          "rest": true,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "dates": "Mon, Jan 18 to Sun, Jan 24, 2027",
+      "start": "2027-01-18",
+      "end": "2027-01-24",
+      "phase": "Build",
+      "note": "",
+      "days": [
+        {
+          "date": "2027-01-18",
+          "dow": "Mon",
+          "label": "Strength A · Lower body",
+          "heading": "Monday · Strength A · Lower body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 8",
+              "title": "Goblet squat",
+              "detail": "RPE 6–7, add a little weight only if last week felt solid"
+            },
+            {
+              "lead": "3 × 8",
+              "title": "Romanian deadlift",
+              "detail": "Exhale as you stand"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "Split squat",
+              "detail": "Stay with reverse lunges if balance is off"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Single-leg Romanian deadlift",
+              "detail": "Light, use a hand on the bench for balance if you need it"
+            },
+            {
+              "lead": "3 × 10",
+              "title": "Glute bridge",
+              "detail": "Dumbbell on the hips if comfortable"
+            },
+            {
+              "lead": "3 × 6 / side",
+              "title": "Dead bug",
+              "detail": "Exhale as the leg reaches away"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-19",
+          "dow": "Tue",
+          "label": "Recumbent bike and hip mobility",
+          "heading": "Tuesday · Recumbent bike and hip mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "30 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Half-kneeling hip flexor stretch",
+              "detail": "Back knee down, gently tuck the pelvis, stand tall"
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Figure-4 stretch",
+              "detail": "Lying on the mat, ankle across the opposite knee, easy range"
+            },
+            {
+              "lead": "2 × 8 / side",
+              "title": "Ankle rocks",
+              "detail": "Knee over the toes, heel stays down"
+            },
+            {
+              "lead": "6–8 breaths",
+              "title": "Gentle cat-cow",
+              "detail": "Slow, comfortable range, no forcing"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-20",
+          "dow": "Wed",
+          "label": "Strength B · Upper body",
+          "heading": "Wednesday · Strength B · Upper body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 8",
+              "title": "Dumbbell bench press",
+              "detail": "RPE 6–7, exhale as you press"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "One-arm row",
+              "detail": "Pull to the hip"
+            },
+            {
+              "lead": "3 × 8",
+              "title": "Seated dumbbell press",
+              "detail": "Exhale as you press"
+            },
+            {
+              "lead": "3 × 12",
+              "title": "Bent-over reverse fly",
+              "detail": "Squeeze the shoulder blades"
+            },
+            {
+              "lead": "3 × 30–40 s / side",
+              "title": "Suitcase carry",
+              "detail": "Walk a short path, stay tall, breathe"
+            },
+            {
+              "lead": "3 × 20–30 s / side",
+              "title": "Side plank from the knees",
+              "detail": "Stop if you feel abdominal strain"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-21",
+          "dow": "Thu",
+          "label": "Recumbent bike and golf mobility",
+          "heading": "Thursday · Recumbent bike and golf mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "30 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Open-book stretch",
+              "detail": "Side-lying, follow the top arm with your eyes, easy thoracic rotation"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Thread the needle",
+              "detail": "From all fours, reach one arm under the other, breathe out as you reach"
+            },
+            {
+              "lead": "2 × 8 / way",
+              "title": "Slow arm circles",
+              "detail": "Standing, full easy circles, no shrug"
+            },
+            {
+              "lead": "1–2 min",
+              "title": "Wrist circles and easy grip holds",
+              "detail": "Light holds on a dumbbell or kettlebell handle, keep breathing"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-22",
+          "dow": "Fri",
+          "label": "Strength C · Full body",
+          "heading": "Friday · Strength C · Full body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 8",
+              "title": "Goblet squat",
+              "detail": "RPE 6–7"
+            },
+            {
+              "lead": "3 × 8",
+              "title": "Dumbbell bench press or hands-elevated push-up",
+              "detail": "Choose the smoother version"
+            },
+            {
+              "lead": "3 × 8",
+              "title": "Romanian deadlift",
+              "detail": "Smooth, not a grind"
+            },
+            {
+              "lead": "3 × 6 / direction",
+              "title": "Half-kneeling kettlebell halo",
+              "detail": "Light bell, slow, keep breathing"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Standing hip-open steps",
+              "detail": "No weight, step and gently open the hip, easy range"
+            },
+            {
+              "lead": "3 × 30 s",
+              "title": "Farmer carry",
+              "detail": "Walk a short path, breathe the whole time"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-23",
+          "dow": "Sat",
+          "label": "Rest",
+          "heading": "Saturday · Rest",
+          "rest": true,
+          "rows": []
+        },
+        {
+          "date": "2027-01-24",
+          "dow": "Sun",
+          "label": "Rest",
+          "heading": "Sunday · Rest",
+          "rest": true,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "dates": "Mon, Jan 25 to Sun, Jan 31, 2027",
+      "start": "2027-01-25",
+      "end": "2027-01-31",
+      "phase": "Build",
+      "note": "This is the hardest week of the build. If a lift makes you hold your breath, drop the weight. Optional bike intervals are written into Tuesday and Thursday.",
+      "days": [
+        {
+          "date": "2027-01-25",
+          "dow": "Mon",
+          "label": "Strength A · Lower body",
+          "heading": "Monday · Strength A · Lower body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 6–8",
+              "title": "Goblet squat",
+              "detail": "RPE 7, a little heavier is fine if you can still exhale on every rep"
+            },
+            {
+              "lead": "3 × 6–8",
+              "title": "Romanian deadlift",
+              "detail": "Exhale as you stand, keep 3 or so reps in reserve"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "Split squat",
+              "detail": "Controlled, no bounce"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "Single-leg Romanian deadlift",
+              "detail": "Light to moderate, use the bench for balance if you need it"
+            },
+            {
+              "lead": "3 × 10",
+              "title": "Glute bridge",
+              "detail": "Dumbbell on the hips if comfortable"
+            },
+            {
+              "lead": "3 × 6 / side",
+              "title": "Dead bug",
+              "detail": "Exhale as the leg reaches away"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-26",
+          "dow": "Tue",
+          "label": "Recumbent bike and hip mobility",
+          "heading": "Tuesday · Recumbent bike and hip mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "30 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If breathing stays easy and the abdomen feels quiet, you may add 4 rounds of 1 minute a little quicker and 2 minutes easy. Skip the quicker bits if anything feels strained."
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Half-kneeling hip flexor stretch",
+              "detail": "Back knee down, gently tuck the pelvis, stand tall"
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Figure-4 stretch",
+              "detail": "Lying on the mat, ankle across the opposite knee, easy range"
+            },
+            {
+              "lead": "2 × 8 / side",
+              "title": "Ankle rocks",
+              "detail": "Knee over the toes, heel stays down"
+            },
+            {
+              "lead": "6–8 breaths",
+              "title": "Gentle cat-cow",
+              "detail": "Slow, comfortable range, no forcing"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-27",
+          "dow": "Wed",
+          "label": "Strength B · Upper body",
+          "heading": "Wednesday · Strength B · Upper body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 6–8",
+              "title": "Dumbbell bench press",
+              "detail": "RPE 7, exhale as you press"
+            },
+            {
+              "lead": "3 × 6–8 / side",
+              "title": "One-arm row",
+              "detail": "Pull to the hip"
+            },
+            {
+              "lead": "3 × 6–8",
+              "title": "Seated dumbbell press",
+              "detail": "Heavier only if breathing stays easy"
+            },
+            {
+              "lead": "3 × 12",
+              "title": "Bent-over reverse fly",
+              "detail": "Squeeze the shoulder blades"
+            },
+            {
+              "lead": "3 × 30–40 s / side",
+              "title": "Suitcase carry",
+              "detail": "Walk a short path, stay tall, breathe"
+            },
+            {
+              "lead": "3 × 20–30 s / side",
+              "title": "Side plank",
+              "detail": "From the feet only if the kneeling version is easy and the abdomen stays comfortable; otherwise stay on the knees"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-28",
+          "dow": "Thu",
+          "label": "Recumbent bike and golf mobility",
+          "heading": "Thursday · Recumbent bike and golf mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "30 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If breathing stays easy and the abdomen feels quiet, you may add 4 rounds of 1 minute a little quicker and 2 minutes easy. Skip the quicker bits if anything feels strained."
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Open-book stretch",
+              "detail": "Side-lying, follow the top arm with your eyes, easy thoracic rotation"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Thread the needle",
+              "detail": "From all fours, reach one arm under the other, breathe out as you reach"
+            },
+            {
+              "lead": "2 × 8 / way",
+              "title": "Slow arm circles",
+              "detail": "Standing, full easy circles, no shrug"
+            },
+            {
+              "lead": "1–2 min",
+              "title": "Wrist circles and easy grip holds",
+              "detail": "Light holds on a dumbbell or kettlebell handle, keep breathing"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-29",
+          "dow": "Fri",
+          "label": "Strength C · Full body",
+          "heading": "Friday · Strength C · Full body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 6–8",
+              "title": "Goblet squat",
+              "detail": "RPE 7"
+            },
+            {
+              "lead": "3 × 6–8",
+              "title": "Dumbbell bench press or hands-elevated push-up",
+              "detail": "Quality over load"
+            },
+            {
+              "lead": "3 × 6–8",
+              "title": "Romanian deadlift",
+              "detail": "Smooth, not a grind"
+            },
+            {
+              "lead": "3 × 6 / direction",
+              "title": "Half-kneeling kettlebell halo",
+              "detail": "Still slow and light, not a heavy lift"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Standing hip-open steps",
+              "detail": "No weight, easy range"
+            },
+            {
+              "lead": "3 × 30–40 s",
+              "title": "Farmer carry",
+              "detail": "Breathe the whole time"
+            }
+          ]
+        },
+        {
+          "date": "2027-01-30",
+          "dow": "Sat",
+          "label": "Rest",
+          "heading": "Saturday · Rest",
+          "rest": true,
+          "rows": []
+        },
+        {
+          "date": "2027-01-31",
+          "dow": "Sun",
+          "label": "Rest",
+          "heading": "Sunday · Rest",
+          "rest": true,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "dates": "Mon, Feb 1 to Sun, Feb 7, 2027",
+      "start": "2027-02-01",
+      "end": "2027-02-07",
+      "phase": "Deload",
+      "note": "A planned easier week before golf-specific work steps up. No quicker bike intervals this week.",
+      "days": [
+        {
+          "date": "2027-02-01",
+          "dow": "Mon",
+          "label": "Strength A · Lower body",
+          "heading": "Monday · Strength A · Lower body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "2 × 8",
+              "title": "Goblet squat",
+              "detail": "RPE 5, lighter than week 7"
+            },
+            {
+              "lead": "2 × 8",
+              "title": "Romanian deadlift",
+              "detail": "Smooth, exhale as you stand"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Split squat",
+              "detail": "Comfortable range"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Single-leg Romanian deadlift",
+              "detail": "Light, balance first"
+            },
+            {
+              "lead": "2 × 10",
+              "title": "Glute bridge",
+              "detail": "Easy"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Dead bug",
+              "detail": "Slow and easy"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-02",
+          "dow": "Tue",
+          "label": "Recumbent bike and hip mobility",
+          "heading": "Tuesday · Recumbent bike and hip mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "20–25 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Half-kneeling hip flexor stretch",
+              "detail": "Back knee down, gently tuck the pelvis, stand tall"
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Figure-4 stretch",
+              "detail": "Lying on the mat, ankle across the opposite knee, easy range"
+            },
+            {
+              "lead": "2 × 8 / side",
+              "title": "Ankle rocks",
+              "detail": "Knee over the toes, heel stays down"
+            },
+            {
+              "lead": "6–8 breaths",
+              "title": "Gentle cat-cow",
+              "detail": "Slow, comfortable range, no forcing"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-03",
+          "dow": "Wed",
+          "label": "Strength B · Upper body",
+          "heading": "Wednesday · Strength B · Upper body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "2 × 8",
+              "title": "Dumbbell bench press",
+              "detail": "RPE 5, lighter than week 7"
+            },
+            {
+              "lead": "2 × 8 / side",
+              "title": "One-arm row",
+              "detail": "Pull to the hip"
+            },
+            {
+              "lead": "2 × 8",
+              "title": "Seated dumbbell press",
+              "detail": "Light, exhale as you press"
+            },
+            {
+              "lead": "2 × 10",
+              "title": "Bent-over reverse fly",
+              "detail": "Very light"
+            },
+            {
+              "lead": "2 × 20–30 s / side",
+              "title": "Suitcase carry",
+              "detail": "Easy walk, keep breathing"
+            },
+            {
+              "lead": "2 × 20 s / side",
+              "title": "Side plank from the knees",
+              "detail": "Easy, stop if anything feels strained"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-04",
+          "dow": "Thu",
+          "label": "Recumbent bike and golf mobility",
+          "heading": "Thursday · Recumbent bike and golf mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "20–25 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Open-book stretch",
+              "detail": "Side-lying, follow the top arm with your eyes, easy thoracic rotation"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Thread the needle",
+              "detail": "From all fours, reach one arm under the other, breathe out as you reach"
+            },
+            {
+              "lead": "2 × 8 / way",
+              "title": "Slow arm circles",
+              "detail": "Standing, full easy circles, no shrug"
+            },
+            {
+              "lead": "1–2 min",
+              "title": "Wrist circles and easy grip holds",
+              "detail": "Light holds on a dumbbell or kettlebell handle, keep breathing"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-05",
+          "dow": "Fri",
+          "label": "Strength C · Full body",
+          "heading": "Friday · Strength C · Full body",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "2 × 8",
+              "title": "Goblet squat",
+              "detail": "RPE 5"
+            },
+            {
+              "lead": "2 × 8",
+              "title": "Dumbbell bench press or hands-elevated push-up",
+              "detail": "Keep it easy"
+            },
+            {
+              "lead": "2 × 6 / direction",
+              "title": "Half-kneeling kettlebell halo",
+              "detail": "Light and slow, a rehearsal for the next phase"
+            },
+            {
+              "lead": "2 × 20 s",
+              "title": "Farmer carry",
+              "detail": "Light, breathe the whole time"
+            },
+            {
+              "lead": "2 × 4 / side",
+              "title": "90/90 hip switches",
+              "detail": "Easy range"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Open-book stretch",
+              "detail": "Easy thoracic rotation"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-06",
+          "dow": "Sat",
+          "label": "Rest",
+          "heading": "Saturday · Rest",
+          "rest": true,
+          "rows": []
+        },
+        {
+          "date": "2027-02-07",
+          "dow": "Sun",
+          "label": "Rest",
+          "heading": "Sunday · Rest",
+          "rest": true,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "dates": "Mon, Feb 8 to Sun, Feb 14, 2027",
+      "start": "2027-02-08",
+      "end": "2027-02-14",
+      "phase": "Golf prep",
+      "note": "Golf-specific work steps up this week. Keep rotation slow and light, and stop it if you feel abdominal strain or heartburn.",
+      "days": [
+        {
+          "date": "2027-02-08",
+          "dow": "Mon",
+          "label": "Strength A · Lower body and anti-rotation",
+          "heading": "Monday · Strength A · Lower body and anti-rotation",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 6–8",
+              "title": "Goblet squat",
+              "detail": "RPE 6–7, exhale as you stand"
+            },
+            {
+              "lead": "3 × 6–8",
+              "title": "Romanian deadlift",
+              "detail": "Smooth, keep reps in reserve"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "Split squat",
+              "detail": "Controlled, no bounce"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "Single-leg Romanian deadlift",
+              "detail": "Light to moderate, bench for balance if needed"
+            },
+            {
+              "lead": "3 × 30–40 s / side",
+              "title": "Suitcase carry",
+              "detail": "Stay tall, resist leaning, breathe"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "Anti-rotation hold",
+              "detail": "Athletic stance, hold one kettlebell or dumbbell at the chest, move it a few inches left and right without letting the ribs turn, exhale"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-09",
+          "dow": "Tue",
+          "label": "Recumbent bike and hip mobility",
+          "heading": "Tuesday · Recumbent bike and hip mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "30 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Half-kneeling hip flexor stretch",
+              "detail": "Back knee down, gently tuck the pelvis, stand tall"
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Figure-4 stretch",
+              "detail": "Lying on the mat, ankle across the opposite knee, easy range"
+            },
+            {
+              "lead": "2 × 8 / side",
+              "title": "Ankle rocks",
+              "detail": "Knee over the toes, heel stays down"
+            },
+            {
+              "lead": "6–8 breaths",
+              "title": "Gentle cat-cow",
+              "detail": "Slow, comfortable range, no forcing"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-10",
+          "dow": "Wed",
+          "label": "Strength B · Upper body and grip",
+          "heading": "Wednesday · Strength B · Upper body and grip",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 6–8",
+              "title": "Dumbbell bench press",
+              "detail": "RPE 6–7, exhale as you press"
+            },
+            {
+              "lead": "3 × 6–8 / side",
+              "title": "One-arm row",
+              "detail": "Pull to the hip"
+            },
+            {
+              "lead": "3 × 6–8",
+              "title": "Seated dumbbell press",
+              "detail": "Exhale as you press"
+            },
+            {
+              "lead": "3 × 12",
+              "title": "Bent-over reverse fly",
+              "detail": "Squeeze the shoulder blades"
+            },
+            {
+              "lead": "3 × 30–40 s",
+              "title": "Farmer carry",
+              "detail": "A bit heavier than phase 2 only if breathing stays easy"
+            },
+            {
+              "lead": "2 × 20–30 s",
+              "title": "Bottoms-up kettlebell hold",
+              "detail": "Very light, one arm or both, stop if the shoulder feels unstable"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-11",
+          "dow": "Thu",
+          "label": "Recumbent bike and golf mobility",
+          "heading": "Thursday · Recumbent bike and golf mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "30 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Open-book stretch",
+              "detail": "Side-lying, follow the top arm with your eyes, easy thoracic rotation"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Thread the needle",
+              "detail": "From all fours, reach one arm under the other, breathe out as you reach"
+            },
+            {
+              "lead": "2 × 8 / way",
+              "title": "Slow arm circles",
+              "detail": "Standing, full easy circles, no shrug"
+            },
+            {
+              "lead": "1–2 min",
+              "title": "Wrist circles and easy grip holds",
+              "detail": "Light holds on a dumbbell or kettlebell handle, keep breathing"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-12",
+          "dow": "Fri",
+          "label": "Strength C · Full body and rotation",
+          "heading": "Friday · Strength C · Full body and rotation",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 6–8",
+              "title": "Goblet squat",
+              "detail": "RPE 6–7"
+            },
+            {
+              "lead": "3 × 6–8",
+              "title": "Dumbbell bench press or hands-elevated push-up",
+              "detail": "Quality over load"
+            },
+            {
+              "lead": "3 × 6 / direction",
+              "title": "Half-kneeling kettlebell halo",
+              "detail": "Light and slow"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Standing rotation with a light dumbbell",
+              "detail": "Athletic stance, small range, exhale as you rotate. This is not a power swing."
+            },
+            {
+              "lead": "2 rounds",
+              "title": "90/90 hip switches and open books",
+              "detail": "Easy range, a reset after the loaded work"
+            },
+            {
+              "lead": "5–8 min",
+              "title": "Easy recumbent bike",
+              "detail": "Cool down"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-13",
+          "dow": "Sat",
+          "label": "Rest",
+          "heading": "Saturday · Rest",
+          "rest": true,
+          "rows": []
+        },
+        {
+          "date": "2027-02-14",
+          "dow": "Sun",
+          "label": "Rest",
+          "heading": "Sunday · Rest",
+          "rest": true,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "dates": "Mon, Feb 15 to Sun, Feb 21, 2027",
+      "start": "2027-02-15",
+      "end": "2027-02-21",
+      "phase": "Golf prep",
+      "note": "",
+      "days": [
+        {
+          "date": "2027-02-15",
+          "dow": "Mon",
+          "label": "Strength A · Lower body and anti-rotation",
+          "heading": "Monday · Strength A · Lower body and anti-rotation",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 6–8",
+              "title": "Goblet squat",
+              "detail": "RPE 7, only if you can still exhale on every rep"
+            },
+            {
+              "lead": "3 × 6–8",
+              "title": "Romanian deadlift",
+              "detail": "Smooth, keep reps in reserve"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "Split squat",
+              "detail": "Controlled"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "Single-leg Romanian deadlift",
+              "detail": "Light to moderate"
+            },
+            {
+              "lead": "3 × 30–40 s / side",
+              "title": "Suitcase carry",
+              "detail": "Stay tall, resist leaning, breathe"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "Anti-rotation hold",
+              "detail": "Athletic stance, small left-right move at the chest without letting the ribs turn, exhale"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-16",
+          "dow": "Tue",
+          "label": "Recumbent bike and hip mobility",
+          "heading": "Tuesday · Recumbent bike and hip mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "30 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If breathing stays easy and the abdomen feels quiet, you may add 4 rounds of 1 minute a little quicker and 2 minutes easy. Skip the quicker bits if anything feels strained."
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Half-kneeling hip flexor stretch",
+              "detail": "Back knee down, gently tuck the pelvis, stand tall"
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Figure-4 stretch",
+              "detail": "Lying on the mat, ankle across the opposite knee, easy range"
+            },
+            {
+              "lead": "2 × 8 / side",
+              "title": "Ankle rocks",
+              "detail": "Knee over the toes, heel stays down"
+            },
+            {
+              "lead": "6–8 breaths",
+              "title": "Gentle cat-cow",
+              "detail": "Slow, comfortable range, no forcing"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-17",
+          "dow": "Wed",
+          "label": "Strength B · Upper body and grip",
+          "heading": "Wednesday · Strength B · Upper body and grip",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 6–8",
+              "title": "Dumbbell bench press",
+              "detail": "RPE 7, exhale as you press"
+            },
+            {
+              "lead": "3 × 6–8 / side",
+              "title": "One-arm row",
+              "detail": "Pull to the hip"
+            },
+            {
+              "lead": "3 × 6–8",
+              "title": "Seated dumbbell press",
+              "detail": "Exhale as you press"
+            },
+            {
+              "lead": "3 × 12",
+              "title": "Bent-over reverse fly",
+              "detail": "Squeeze the shoulder blades"
+            },
+            {
+              "lead": "3 × 30–40 s",
+              "title": "Farmer carry",
+              "detail": "Breathe the whole time"
+            },
+            {
+              "lead": "3 × 20–30 s",
+              "title": "Bottoms-up kettlebell hold",
+              "detail": "Still very light, stop if the shoulder feels unstable"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-18",
+          "dow": "Thu",
+          "label": "Recumbent bike and golf mobility",
+          "heading": "Thursday · Recumbent bike and golf mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "30 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If breathing stays easy and the abdomen feels quiet, you may add 4 rounds of 1 minute a little quicker and 2 minutes easy. Skip the quicker bits if anything feels strained."
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Open-book stretch",
+              "detail": "Side-lying, follow the top arm with your eyes, easy thoracic rotation"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Thread the needle",
+              "detail": "From all fours, reach one arm under the other, breathe out as you reach"
+            },
+            {
+              "lead": "2 × 8 / way",
+              "title": "Slow arm circles",
+              "detail": "Standing, full easy circles, no shrug"
+            },
+            {
+              "lead": "1–2 min",
+              "title": "Wrist circles and easy grip holds",
+              "detail": "Light holds on a dumbbell or kettlebell handle, keep breathing"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-19",
+          "dow": "Fri",
+          "label": "Strength C · Full body and rotation",
+          "heading": "Friday · Strength C · Full body and rotation",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 6–8",
+              "title": "Goblet squat",
+              "detail": "RPE 7"
+            },
+            {
+              "lead": "3 × 6 / direction",
+              "title": "Half-kneeling kettlebell halo",
+              "detail": "Light and slow"
+            },
+            {
+              "lead": "3 × 6 / side",
+              "title": "Standing rotation with a light dumbbell",
+              "detail": "Athletic stance, a little more range than week 9 only if there is no strain or heartburn, exhale as you rotate"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Half-kneeling kettlebell chop",
+              "detail": "Light bell, diagonal and slow, exhale as you chop, not a swing"
+            },
+            {
+              "lead": "2 rounds",
+              "title": "90/90 hip switches and open books",
+              "detail": "Easy range"
+            },
+            {
+              "lead": "5–8 min",
+              "title": "Easy recumbent bike",
+              "detail": "Cool down"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-20",
+          "dow": "Sat",
+          "label": "Rest",
+          "heading": "Saturday · Rest",
+          "rest": true,
+          "rows": []
+        },
+        {
+          "date": "2027-02-21",
+          "dow": "Sun",
+          "label": "Rest",
+          "heading": "Sunday · Rest",
+          "rest": true,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "dates": "Mon, Feb 22 to Sun, Feb 28, 2027",
+      "start": "2027-02-22",
+      "end": "2027-02-28",
+      "phase": "Golf prep",
+      "note": "The peak work week, not a max-strength test. Leave a few reps in reserve on every lift.",
+      "days": [
+        {
+          "date": "2027-02-22",
+          "dow": "Mon",
+          "label": "Strength A · Lower body and anti-rotation",
+          "heading": "Monday · Strength A · Lower body and anti-rotation",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 6–8",
+              "title": "Goblet squat",
+              "detail": "RPE 7, no breath-holding"
+            },
+            {
+              "lead": "3 × 6–8",
+              "title": "Romanian deadlift",
+              "detail": "Smooth, keep reps in reserve"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "Split squat",
+              "detail": "Controlled"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "Single-leg Romanian deadlift",
+              "detail": "Moderate, balance first"
+            },
+            {
+              "lead": "3 × 40 s / side",
+              "title": "Suitcase carry",
+              "detail": "Stay tall, resist leaning, breathe"
+            },
+            {
+              "lead": "3 × 8 / side",
+              "title": "Anti-rotation hold",
+              "detail": "Athletic stance, small left-right move at the chest without letting the ribs turn, exhale"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-23",
+          "dow": "Tue",
+          "label": "Recumbent bike and hip mobility",
+          "heading": "Tuesday · Recumbent bike and hip mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "30 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If breathing stays easy and the abdomen feels quiet, you may add 4 rounds of 1 minute a little quicker and 2 minutes easy. Skip the quicker bits if anything feels strained."
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Half-kneeling hip flexor stretch",
+              "detail": "Back knee down, gently tuck the pelvis, stand tall"
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Figure-4 stretch",
+              "detail": "Lying on the mat, ankle across the opposite knee, easy range"
+            },
+            {
+              "lead": "2 × 8 / side",
+              "title": "Ankle rocks",
+              "detail": "Knee over the toes, heel stays down"
+            },
+            {
+              "lead": "6–8 breaths",
+              "title": "Gentle cat-cow",
+              "detail": "Slow, comfortable range, no forcing"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-24",
+          "dow": "Wed",
+          "label": "Strength B · Upper body and grip",
+          "heading": "Wednesday · Strength B · Upper body and grip",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 6–8",
+              "title": "Dumbbell bench press",
+              "detail": "RPE 7, exhale as you press"
+            },
+            {
+              "lead": "3 × 6–8 / side",
+              "title": "One-arm row",
+              "detail": "Pull to the hip"
+            },
+            {
+              "lead": "3 × 6–8",
+              "title": "Seated dumbbell press",
+              "detail": "Exhale as you press"
+            },
+            {
+              "lead": "3 × 12",
+              "title": "Bent-over reverse fly",
+              "detail": "Squeeze the shoulder blades"
+            },
+            {
+              "lead": "3 × 40 s",
+              "title": "Farmer carry",
+              "detail": "Breathe the whole time"
+            },
+            {
+              "lead": "3 × 20–30 s / side",
+              "title": "Side plank",
+              "detail": "From the knees or feet as tolerated, stop at any abdominal strain"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-25",
+          "dow": "Thu",
+          "label": "Recumbent bike and golf mobility",
+          "heading": "Thursday · Recumbent bike and golf mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "30 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If breathing stays easy and the abdomen feels quiet, you may add 4 rounds of 1 minute a little quicker and 2 minutes easy. Skip the quicker bits if anything feels strained."
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Open-book stretch",
+              "detail": "Side-lying, follow the top arm with your eyes, easy thoracic rotation"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Thread the needle",
+              "detail": "From all fours, reach one arm under the other, breathe out as you reach"
+            },
+            {
+              "lead": "2 × 8 / way",
+              "title": "Slow arm circles",
+              "detail": "Standing, full easy circles, no shrug"
+            },
+            {
+              "lead": "1–2 min",
+              "title": "Wrist circles and easy grip holds",
+              "detail": "Light holds on a dumbbell or kettlebell handle, keep breathing"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-26",
+          "dow": "Fri",
+          "label": "Strength C · Full body and rotation",
+          "heading": "Friday · Strength C · Full body and rotation",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "3 × 6–8",
+              "title": "Goblet squat",
+              "detail": "RPE 7, quality over load"
+            },
+            {
+              "lead": "3 × 6 / direction",
+              "title": "Half-kneeling kettlebell halo",
+              "detail": "Light and slow"
+            },
+            {
+              "lead": "3 × 6 / side",
+              "title": "Standing rotation with a light dumbbell",
+              "detail": "Athletic stance, comfortable golf-like range only if week 10 felt quiet, exhale as you rotate, not a power swing"
+            },
+            {
+              "lead": "3 × 6 / side",
+              "title": "Half-kneeling kettlebell chop",
+              "detail": "Light bell, diagonal and slow, exhale as you chop"
+            },
+            {
+              "lead": "2 rounds",
+              "title": "90/90 hip switches and open books",
+              "detail": "Easy range"
+            },
+            {
+              "lead": "5–8 min",
+              "title": "Easy recumbent bike",
+              "detail": "Cool down"
+            }
+          ]
+        },
+        {
+          "date": "2027-02-27",
+          "dow": "Sat",
+          "label": "Rest",
+          "heading": "Saturday · Rest",
+          "rest": true,
+          "rows": []
+        },
+        {
+          "date": "2027-02-28",
+          "dow": "Sun",
+          "label": "Rest",
+          "heading": "Sunday · Rest",
+          "rest": true,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "dates": "Mon, Mar 1 to Sun, Mar 7, 2027",
+      "start": "2027-03-01",
+      "end": "2027-03-07",
+      "phase": "Taper",
+      "note": "A taper week, not a test week. Leave Friday feeling fresh for spring golf practice as the weather allows, then keep building from there rather than jumping into long days.",
+      "days": [
+        {
+          "date": "2027-03-01",
+          "dow": "Mon",
+          "label": "Strength A · Lower body and anti-rotation",
+          "heading": "Monday · Strength A · Lower body and anti-rotation",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "2 × 6–8",
+              "title": "Goblet squat",
+              "detail": "RPE 5–6, lighter than week 11"
+            },
+            {
+              "lead": "2 × 6–8",
+              "title": "Romanian deadlift",
+              "detail": "Smooth and easy"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Split squat",
+              "detail": "Comfortable range"
+            },
+            {
+              "lead": "2 × 20–30 s / side",
+              "title": "Suitcase carry",
+              "detail": "Easy, stay tall, breathe"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Anti-rotation hold",
+              "detail": "Light, crisp, not a grind"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Dead bug",
+              "detail": "Easy closer"
+            }
+          ]
+        },
+        {
+          "date": "2027-03-02",
+          "dow": "Tue",
+          "label": "Recumbent bike and hip mobility",
+          "heading": "Tuesday · Recumbent bike and hip mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "20–25 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Half-kneeling hip flexor stretch",
+              "detail": "Back knee down, gently tuck the pelvis, stand tall"
+            },
+            {
+              "lead": "2 × 30 s / side",
+              "title": "Figure-4 stretch",
+              "detail": "Lying on the mat, ankle across the opposite knee, easy range"
+            },
+            {
+              "lead": "2 × 8 / side",
+              "title": "Ankle rocks",
+              "detail": "Knee over the toes, heel stays down"
+            },
+            {
+              "lead": "6–8 breaths",
+              "title": "Gentle cat-cow",
+              "detail": "Slow, comfortable range, no forcing"
+            }
+          ]
+        },
+        {
+          "date": "2027-03-03",
+          "dow": "Wed",
+          "label": "Strength B · Upper body and grip",
+          "heading": "Wednesday · Strength B · Upper body and grip",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "2 × 6–8",
+              "title": "Dumbbell bench press",
+              "detail": "RPE 5–6, lighter than week 11"
+            },
+            {
+              "lead": "2 × 6–8 / side",
+              "title": "One-arm row",
+              "detail": "Pull to the hip"
+            },
+            {
+              "lead": "2 × 6–8",
+              "title": "Seated dumbbell press",
+              "detail": "Light, exhale as you press"
+            },
+            {
+              "lead": "2 × 20–30 s",
+              "title": "Farmer carry",
+              "detail": "Easy, keep breathing"
+            },
+            {
+              "lead": "2 × 20 s",
+              "title": "Bottoms-up kettlebell hold",
+              "detail": "Very light, or skip if the shoulder feels off"
+            },
+            {
+              "lead": "2 × 8",
+              "title": "Bent-over reverse fly",
+              "detail": "Very light"
+            }
+          ]
+        },
+        {
+          "date": "2027-03-04",
+          "dow": "Thu",
+          "label": "Recumbent bike and golf mobility",
+          "heading": "Thursday · Recumbent bike and golf mobility",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "20–25 min",
+              "title": "Recumbent bike",
+              "detail": "Easy, conversational pace. If you cannot talk in full sentences, slow down."
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Open-book stretch",
+              "detail": "Side-lying, follow the top arm with your eyes, easy thoracic rotation"
+            },
+            {
+              "lead": "2 × 5 / side",
+              "title": "Thread the needle",
+              "detail": "From all fours, reach one arm under the other, breathe out as you reach"
+            },
+            {
+              "lead": "2 × 8 / way",
+              "title": "Slow arm circles",
+              "detail": "Standing, full easy circles, no shrug"
+            },
+            {
+              "lead": "1–2 min",
+              "title": "Wrist circles and easy grip holds",
+              "detail": "Light holds on a dumbbell or kettlebell handle, keep breathing"
+            }
+          ]
+        },
+        {
+          "date": "2027-03-05",
+          "dow": "Fri",
+          "label": "Strength C · Full body and rotation",
+          "heading": "Friday · Strength C · Full body and rotation",
+          "rest": false,
+          "rows": [
+            {
+              "lead": "2 × 6–8",
+              "title": "Goblet squat",
+              "detail": "RPE 5–6"
+            },
+            {
+              "lead": "2 × 6 / direction",
+              "title": "Half-kneeling kettlebell halo",
+              "detail": "Light and smooth"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Standing rotation with a light dumbbell",
+              "detail": "Comfortable range, exhale as you rotate, quality not power"
+            },
+            {
+              "lead": "2 × 6 / side",
+              "title": "Half-kneeling kettlebell chop",
+              "detail": "Light, slow, exhale as you chop"
+            },
+            {
+              "lead": "2 rounds",
+              "title": "90/90 hip switches and open books",
+              "detail": "Easy range, leave feeling loose"
+            },
+            {
+              "lead": "5 min",
+              "title": "Easy recumbent bike",
+              "detail": "Cool down"
+            }
+          ]
+        },
+        {
+          "date": "2027-03-06",
+          "dow": "Sat",
+          "label": "Rest",
+          "heading": "Saturday · Rest",
+          "rest": true,
+          "rows": []
+        },
+        {
+          "date": "2027-03-07",
+          "dow": "Sun",
+          "label": "Rest",
+          "heading": "Sunday · Rest",
+          "rest": true,
+          "rows": []
+        }
+      ]
+    }
+  ]
+}

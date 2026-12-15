@@ -573,6 +573,14 @@ h2.page-title {
   border-radius: var(--radius);
   padding: 16px;
 }
+.macro-line { margin: 8px 0 0; font-weight: 650; }
+.plan-rows { margin: 8px 0; padding-left: 18px; }
+.plan-rows li { margin: 6px 0; }
+.pr-chart, .overlay-line { width: 100%; height: 56px; }
+.overlay-chart { position: relative; }
+.overlay-line { position: absolute; left: 0; right: 0; top: 0; height: calc(100% - 18px); }
+.overlay-line polyline { fill: none; stroke: var(--pro); stroke-width: 2; }
+.pr-chart polyline { fill: none; stroke: var(--wo); stroke-width: 2; }
 .hint {
   color: var(--muted);
   font-size: 0.85rem;
