@@ -379,7 +379,7 @@ test.describe("FitTrack PWA", () => {
     const scriptSrc = await page.locator("script[src]").getAttribute("src");
     const iconSrc = await page.locator("img.brand-icon").getAttribute("src");
     expect(manifestHref).toBe("manifest.json");
-    expect(scriptSrc).toBe("app.js?v=14");
+    expect(scriptSrc).toBe("app.js?v=15");
     expect(iconSrc).toBe("icons/icon-192.png");
 
     const pageUrl = page.url();
@@ -408,7 +408,8 @@ test.describe("FitTrack PWA", () => {
     expect(swRes.status()).toBe(200);
     const swText = await swRes.text();
     expect(swText).toContain("./index.html");
-    expect(swText).toContain("fittrack-v14");
+    expect(swText).toContain("fittrack-v15");
+    expect(swText).not.toContain("fittrack-v14");
     expect(swText).not.toContain("fittrack-v13");
     expect(swText).not.toContain("fittrack-v12");
     expect(swText).not.toContain("fittrack-v11");
@@ -485,10 +486,10 @@ test.describe("FitTrack PWA", () => {
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(async () => {
       const names = await caches.keys();
-      return names.includes("fittrack-v14") && !names.includes("fittrack-v6");
+      return names.includes("fittrack-v15") && !names.includes("fittrack-v6");
     });
     const names = await page.evaluate(() => caches.keys());
-    expect(names).toContain("fittrack-v14");
+    expect(names).toContain("fittrack-v15");
     expect(names).not.toContain("fittrack-v6");
     const script = await page.evaluate(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL);
     expect(script).toMatch(/\/Fittrack\/sw\.js$/);
@@ -1527,5 +1528,36 @@ test.describe("FitTrack PWA", () => {
     const csv = fs.readFileSync(tmp, "utf8");
     expect(csv).toContain("Snapshot oats");
     expect(csv).toContain("kind,date,name");
+  });
+
+  test("finds the Costco Gold Standard whey bag offline from the label UPC", async ({ page }) => {
+    await page.route("**/world.openfoodfacts.org/**", async (route) => {
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify({ status: 0 }) });
+    });
+    await page.route("**/api.nal.usda.gov/**", async (route) => {
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify({ foods: [] }) });
+    });
+    await page.goto("/Fittrack/");
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false });
+    });
+    await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.locator("#food-barcode").fill("748927059113");
+    await page.getByRole("button", { name: "Look up" }).click();
+    await expect(page.locator("#food-name")).toHaveValue(/Extreme Milk Chocolate/);
+    await expect(page.locator("#food-cal")).toHaveValue("120");
+    await expect(page.locator("#food-pro")).toHaveValue("24");
+    await expect(page.getByTestId("barcode-status")).toContainText("saved on this device");
+    await expect(page.locator("#food-ingredients")).toHaveValue(/Whey Protein Isolate/);
+
+    await page.locator("#food-barcode").fill("0748927059113");
+    await page.getByRole("button", { name: "Look up" }).click();
+    await expect(page.locator("#food-name")).toHaveValue(/Extreme Milk Chocolate/);
+    await expect(page.locator("#food-cal")).toHaveValue("120");
+
+    await page.locator("#food-barcode").fill("00748927059113");
+    await page.getByRole("button", { name: "Look up" }).click();
+    await expect(page.locator("#food-name")).toHaveValue(/Extreme Milk Chocolate/);
+    await expect(page.locator("#food-pro")).toHaveValue("24");
   });
 });

@@ -330,6 +330,7 @@ h2.page-title {
 .food-actions { display: flex; gap: 2px; }
 .food-actions .icon-btn { width: 40px; height: 40px; background: transparent; border: 0; }
 
+[hidden] { display: none !important; }
 .btn {
   display: inline-flex;
   align-items: center;
@@ -573,6 +574,17 @@ h2.page-title {
   border-radius: var(--radius);
   padding: 16px;
 }
+.search-row { display: flex; gap: 8px; align-items: flex-end; }
+.search-row input { flex: 1; min-width: 0; }
+.search-row .btn, .add-hit { min-width: 64px; min-height: 48px; }
+.meal-picker { margin: 0 0 10px; }
+.qty-step { display: flex; gap: 8px; align-items: center; }
+.qty-step input { flex: 1; }
+.qty-step .btn { min-width: 56px; min-height: 48px; }
+.food-hit { min-height: 64px; }
+.food-row { align-items: stretch; }
+.food-main { flex: 1; text-align: left; background: none; border: 0; color: inherit; padding: 0; min-height: 48px; }
+.meal-label { margin: 12px 0 4px; font-size: 0.95rem; }
 .macro-line { margin: 8px 0 0; font-weight: 650; }
 .plan-rows { margin: 8px 0; padding-left: 18px; }
 .plan-rows li { margin: 6px 0; }
