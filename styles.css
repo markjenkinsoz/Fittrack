@@ -497,6 +497,15 @@ h2.page-title {
   background: var(--card-2);
   color: var(--text);
 }
+.seg.wrap {
+  flex-wrap: wrap;
+}
+.seg.wrap button {
+  flex: 1 1 30%;
+}
+.drink-build .breakdown {
+  white-space: pre-wrap;
+}
 .chart-card {
   background: var(--card);
   border: 1px solid var(--line);
