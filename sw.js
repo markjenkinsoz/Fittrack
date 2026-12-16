@@ -1,7 +1,7 @@
 /* FitTrack service worker — network first, cache fallback for offline use.
    Asset URLs are relative to this script (the app directory), not the domain root,
    so the same list works at /Fittrack/ on GitHub Pages. */
-const CACHE = "fittrack-v15";
+const CACHE = "fittrack-v16";
 const ASSETS = [
   "./",
   "./index.html",
@@ -20,6 +20,7 @@ const ASSETS = [
   "./data/clubs.json",
   "./data/exercise-demos.json",
   "./data/plans.json",
+  "./data/drinks.json",
   "./data/return-strength.json",
   "./vendor/zxing.min.js",
   "./images/exercises/air-squat-1.jpg",

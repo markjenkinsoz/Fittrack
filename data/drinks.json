@@ -1,0 +1,1458 @@
+{
+  "asOf": "2026-12-15",
+  "note": "Beers use the brewer's published 12 fl oz panel. Spirits, wine, beer generics, and cocktail parts use USDA SR Legacy. Cocktail calories are calculated from those parts. No UPCs are stored unless a barcode was verified.",
+  "items": [
+    {
+      "name": "Michelob Ultra",
+      "kind": "beer",
+      "brand": "Michelob",
+      "synonyms": [
+        "ultra",
+        "mich ultra",
+        "michelob ultra",
+        "michelob"
+      ],
+      "serving": "12 fl oz",
+      "calories": 95,
+      "carb": 2.6,
+      "protein": 0.6,
+      "fat": 0,
+      "abv": 4.2,
+      "source": "https://www.tapintoyourbeer.com/beer/en/michelob-ultra Per 12 fl oz."
+    },
+    {
+      "name": "Bud Light",
+      "kind": "beer",
+      "brand": "Bud",
+      "synonyms": [
+        "bud light",
+        "budlight"
+      ],
+      "serving": "12 fl oz",
+      "calories": 110,
+      "carb": 6.58,
+      "protein": 0.9,
+      "fat": 0,
+      "abv": 4.2,
+      "source": "https://www.tapintoyourbeer.com/beer/en/bud-light Per 12 fl oz."
+    },
+    {
+      "name": "Budweiser",
+      "kind": "beer",
+      "brand": "Budweiser",
+      "synonyms": [
+        "budweiser",
+        "bud"
+      ],
+      "serving": "12 fl oz",
+      "calories": 145,
+      "carb": 10.6,
+      "protein": 1.3,
+      "fat": 0,
+      "abv": 5.0,
+      "source": "https://www.tapintoyourbeer.com/beer/en/budweiser Per 12 fl oz."
+    },
+    {
+      "name": "Busch Light",
+      "kind": "beer",
+      "brand": "Busch",
+      "synonyms": [
+        "busch light"
+      ],
+      "serving": "12 fl oz",
+      "calories": 95,
+      "carb": 3.2,
+      "protein": 0.7,
+      "fat": 0,
+      "abv": 4.1,
+      "source": "https://www.tapintoyourbeer.com/beer/en/busch-light Per 12 fl oz."
+    },
+    {
+      "name": "Busch",
+      "kind": "beer",
+      "brand": "Busch",
+      "synonyms": [
+        "busch"
+      ],
+      "serving": "12 fl oz",
+      "calories": 114,
+      "carb": 6.9,
+      "protein": 0.8,
+      "fat": 0,
+      "abv": 4.3,
+      "source": "https://www.tapintoyourbeer.com/beer/en/busch Per 12 fl oz."
+    },
+    {
+      "name": "Natural Light",
+      "kind": "beer",
+      "brand": "Natural",
+      "synonyms": [
+        "natural light",
+        "natty light"
+      ],
+      "serving": "12 fl oz",
+      "calories": 95,
+      "carb": 3.2,
+      "protein": 0.7,
+      "fat": 0,
+      "abv": 4.2,
+      "source": "https://www.tapintoyourbeer.com/beer/en/natural-light Per 12 fl oz."
+    },
+    {
+      "name": "Coors Light",
+      "kind": "beer",
+      "brand": "Coors",
+      "synonyms": [
+        "coors light"
+      ],
+      "serving": "12 fl oz",
+      "calories": 102,
+      "carb": 5,
+      "fat": 0,
+      "abv": 4.2,
+      "proteinNote": "<1",
+      "source": "https://www.molsoncoors.com/sites/molsonco/files/2026-11/United%20States%20-%20Nutritional%20Information.pdf Per 12 fl oz."
+    },
+    {
+      "name": "Coors Banquet",
+      "kind": "beer",
+      "brand": "Coors",
+      "synonyms": [
+        "coors banquet",
+        "coors"
+      ],
+      "serving": "12 fl oz",
+      "calories": 147,
+      "carb": 11.7,
+      "protein": 1,
+      "fat": 0,
+      "abv": 5,
+      "source": "https://www.molsoncoors.com/sites/molsonco/files/2026-11/United%20States%20-%20Nutritional%20Information.pdf Per 12 fl oz."
+    },
+    {
+      "name": "Miller Lite",
+      "kind": "beer",
+      "brand": "Miller",
+      "synonyms": [
+        "miller lite",
+        "miller light"
+      ],
+      "serving": "12 fl oz",
+      "calories": 96,
+      "carb": 3.2,
+      "fat": 0,
+      "abv": 4.2,
+      "proteinNote": "<1",
+      "source": "https://www.molsoncoors.com/sites/molsonco/files/2026-11/United%20States%20-%20Nutritional%20Information.pdf Per 12 fl oz."
+    },
+    {
+      "name": "Miller High Life",
+      "kind": "beer",
+      "brand": "Miller",
+      "synonyms": [
+        "miller high life",
+        "high life"
+      ],
+      "serving": "12 fl oz",
+      "calories": 141,
+      "carb": 12.2,
+      "fat": 0,
+      "abv": 4.6,
+      "proteinNote": "<1",
+      "source": "https://www.molsoncoors.com/sites/molsonco/files/2026-11/United%20States%20-%20Nutritional%20Information.pdf Per 12 fl oz."
+    },
+    {
+      "name": "Corona Extra",
+      "kind": "beer",
+      "brand": "Corona",
+      "synonyms": [
+        "corona",
+        "corona extra"
+      ],
+      "serving": "12 fl oz",
+      "calories": 148,
+      "carb": 13.9,
+      "protein": 1.2,
+      "fat": 0,
+      "abv": 4.6,
+      "source": "https://www.coronausa.com/pages/corona-extra Per 12 fl oz."
+    },
+    {
+      "name": "Corona Light",
+      "kind": "beer",
+      "brand": "Corona",
+      "synonyms": [
+        "corona light"
+      ],
+      "serving": "12 fl oz",
+      "calories": 99,
+      "carb": 4.8,
+      "protein": 0.8,
+      "fat": 0,
+      "source": "https://www.coronausa.com/pages/faqs Per 12 fl oz."
+    },
+    {
+      "name": "Corona Premier",
+      "kind": "beer",
+      "brand": "Corona",
+      "synonyms": [
+        "corona premier"
+      ],
+      "serving": "12 fl oz",
+      "calories": 90,
+      "carb": 2.6,
+      "protein": 0.7,
+      "fat": 0,
+      "source": "https://www.coronausa.com/pages/faqs Per 12 fl oz."
+    },
+    {
+      "name": "Blue Moon Belgian White",
+      "kind": "beer",
+      "brand": "Blue",
+      "synonyms": [
+        "blue moon"
+      ],
+      "serving": "12 fl oz",
+      "calories": 168,
+      "carb": 14.1,
+      "protein": 1.9,
+      "fat": 0,
+      "abv": 5.4,
+      "source": "https://www.molsoncoors.com/sites/molsonco/files/2026-11/United%20States%20-%20Nutritional%20Information.pdf Per 12 fl oz."
+    },
+    {
+      "name": "Truly Hard Seltzer",
+      "kind": "beer",
+      "brand": "Truly",
+      "synonyms": [
+        "truly",
+        "hard seltzer"
+      ],
+      "serving": "12 fl oz",
+      "calories": 100,
+      "carb": 2,
+      "abv": 5,
+      "source": "http://www.trulyspikedsparkling.com/flavors/cherry Per 12 fl oz."
+    },
+    {
+      "name": "White Claw Hard Seltzer",
+      "kind": "beer",
+      "brand": "White",
+      "synonyms": [
+        "white claw",
+        "claw"
+      ],
+      "serving": "12 fl oz",
+      "calories": 100,
+      "carb": 2,
+      "protein": 0,
+      "fat": 0,
+      "source": "https://www.whiteclaw.com/products/lemon Per 12 fl oz."
+    },
+    {
+      "name": "Twisted Tea Light",
+      "kind": "beer",
+      "brand": "Twisted",
+      "synonyms": [
+        "twisted tea light",
+        "twisted tea"
+      ],
+      "serving": "12 fl oz",
+      "calories": 110,
+      "abv": 4,
+      "source": "https://www.twistedtea.com/products/twisted-tea-light Per 12 fl oz."
+    },
+    {
+      "name": "Modelo Especial",
+      "kind": "beer",
+      "brand": "Modelo",
+      "synonyms": [
+        "modelo",
+        "modelo especial"
+      ],
+      "serving": "12 fl oz",
+      "calories": 143,
+      "carb": 13.6,
+      "protein": 1.1,
+      "fat": 0,
+      "source": "https://www.modelousa.com/pages/product-information Per 12 fl oz. ABV is not on this table."
+    },
+    {
+      "name": "Dos Equis Lager",
+      "kind": "beer",
+      "brand": "Dos Equis",
+      "synonyms": [
+        "dos equis",
+        "xx lager"
+      ],
+      "serving": "12 fl oz",
+      "calories": 131,
+      "carb": 11,
+      "abv": 4.2,
+      "source": "https://www.dosequis.com/en-us/our-products/dos-equis-lager-especial/ Per 12 fl oz. The fat line on that page reads \"Fat OG\", so fat is not stored. Protein is not listed."
+    },
+    {
+      "name": "Heineken",
+      "kind": "beer",
+      "brand": "Heineken",
+      "synonyms": [
+        "heineken",
+        "heineken original"
+      ],
+      "serving": "12 fl oz",
+      "calories": 142,
+      "carb": 11,
+      "protein": 2,
+      "fat": 0,
+      "sugar": 0,
+      "abv": 5,
+      "source": "https://www.heineken.com/us/en/our-beers/heineken-original Per 12 oz serving."
+    },
+    {
+      "name": "Heineken 0.0",
+      "kind": "beer",
+      "brand": "Heineken",
+      "synonyms": [
+        "heineken 0.0",
+        "heineken zero"
+      ],
+      "serving": "12 fl oz",
+      "calories": 69,
+      "carb": 16,
+      "protein": 2,
+      "fat": 0,
+      "sugar": 0,
+      "abv": 0,
+      "source": "https://www.heineken.com/us/en/our-beers/heineken-0-0 Per 12 oz. The page says Heineken 0.0 is 69 calories, and the matching 12 oz table lists these numbers. Other 0.0 products on that page were not added."
+    },
+    {
+      "name": "Guinness Draught",
+      "kind": "beer",
+      "brand": "Guinness",
+      "synonyms": [
+        "guinness",
+        "guinness draught"
+      ],
+      "serving": "12 fl oz",
+      "calories": 125,
+      "carb": 9.4,
+      "fat": 0,
+      "abv": 4.2,
+      "source": "https://www.guinness.com/en-us/beers/guinness-draught Per 12 fl oz. Protein is not on that panel."
+    },
+    {
+      "name": "Pacifico",
+      "kind": "beer",
+      "brand": "Pacifico",
+      "synonyms": [
+        "pacifico",
+        "pacifico clara"
+      ],
+      "serving": "12 fl oz",
+      "calories": 143,
+      "carb": 13.6,
+      "protein": 1.1,
+      "fat": 0,
+      "abv": 4.4,
+      "source": "https://www.discoverpacifico.com/pages/faq Per 12 oz calories, fat, carbs, and protein. ABV 4.4% is from https://www.discoverpacifico.com/pages/la-cerveza."
+    },
+    {
+      "name": "Red wine",
+      "kind": "wine",
+      "synonyms": [
+        "wine",
+        "red wine"
+      ],
+      "serving": "5 fl oz",
+      "grams": 147,
+      "source": "USDA SR Legacy FDC 173190.",
+      "calories": 125,
+      "carb": 3.8,
+      "protein": 0.1,
+      "fat": 0.0,
+      "na": 5.9,
+      "sugar": 0.9
+    },
+    {
+      "name": "White wine",
+      "kind": "wine",
+      "synonyms": [
+        "wine",
+        "white wine"
+      ],
+      "serving": "5 fl oz",
+      "grams": 147,
+      "source": "USDA SR Legacy FDC 174837.",
+      "calories": 121,
+      "carb": 3.8,
+      "protein": 0.1,
+      "fat": 0.0,
+      "na": 7.3,
+      "sugar": 1.4
+    },
+    {
+      "name": "Champagne",
+      "kind": "wine",
+      "synonyms": [
+        "champagne",
+        "sparkling wine",
+        "sparkling",
+        "bubbly"
+      ],
+      "serving": "5 fl oz",
+      "grams": 150,
+      "source": "USDA FoodData Central entry Wine, sparkling in the bundled database. 75 kcal and 0.1 g protein per 100 g, and 1 fl oz is the published 30 g portion, so 5 fl oz is 150 g. Carbohydrate and fat are not in the bundled detail file, so they are omitted.",
+      "calories": 113,
+      "protein": 0.2
+    },
+    {
+      "name": "Light beer",
+      "kind": "beer",
+      "synonyms": [
+        "beer",
+        "light beer"
+      ],
+      "serving": "12 fl oz",
+      "grams": 354,
+      "source": "USDA SR Legacy FDC 168749.",
+      "calories": 103,
+      "carb": 5.8,
+      "protein": 0.7,
+      "fat": 0.0,
+      "na": 14.2,
+      "sugar": 0.3
+    },
+    {
+      "name": "Regular beer",
+      "kind": "beer",
+      "synonyms": [
+        "beer"
+      ],
+      "serving": "12 fl oz",
+      "grams": 356.4,
+      "source": "USDA SR Legacy FDC 168746.",
+      "calories": 153,
+      "carb": 12.7,
+      "protein": 1.8,
+      "fat": 0.0,
+      "na": 14.3,
+      "sugar": 0.0
+    },
+    {
+      "name": "Whiskey, 80 proof",
+      "kind": "spirit",
+      "synonyms": [
+        "whiskey",
+        "bourbon",
+        "shot",
+        "whisky"
+      ],
+      "serving": "1.5 fl oz",
+      "grams": 42,
+      "source": "USDA SR Legacy FDC 174815. 1.5 fl oz jigger is the published 42 g portion.",
+      "calories": 97,
+      "carb": 0.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "na": 0.4,
+      "sugar": 0.0
+    },
+    {
+      "name": "Bourbon or whiskey, 80 proof",
+      "kind": "spirit",
+      "synonyms": [
+        "bourbon",
+        "whiskey",
+        "shot"
+      ],
+      "serving": "1.5 fl oz",
+      "grams": 42,
+      "source": "USDA SR Legacy FDC 174815. 1.5 fl oz jigger is the published 42 g portion.",
+      "calories": 97,
+      "carb": 0.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "na": 0.4,
+      "sugar": 0.0
+    },
+    {
+      "name": "Vodka, 80 proof",
+      "kind": "spirit",
+      "synonyms": [
+        "vodka",
+        "shot"
+      ],
+      "serving": "1.5 fl oz",
+      "grams": 42,
+      "source": "USDA SR Legacy FDC 174818. 1.5 fl oz jigger is the published 42 g portion.",
+      "calories": 97,
+      "carb": 0.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "na": 0.4,
+      "sugar": 0.0
+    },
+    {
+      "name": "Gin, 80 proof",
+      "kind": "spirit",
+      "synonyms": [
+        "gin",
+        "shot"
+      ],
+      "serving": "1.5 fl oz",
+      "grams": 42,
+      "source": "USDA SR Legacy FDC 174815. 1.5 fl oz jigger is the published 42 g portion.",
+      "calories": 97,
+      "carb": 0.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "na": 0.4,
+      "sugar": 0.0
+    },
+    {
+      "name": "Rum, 80 proof",
+      "kind": "spirit",
+      "synonyms": [
+        "rum",
+        "shot"
+      ],
+      "serving": "1.5 fl oz",
+      "grams": 42,
+      "source": "USDA SR Legacy FDC 174817. 1.5 fl oz jigger is the published 42 g portion.",
+      "calories": 97,
+      "carb": 0.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "na": 0.4,
+      "sugar": 0.0
+    },
+    {
+      "name": "Whiskey, 86 proof",
+      "kind": "spirit",
+      "synonyms": [
+        "whiskey",
+        "bourbon",
+        "shot"
+      ],
+      "serving": "1.5 fl oz",
+      "grams": 42,
+      "source": "USDA SR Legacy FDC 174819. 1.5 fl oz jigger is the published 42 g portion.",
+      "calories": 105,
+      "carb": 0.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "na": 0.0,
+      "sugar": 0.0
+    },
+    {
+      "name": "Spirits, 90 proof",
+      "kind": "spirit",
+      "synonyms": [
+        "whiskey",
+        "vodka",
+        "gin",
+        "rum",
+        "shot"
+      ],
+      "serving": "1.5 fl oz",
+      "grams": 42,
+      "source": "USDA SR Legacy FDC 171920. 1.5 fl oz jigger is the published 42 g portion.",
+      "calories": 110,
+      "carb": 0.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "na": 0.4,
+      "sugar": 0.0
+    },
+    {
+      "name": "Spirits, 94 proof",
+      "kind": "spirit",
+      "synonyms": [
+        "whiskey",
+        "vodka",
+        "gin",
+        "rum",
+        "shot"
+      ],
+      "serving": "1.5 fl oz",
+      "grams": 42,
+      "source": "USDA SR Legacy FDC 173663. 1.5 fl oz jigger is the published 42 g portion.",
+      "calories": 116,
+      "carb": 0.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "na": 0.4,
+      "sugar": 0.0
+    },
+    {
+      "name": "Spirits, 100 proof",
+      "kind": "spirit",
+      "synonyms": [
+        "whiskey",
+        "vodka",
+        "gin",
+        "rum",
+        "shot",
+        "cask strength"
+      ],
+      "serving": "1.5 fl oz",
+      "grams": 42,
+      "source": "USDA SR Legacy FDC 173664. 1.5 fl oz jigger is the published 42 g portion.",
+      "calories": 124,
+      "carb": 0.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "na": 0.4,
+      "sugar": 0.0
+    },
+    {
+      "name": "Old Fashioned",
+      "kind": "cocktail",
+      "synonyms": [
+        "old fashioned",
+        "bourbon old fashioned",
+        "bourbon",
+        "whiskey"
+      ],
+      "serving": "2 fl oz spirit",
+      "defaultOz": 2,
+      "recipe": "2 fl oz bourbon or whiskey, 80 proof (USDA SR Legacy FDC 174815, 27.8 g per fl oz); 1 tsp granulated sugar, counted as 1/48 of the USDA 1-cup portion of 188 g (FDC 334247). 2 dashes Angostura bitters and an orange peel are in the drink. This USDA set has no bitters record, so those are not in the numbers.",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 111,
+          "carb": 3.9,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 0.5,
+          "sugar": 3.9
+        },
+        "2": {
+          "calories": 144,
+          "carb": 3.9,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 0.6,
+          "sugar": 3.9
+        },
+        "3": {
+          "calories": 208,
+          "carb": 3.9,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 0.9,
+          "sugar": 3.9
+        }
+      },
+      "calories": 144,
+      "carb": 3.9,
+      "protein": 0.0,
+      "fat": 0.0,
+      "na": 0.6,
+      "sugar": 3.9
+    },
+    {
+      "name": "Whiskey Sour",
+      "kind": "cocktail",
+      "synonyms": [
+        "whiskey sour",
+        "bourbon sour",
+        "whiskey"
+      ],
+      "serving": "2 fl oz spirit",
+      "defaultOz": 2,
+      "recipe": "2 fl oz whiskey, 80 proof (FDC 174815); 1 fl oz lemon juice, raw (FDC 167747, 30.5 g per fl oz); 1 tsp granulated sugar (1/48 of the 188 g cup, FDC 334247).",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 118,
+          "carb": 6.0,
+          "protein": 0.1,
+          "fat": 0.1,
+          "na": 0.8,
+          "sugar": 4.7
+        },
+        "2": {
+          "calories": 150,
+          "carb": 6.0,
+          "protein": 0.1,
+          "fat": 0.1,
+          "na": 0.9,
+          "sugar": 4.7
+        },
+        "3": {
+          "calories": 214,
+          "carb": 6.0,
+          "protein": 0.1,
+          "fat": 0.1,
+          "na": 1.2,
+          "sugar": 4.7
+        }
+      },
+      "calories": 150,
+      "carb": 6.0,
+      "protein": 0.1,
+      "fat": 0.1,
+      "na": 0.9,
+      "sugar": 4.7
+    },
+    {
+      "name": "Moscow Mule",
+      "kind": "cocktail",
+      "synonyms": [
+        "moscow mule",
+        "mule",
+        "vodka"
+      ],
+      "serving": "2 fl oz spirit",
+      "defaultOz": 2,
+      "recipe": "2 fl oz vodka, 80 proof (FDC 174818, same 231 kcal per 100 g as the 80-proof spirits row); 0.5 fl oz lime juice, raw (FDC 168156); 4 fl oz ginger ale (FDC 174846). Ginger beer is not in this USDA set, so ginger ale is the mixer.",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 142,
+          "carb": 12.0,
+          "protein": 0.1,
+          "fat": 0.0,
+          "na": 9.3,
+          "sugar": 11.1
+        },
+        "2": {
+          "calories": 174,
+          "carb": 12.0,
+          "protein": 0.1,
+          "fat": 0.0,
+          "na": 9.4,
+          "sugar": 11.1
+        },
+        "3": {
+          "calories": 238,
+          "carb": 12.0,
+          "protein": 0.1,
+          "fat": 0.0,
+          "na": 9.7,
+          "sugar": 11.1
+        }
+      },
+      "calories": 174,
+      "carb": 12.0,
+      "protein": 0.1,
+      "fat": 0.0,
+      "na": 9.4,
+      "sugar": 11.1
+    },
+    {
+      "name": "Mojito",
+      "kind": "cocktail",
+      "synonyms": [
+        "mojito",
+        "rum"
+      ],
+      "serving": "2 fl oz spirit",
+      "defaultOz": 2,
+      "recipe": "2 fl oz rum, 80 proof (FDC 174817); 1 fl oz lime juice, raw (FDC 168156); 1 tsp sugar (FDC 334247); 4 fl oz club soda (FDC 174842). Mint is a garnish and is not in the numbers.",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 119,
+          "carb": 6.5,
+          "protein": 0.1,
+          "fat": 0.0,
+          "na": 25.9,
+          "sugar": 4.4
+        },
+        "2": {
+          "calories": 151,
+          "carb": 6.5,
+          "protein": 0.1,
+          "fat": 0.0,
+          "na": 26.1,
+          "sugar": 4.4
+        },
+        "3": {
+          "calories": 215,
+          "carb": 6.5,
+          "protein": 0.1,
+          "fat": 0.0,
+          "na": 26.4,
+          "sugar": 4.4
+        }
+      },
+      "calories": 151,
+      "carb": 6.5,
+      "protein": 0.1,
+      "fat": 0.0,
+      "na": 26.1,
+      "sugar": 4.4
+    },
+    {
+      "name": "Gin and Tonic",
+      "kind": "cocktail",
+      "synonyms": [
+        "gin and tonic",
+        "gin tonic",
+        "g&t",
+        "gin"
+      ],
+      "serving": "2 fl oz spirit",
+      "defaultOz": 2,
+      "recipe": "2 fl oz gin, 80 proof (FDC 174815, the row that covers gin, rum, vodka, and whiskey); 4 fl oz tonic water (FDC 171869).",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 138,
+          "carb": 10.7,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 15.1,
+          "sugar": 10.7
+        },
+        "2": {
+          "calories": 170,
+          "carb": 10.7,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 15.2,
+          "sugar": 10.7
+        },
+        "3": {
+          "calories": 234,
+          "carb": 10.7,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 15.5,
+          "sugar": 10.7
+        }
+      },
+      "calories": 170,
+      "carb": 10.7,
+      "protein": 0.0,
+      "fat": 0.0,
+      "na": 15.2,
+      "sugar": 10.7
+    },
+    {
+      "name": "Vodka Soda",
+      "kind": "cocktail",
+      "synonyms": [
+        "vodka soda",
+        "vodka"
+      ],
+      "serving": "2 fl oz spirit",
+      "defaultOz": 2,
+      "recipe": "2 fl oz vodka, 80 proof (FDC 174818); 4 fl oz club soda (FDC 174842).",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 96,
+          "carb": 0.0,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 25.3,
+          "sugar": 0.0
+        },
+        "2": {
+          "calories": 128,
+          "carb": 0.0,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 25.4,
+          "sugar": 0.0
+        },
+        "3": {
+          "calories": 193,
+          "carb": 0.0,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 25.7,
+          "sugar": 0.0
+        }
+      },
+      "calories": 128,
+      "carb": 0.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "na": 25.4,
+      "sugar": 0.0
+    },
+    {
+      "name": "Vodka Tonic",
+      "kind": "cocktail",
+      "synonyms": [
+        "vodka tonic",
+        "vodka"
+      ],
+      "serving": "2 fl oz spirit",
+      "defaultOz": 2,
+      "recipe": "2 fl oz vodka, 80 proof (FDC 174818); 4 fl oz tonic water (FDC 171869).",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 138,
+          "carb": 10.7,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 15.1,
+          "sugar": 10.7
+        },
+        "2": {
+          "calories": 170,
+          "carb": 10.7,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 15.2,
+          "sugar": 10.7
+        },
+        "3": {
+          "calories": 234,
+          "carb": 10.7,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 15.5,
+          "sugar": 10.7
+        }
+      },
+      "calories": 170,
+      "carb": 10.7,
+      "protein": 0.0,
+      "fat": 0.0,
+      "na": 15.2,
+      "sugar": 10.7
+    },
+    {
+      "name": "Rum and Coke",
+      "kind": "cocktail",
+      "synonyms": [
+        "rum and coke",
+        "rum coke",
+        "rum"
+      ],
+      "serving": "2 fl oz spirit",
+      "defaultOz": 2,
+      "recipe": "2 fl oz rum, 80 proof (FDC 174817); 4 fl oz cola (FDC 174852).",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 148,
+          "carb": 12.7,
+          "protein": 0.0,
+          "fat": 0.3,
+          "na": 4.1,
+          "sugar": 12.2
+        },
+        "2": {
+          "calories": 180,
+          "carb": 12.7,
+          "protein": 0.0,
+          "fat": 0.3,
+          "na": 4.2,
+          "sugar": 12.2
+        },
+        "3": {
+          "calories": 244,
+          "carb": 12.7,
+          "protein": 0.0,
+          "fat": 0.3,
+          "na": 4.5,
+          "sugar": 12.2
+        }
+      },
+      "calories": 180,
+      "carb": 12.7,
+      "protein": 0.0,
+      "fat": 0.3,
+      "na": 4.2,
+      "sugar": 12.2
+    },
+    {
+      "name": "Whiskey and Coke",
+      "kind": "cocktail",
+      "synonyms": [
+        "whiskey and coke",
+        "jack and coke",
+        "whiskey coke",
+        "bourbon and coke"
+      ],
+      "serving": "2 fl oz spirit",
+      "defaultOz": 2,
+      "recipe": "2 fl oz whiskey, 80 proof (FDC 174815); 4 fl oz cola (FDC 174852).",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 148,
+          "carb": 12.7,
+          "protein": 0.0,
+          "fat": 0.3,
+          "na": 4.1,
+          "sugar": 12.2
+        },
+        "2": {
+          "calories": 180,
+          "carb": 12.7,
+          "protein": 0.0,
+          "fat": 0.3,
+          "na": 4.2,
+          "sugar": 12.2
+        },
+        "3": {
+          "calories": 244,
+          "carb": 12.7,
+          "protein": 0.0,
+          "fat": 0.3,
+          "na": 4.5,
+          "sugar": 12.2
+        }
+      },
+      "calories": 180,
+      "carb": 12.7,
+      "protein": 0.0,
+      "fat": 0.3,
+      "na": 4.2,
+      "sugar": 12.2
+    },
+    {
+      "name": "Bloody Mary",
+      "kind": "cocktail",
+      "synonyms": [
+        "bloody mary",
+        "vodka"
+      ],
+      "serving": "2 fl oz spirit",
+      "defaultOz": 2,
+      "recipe": "2 fl oz vodka, 80 proof (FDC 174818); 4 fl oz tomato juice, canned, with salt (FDC 170458, 182 g per 6 fl oz). Hot sauce and Worcestershire are not in this sum.",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 117,
+          "carb": 4.3,
+          "protein": 1.0,
+          "fat": 0.4,
+          "na": 307.4,
+          "sugar": 3.1
+        },
+        "2": {
+          "calories": 149,
+          "carb": 4.3,
+          "protein": 1.0,
+          "fat": 0.4,
+          "na": 307.5,
+          "sugar": 3.1
+        },
+        "3": {
+          "calories": 213,
+          "carb": 4.3,
+          "protein": 1.0,
+          "fat": 0.4,
+          "na": 307.8,
+          "sugar": 3.1
+        }
+      },
+      "calories": 149,
+      "carb": 4.3,
+      "protein": 1.0,
+      "fat": 0.4,
+      "na": 307.5,
+      "sugar": 3.1
+    },
+    {
+      "name": "Mimosa",
+      "kind": "cocktail",
+      "synonyms": [
+        "mimosa",
+        "wine"
+      ],
+      "serving": "3 fl oz spirit",
+      "defaultOz": 3,
+      "recipe": "3 fl oz orange juice, raw (FDC 169098) and 5 fl oz white table wine (FDC 174837, 147 g). Champagne is its own drink. This recipe stays on white table wine because the bundled sparkling-wine row has calories but no carbohydrate detail.",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 141,
+          "carb": 8.7,
+          "protein": 0.5,
+          "fat": 0.1,
+          "na": 7.8,
+          "sugar": 5.3
+        },
+        "2": {
+          "calories": 148,
+          "carb": 10.3,
+          "protein": 0.6,
+          "fat": 0.1,
+          "na": 8.0,
+          "sugar": 6.6
+        },
+        "3": {
+          "calories": 162,
+          "carb": 13.5,
+          "protein": 0.8,
+          "fat": 0.2,
+          "na": 8.3,
+          "sugar": 9.2
+        }
+      },
+      "calories": 162,
+      "carb": 13.5,
+      "protein": 0.8,
+      "fat": 0.2,
+      "na": 8.3,
+      "sugar": 9.2
+    },
+    {
+      "name": "Screwdriver",
+      "kind": "cocktail",
+      "synonyms": [
+        "screwdriver",
+        "vodka"
+      ],
+      "serving": "2 fl oz spirit",
+      "defaultOz": 2,
+      "recipe": "2 fl oz vodka, 80 proof (FDC 174818); 4 fl oz orange juice, raw (FDC 169098).",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 152,
+          "carb": 12.9,
+          "protein": 0.9,
+          "fat": 0.2,
+          "na": 1.7,
+          "sugar": 10.4
+        },
+        "2": {
+          "calories": 184,
+          "carb": 12.9,
+          "protein": 0.9,
+          "fat": 0.2,
+          "na": 1.8,
+          "sugar": 10.4
+        },
+        "3": {
+          "calories": 248,
+          "carb": 12.9,
+          "protein": 0.9,
+          "fat": 0.2,
+          "na": 2.1,
+          "sugar": 10.4
+        }
+      },
+      "calories": 184,
+      "carb": 12.9,
+      "protein": 0.9,
+      "fat": 0.2,
+      "na": 1.8,
+      "sugar": 10.4
+    },
+    {
+      "name": "Daiquiri",
+      "kind": "cocktail",
+      "synonyms": [
+        "daiquiri",
+        "rum"
+      ],
+      "serving": "2 fl oz spirit",
+      "defaultOz": 2,
+      "recipe": "2 fl oz rum, 80 proof (FDC 174817); 1 fl oz lime juice, raw (FDC 168156); 1 tsp sugar (FDC 334247).",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 119,
+          "carb": 6.5,
+          "protein": 0.1,
+          "fat": 0.0,
+          "na": 1.1,
+          "sugar": 4.4
+        },
+        "2": {
+          "calories": 151,
+          "carb": 6.5,
+          "protein": 0.1,
+          "fat": 0.0,
+          "na": 1.2,
+          "sugar": 4.4
+        },
+        "3": {
+          "calories": 215,
+          "carb": 6.5,
+          "protein": 0.1,
+          "fat": 0.0,
+          "na": 1.5,
+          "sugar": 4.4
+        }
+      },
+      "calories": 151,
+      "carb": 6.5,
+      "protein": 0.1,
+      "fat": 0.0,
+      "na": 1.2,
+      "sugar": 4.4
+    },
+    {
+      "name": "Bourbon and Ginger Ale",
+      "kind": "cocktail",
+      "synonyms": [
+        "bourbon and ginger",
+        "bourbon ginger",
+        "whiskey ginger",
+        "bourbon"
+      ],
+      "serving": "2 fl oz spirit",
+      "defaultOz": 2,
+      "recipe": "2 fl oz bourbon or whiskey, 80 proof (FDC 174815); 4 fl oz ginger ale (FDC 174846).",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 138,
+          "carb": 10.7,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 9.0,
+          "sugar": 10.9
+        },
+        "2": {
+          "calories": 170,
+          "carb": 10.7,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 9.1,
+          "sugar": 10.9
+        },
+        "3": {
+          "calories": 234,
+          "carb": 10.7,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 9.4,
+          "sugar": 10.9
+        }
+      },
+      "calories": 170,
+      "carb": 10.7,
+      "protein": 0.0,
+      "fat": 0.0,
+      "na": 9.1,
+      "sugar": 10.9
+    },
+    {
+      "name": "Hot Toddy",
+      "kind": "cocktail",
+      "synonyms": [
+        "hot toddy",
+        "toddy",
+        "whiskey"
+      ],
+      "serving": "2 fl oz spirit",
+      "defaultOz": 2,
+      "recipe": "2 fl oz whiskey, 80 proof (FDC 174815); 0.5 fl oz lemon juice, raw (FDC 167747); 1 tsp sugar (FDC 334247). Hot water adds no USDA calories.",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 115,
+          "carb": 5.0,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 0.6,
+          "sugar": 4.3
+        },
+        "2": {
+          "calories": 147,
+          "carb": 5.0,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 0.7,
+          "sugar": 4.3
+        },
+        "3": {
+          "calories": 211,
+          "carb": 5.0,
+          "protein": 0.0,
+          "fat": 0.0,
+          "na": 1.0,
+          "sugar": 4.3
+        }
+      },
+      "calories": 147,
+      "carb": 5.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "na": 0.7,
+      "sugar": 4.3
+    },
+    {
+      "name": "Irish Coffee",
+      "kind": "cocktail",
+      "synonyms": [
+        "irish coffee",
+        "whiskey"
+      ],
+      "serving": "1.5 fl oz spirit",
+      "defaultOz": 1.5,
+      "recipe": "1.5 fl oz whiskey, 80 proof (FDC 174815, scaled at 27.8 g per fl oz); 4 fl oz brewed coffee (FDC 171890); 1 tbsp heavy whipping cream (FDC 170859, 15 g); 1 tsp sugar (FDC 334247).",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 164,
+          "carb": 4.3,
+          "protein": 0.6,
+          "fat": 5.4,
+          "na": 6.9,
+          "sugar": 4.3
+        },
+        "2": {
+          "calories": 196,
+          "carb": 4.3,
+          "protein": 0.6,
+          "fat": 5.4,
+          "na": 7.0,
+          "sugar": 4.3
+        },
+        "3": {
+          "calories": 260,
+          "carb": 4.3,
+          "protein": 0.6,
+          "fat": 5.4,
+          "na": 7.3,
+          "sugar": 4.3
+        }
+      },
+      "calories": 164,
+      "carb": 4.3,
+      "protein": 0.6,
+      "fat": 5.4,
+      "na": 6.9,
+      "sugar": 4.3
+    },
+    {
+      "name": "Pina Colada",
+      "kind": "cocktail",
+      "synonyms": [
+        "pina colada",
+        "pi\u00f1a colada",
+        "rum"
+      ],
+      "serving": "2 fl oz spirit",
+      "defaultOz": 2,
+      "recipe": "2 fl oz rum, 80 proof (FDC 174817); 2 fl oz unsweetened pineapple juice (FDC 168187); 1.5 fl oz sweetened canned coconut cream (FDC 170171, 30 g per fl oz).",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 290,
+          "carb": 32.0,
+          "protein": 0.8,
+          "fat": 7.4,
+          "na": 17.9,
+          "sugar": 29.4
+        },
+        "2": {
+          "calories": 322,
+          "carb": 32.0,
+          "protein": 0.8,
+          "fat": 7.4,
+          "na": 18.0,
+          "sugar": 29.4
+        },
+        "3": {
+          "calories": 386,
+          "carb": 32.0,
+          "protein": 0.8,
+          "fat": 7.4,
+          "na": 18.3,
+          "sugar": 29.4
+        }
+      },
+      "calories": 322,
+      "carb": 32.0,
+      "protein": 0.8,
+      "fat": 7.4,
+      "na": 18.0,
+      "sugar": 29.4
+    },
+    {
+      "name": "Eggnog with rum",
+      "kind": "cocktail",
+      "synonyms": [
+        "eggnog",
+        "rum"
+      ],
+      "serving": "1.5 fl oz spirit",
+      "defaultOz": 1.5,
+      "recipe": "4 fl oz eggnog (FDC 171258, 32 g per fl oz) and 1.5 fl oz rum, 80 proof (FDC 174817).",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 209,
+          "carb": 10.3,
+          "protein": 5.8,
+          "fat": 5.4,
+          "na": 69.5,
+          "sugar": 10.3
+        },
+        "2": {
+          "calories": 241,
+          "carb": 10.3,
+          "protein": 5.8,
+          "fat": 5.4,
+          "na": 69.7,
+          "sugar": 10.3
+        },
+        "3": {
+          "calories": 305,
+          "carb": 10.3,
+          "protein": 5.8,
+          "fat": 5.4,
+          "na": 70.0,
+          "sugar": 10.3
+        }
+      },
+      "calories": 209,
+      "carb": 10.3,
+      "protein": 5.8,
+      "fat": 5.4,
+      "na": 69.5,
+      "sugar": 10.3
+    },
+    {
+      "name": "Eggnog with bourbon",
+      "kind": "cocktail",
+      "synonyms": [
+        "eggnog",
+        "bourbon"
+      ],
+      "serving": "1.5 fl oz spirit",
+      "defaultOz": 1.5,
+      "recipe": "4 fl oz eggnog (FDC 171258, 32 g per fl oz) and 1.5 fl oz bourbon or whiskey, 80 proof (FDC 174815). The 80 proof whiskey row has the same energy per gram as the rum row, so the calories match Eggnog with rum.",
+      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
+      "pours": {
+        "1.5": {
+          "calories": 209,
+          "carb": 10.3,
+          "protein": 5.8,
+          "fat": 5.4,
+          "na": 69.5,
+          "sugar": 10.3
+        },
+        "2": {
+          "calories": 241,
+          "carb": 10.3,
+          "protein": 5.8,
+          "fat": 5.4,
+          "na": 69.7,
+          "sugar": 10.3
+        },
+        "3": {
+          "calories": 305,
+          "carb": 10.3,
+          "protein": 5.8,
+          "fat": 5.4,
+          "na": 70.0,
+          "sugar": 10.3
+        }
+      },
+      "calories": 209,
+      "carb": 10.3,
+      "protein": 5.8,
+      "fat": 5.4,
+      "na": 69.5,
+      "sugar": 10.3
+    }
+  ]
+}

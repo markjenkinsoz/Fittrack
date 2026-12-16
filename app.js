@@ -249,6 +249,7 @@
         if (food[key] != null && food[key] !== "") item[key] = numOrZero(food[key]);
       });
       if (food.meal) item.meal = String(food.meal).slice(0, 20);
+      if (food.drink) item.drink = true;
       if (food.recipeServings) item.recipeServings = Math.max(1, Math.round(numOrZero(food.recipeServings)));
       if (food.loggedServings) item.loggedServings = numOrZero(food.loggedServings);
       this.data.days[date].foods.push(item);
@@ -326,6 +327,7 @@
       if (item.ingredients) rec.ingredients = item.ingredients;
       if (item.manualNutrients) rec.manualNutrients = item.manualNutrients;
       if (item.recipeServings) rec.recipeServings = item.recipeServings;
+      if (item.drink) rec.drink = true;
       ["carb", "fat", "fiber"].forEach((key) => {
         if (item[key] != null) rec[key] = item[key];
       });
@@ -348,6 +350,7 @@
         if (item.manualNutrients) existing.manualNutrients = item.manualNutrients;
         else delete existing.manualNutrients;
         if (item.recipeServings) existing.recipeServings = item.recipeServings;
+        existing.drink = !!item.drink;
         ["carb", "fat", "fiber"].forEach((key) => {
           if (item[key] != null) existing[key] = item[key];
         });
@@ -364,6 +367,7 @@
         if (item.ingredients) fav.ingredients = item.ingredients;
         if (item.manualNutrients) fav.manualNutrients = item.manualNutrients;
         if (item.recipeServings) fav.recipeServings = item.recipeServings;
+        if (item.drink) fav.drink = true;
         ["carb", "fat", "fiber"].forEach((key) => {
           if (item[key] != null) fav[key] = item[key];
         });
@@ -1660,6 +1664,7 @@
     const recents = document.getElementById("sheet-recents");
     if (recents) recents.hidden = query.length > 0;
     renderClubMatches(query);
+    renderDrinkMatches(query);
     renderSavedMatches(query);
     renderUsdaMatches(query);
     clearTimeout(searchTimer);
@@ -1843,6 +1848,145 @@
     box.innerHTML = ui.clubHits.length
       ? `<p class="result-label">Costco and Sam's Club</p>${ui.clubHits.map((food, index) => clubHitButton(food, index)).join("")}`
       : "";
+  }
+  let drinksCache = null;
+  let drinksLoading = null;
+  function ensureDrinks() {
+    if (drinksCache) return Promise.resolve(drinksCache);
+    if (!drinksLoading) {
+      drinksLoading = fetch("./data/drinks.json")
+        .then((res) => {
+          if (!res.ok) throw new Error("drinks");
+          return res.json();
+        })
+        .then((data) => {
+          drinksCache = data.items || [];
+          return drinksCache;
+        })
+        .catch((err) => {
+          drinksLoading = null;
+          throw err;
+        });
+    }
+    return drinksLoading;
+  }
+  function drinkHay(item) {
+    return [item.name, item.brand, item.kind, item.serving].concat(item.synonyms || []).join(" ").toLowerCase();
+  }
+  function drinkScore(item, query) {
+    const name = item.name.toLowerCase();
+    let score = 0;
+    if ((item.synonyms || []).some((word) => word === query)) score += 30;
+    if (name === query) score += 24;
+    if (name.startsWith(query)) score += 8;
+    if (item.name === "Michelob Ultra" && query.indexOf("ultra") >= 0) score += 12;
+    if (item.name === "Old Fashioned" && (query.indexOf("old") >= 0 || query === "bourbon")) score += 14;
+    if (item.kind === "beer") score += 1;
+    return score;
+  }
+  function renderDrinkMatches(query) {
+    const box = document.getElementById("drink-results");
+    if (!box) return;
+    const text = String(query || "").trim().toLowerCase();
+    const tokens = text.split(/\s+/).filter(Boolean);
+    const showAll = ui.drinksOnly && text.length < 2;
+    if (!showAll && text.length < 2) {
+      box.innerHTML = "";
+      ui.drinkHits = [];
+      return;
+    }
+    if (!drinksCache) {
+      box.innerHTML = `<p class="hint">Loading drinks…</p>`;
+      ensureDrinks()
+        .then(() => {
+          const current = document.getElementById("food-search");
+          if (current && current.value.trim().toLowerCase() === text) renderDrinkMatches(current.value);
+          else if (ui.drinksOnly && !text) renderDrinkMatches("");
+        })
+        .catch(() => {
+          box.innerHTML = "";
+        });
+      return;
+    }
+    const hits = drinksCache.filter((item) => showAll || tokens.every((token) => drinkHay(item).includes(token)));
+    hits.sort((a, b) => {
+      if (!text) {
+        if (a.name === "Michelob Ultra") return -1;
+        if (b.name === "Michelob Ultra") return 1;
+        if (a.name === "Old Fashioned") return -1;
+        if (b.name === "Old Fashioned") return 1;
+      }
+      return drinkScore(b, text) - drinkScore(a, text) || a.name.localeCompare(b.name);
+    });
+    ui.drinkHits = hits.slice(0, 16);
+    box.innerHTML = ui.drinkHits.length
+      ? `<p class="result-label">Drinks</p>${ui.drinkHits.map((drink, index) => drinkHitButton(drink, index)).join("")}`
+      : "";
+  }
+  function drinkHitButton(drink, index) {
+    const protein = drink.proteinNote ? drink.proteinNote + " g protein" : fmtNum(drink.protein, 1) + " g protein";
+    const carbs = drink.carb == null ? "" : " · " + fmtNum(drink.carb, 1) + " g carbs";
+    return `<div class="hit-row"><button type="button" class="food-hit" data-act="pick-drink" data-index="${index}">
+      <span class="tag">Drink</span>
+      <span class="hit-top"><span class="name">${esc(drink.name)}</span></span>
+      <span class="meta">${esc(drink.serving)} · ${fmtNum(drink.calories)} cal${carbs} · ${protein}</span>
+    </button><button type="button" class="btn primary slim add-hit" data-act="log-drink" data-index="${index}" aria-label="Quick add">+</button></div>`;
+  }
+  function applyDrink(drink, oz) {
+    const pour = oz && drink.pours ? drink.pours[String(oz)] : null;
+    const totals = pour || drink;
+    const serving = pour ? oz + " fl oz spirit" : drink.serving;
+    ui.foodBase = {
+      fixed: true,
+      club: true,
+      drink: true,
+      name: drink.name,
+      perCalories: Number(totals.calories) || 0,
+      perProtein: Number(totals.protein) || 0,
+      servingLabel: serving,
+      grams: drink.grams || 0,
+      ingredients: drink.recipe || "",
+      units: [{ key: "each", label: serving, gramsEach: drink.grams || 0 }],
+      menu: {
+        carb: totals.carb,
+        fat: totals.fat,
+        sugar: totals.sugar,
+        na: totals.na,
+        protein: totals.protein,
+      },
+    };
+    const name = document.getElementById("food-name");
+    const box = document.getElementById("serving-adjust");
+    const unitSelect = document.getElementById("food-unit");
+    const amount = document.getElementById("food-servings");
+    if (name) name.value = drink.name;
+    if (unitSelect) {
+      unitSelect.innerHTML = `<option value="each">${esc(serving)}</option>`;
+      unitSelect.disabled = false;
+      unitSelect.value = "each";
+    }
+    if (amount) {
+      amount.disabled = false;
+      amount.value = "1";
+    }
+    if (box) box.hidden = false;
+    const ingredients = document.getElementById("food-ingredients");
+    if (ingredients && drink.recipe) ingredients.value = drink.recipe;
+    const pourRow = document.getElementById("pour-row");
+    if (pourRow) {
+      pourRow.hidden = !drink.pours;
+      pourRow.innerHTML = drink.pours
+        ? `<p class="hint">Spirit pour. Numbers are calculated from the recipe.</p><div class="seg">${[1.5, 2, 3]
+            .map(
+              (choice) =>
+                `<button type="button" data-act="drink-pour" data-index="${ui.drinkHits.indexOf(drink)}" data-oz="${choice}" aria-pressed="${Number(oz || drink.defaultOz) === choice}">${choice} oz</button>`
+            )
+            .join("")}</div>`
+        : "";
+    }
+    refreshQty();
+    ui.currentDrink = drink;
+    ui.currentPour = oz || drink.defaultOz || null;
   }
   function renderSavedMatches(query) {
     const box = document.getElementById("saved-results");
@@ -2500,7 +2644,7 @@
   }
 
   function selectedUnit() {
-    if (!ui.foodBase) return null;
+    if (!ui.foodBase || !ui.foodBase.units) return null;
     const unitSelect = document.getElementById("food-unit");
     const key = unitSelect ? unitSelect.value : "";
     return ui.foodBase.units.find((unit) => unit.key === key) || ui.foodBase.units[0] || null;
@@ -3874,6 +4018,7 @@
         ${ringCard("pro", totals.protein, proteinGoal, " g")}
       </div>
       ${proteinLeftLine(totals, proteinGoal)}
+      <p class="hint" data-testid="drinks-today">Drinks today: ${foods.filter((food) => food.drink).length}</p>
       ${macroLine(totals)}
       <div class="sheet-actions">${copyDayButtons(date)}</div>
       ${returnTodayCard(date)}
@@ -4858,6 +5003,7 @@
               <div class="search-row">
                 <input id="food-search" placeholder="Eggs, chicken breast, banana…" autocomplete="off" enterkeyhint="search" />
                 <button type="button" class="btn secondary slim" data-act="scan-barcode" aria-label="Scan barcode">Scan</button>
+                <button type="button" class="btn secondary slim" data-act="toggle-drinks" data-testid="drinks-filter" aria-pressed="false">Drinks</button>
               </div>
               <div id="sheet-recents" data-testid="sheet-recents"></div>
               <p class="hint">Recent foods are on this phone. USDA foods on this device appear as you type. Brand results fill in underneath.</p>
@@ -4879,6 +5025,7 @@
                 </select>
               </div>
             </div>
+            <div id="drink-results" data-testid="drink-results"></div>
             <div id="club-results" data-testid="club-results"></div>
             <div id="saved-results" data-testid="saved-results"></div>
             <div id="restaurant-results" data-testid="restaurant-results"></div>
@@ -4946,6 +5093,7 @@
             </div>
           </div>
           <p id="pick-grade" class="hint" data-testid="pick-grade"></p>
+          <div id="pour-row" data-testid="pour-row" hidden></div>
           <button type="button" class="btn secondary" data-act="add-to-meal">Add to meal</button>
         </div>
         <div id="meal-builder" data-testid="meal-builder">
@@ -5006,6 +5154,7 @@
       renderSheetRecents();
       ensureRestaurants().then(() => fillRestaurantFilter()).catch(() => {});
       ensureClubs().catch(() => {});
+      ensureDrinks().catch(() => {});
     }
   }
   function renderSheetRecents() {
@@ -5261,6 +5410,7 @@
         recipeServings: src && src.recipeServings,
         loggedServings: src && src.recipeServings ? 1 : src && src.loggedServings,
         meal: ui.meal || mealForNow(),
+        drink: !!(src && src.drink),
       });
       render();
       toast("Added " + name);
@@ -5527,6 +5677,42 @@
       }
       const code = (document.getElementById("food-barcode") || {}).value || "";
       openLabelEditor(code, "scan");
+      return;
+    }
+    if (act === "toggle-drinks") {
+      ui.drinksOnly = !ui.drinksOnly;
+      btn.setAttribute("aria-pressed", ui.drinksOnly ? "true" : "false");
+      const search = document.getElementById("food-search");
+      renderDrinkMatches(search ? search.value : "");
+      return;
+    }
+    if (act === "pick-drink") {
+      const drink = (ui.drinkHits || [])[Number(btn.getAttribute("data-index"))];
+      if (drink) applyDrink(drink, drink.defaultOz);
+      return;
+    }
+    if (act === "drink-pour") {
+      const drink = ui.currentDrink || (ui.drinkHits || [])[Number(btn.getAttribute("data-index"))];
+      if (drink) applyDrink(drink, Number(btn.getAttribute("data-oz")));
+      return;
+    }
+    if (act === "log-drink") {
+      const drink = (ui.drinkHits || [])[Number(btn.getAttribute("data-index"))];
+      if (!drink) return;
+      const pour = drink.pours && drink.defaultOz ? drink.pours[String(drink.defaultOz)] : drink;
+      store.addFood(ui.date, {
+        name: drink.name,
+        calories: pour.calories,
+        protein: pour.protein || 0,
+        carb: pour.carb,
+        fat: pour.fat,
+        meal: ui.meal || mealForNow(),
+        drink: true,
+        ingredients: drink.recipe || "",
+        qty: { amount: 1, unit: "each", quantityLabel: drink.serving, grams: drink.grams || 0 },
+      });
+      toast("Added " + drink.name);
+      render();
       return;
     }
     if (act === "meal-slot") {
@@ -5877,8 +6063,8 @@
         }
         store.updateFood(ui.date, ui.sheet.id, {
           name: form.name.value,
-          calories: form.calories.value,
-          protein: form.protein.value,
+          calories: (document.getElementById("food-cal") || form.calories).value,
+          protein: (document.getElementById("food-pro") || form.protein).value,
           organic: formOrganic(),
           ingredients: formIngredients(),
           manualNutrients: readManualNutrients() || {},
@@ -5926,8 +6112,8 @@
         const manual = line && line.manualNutrients ? line.manualNutrients : line ? null : readManualNutrients();
         store.addFood(ui.date, {
           name: form.name.value,
-          calories: form.calories.value,
-          protein: form.protein.value,
+          calories: (document.getElementById("food-cal") || form.calories).value,
+          protein: (document.getElementById("food-pro") || form.protein).value,
           favorite: fav && fav.checked,
           qty: line,
           organic: line ? line.organic : formOrganic(),
@@ -5935,6 +6121,7 @@
           nova: line && line.nova,
           manualNutrients: manual,
           meal: ui.meal || mealForNow(),
+          drink: !!(ui.foodBase && ui.foodBase.drink),
         });
         toast("Food added");
       }
