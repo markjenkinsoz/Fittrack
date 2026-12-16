@@ -379,7 +379,7 @@ test.describe("FitTrack PWA", () => {
     const scriptSrc = await page.locator("script[src]").getAttribute("src");
     const iconSrc = await page.locator("img.brand-icon").getAttribute("src");
     expect(manifestHref).toBe("manifest.json");
-    expect(scriptSrc).toBe("app.js?v=15");
+    expect(scriptSrc).toBe("app.js?v=16");
     expect(iconSrc).toBe("icons/icon-192.png");
 
     const pageUrl = page.url();
@@ -408,7 +408,8 @@ test.describe("FitTrack PWA", () => {
     expect(swRes.status()).toBe(200);
     const swText = await swRes.text();
     expect(swText).toContain("./index.html");
-    expect(swText).toContain("fittrack-v15");
+    expect(swText).toContain("fittrack-v16");
+    expect(swText).not.toContain("fittrack-v15");
     expect(swText).not.toContain("fittrack-v14");
     expect(swText).not.toContain("fittrack-v13");
     expect(swText).not.toContain("fittrack-v12");
@@ -486,10 +487,10 @@ test.describe("FitTrack PWA", () => {
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(async () => {
       const names = await caches.keys();
-      return names.includes("fittrack-v15") && !names.includes("fittrack-v6");
+      return names.includes("fittrack-v16") && !names.includes("fittrack-v6");
     });
     const names = await page.evaluate(() => caches.keys());
-    expect(names).toContain("fittrack-v15");
+    expect(names).toContain("fittrack-v16");
     expect(names).not.toContain("fittrack-v6");
     const script = await page.evaluate(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL);
     expect(script).toMatch(/\/Fittrack\/sw\.js$/);
@@ -500,6 +501,9 @@ test.describe("FitTrack PWA", () => {
     page.on("pageerror", (err) => errors.push(String(err)));
     page.on("console", (msg) => {
       if (msg.type() === "error") errors.push(msg.text());
+    });
+    await page.route("**/api.nal.usda.gov/**", async (route) => {
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify({ foods: [] }) });
     });
     await page.route("**/world.openfoodfacts.org/**", async (route) => {
       const url = route.request().url();
@@ -589,6 +593,9 @@ test.describe("FitTrack PWA", () => {
     page.on("pageerror", (err) => errors.push(String(err)));
     page.on("console", (msg) => {
       if (msg.type() === "error") errors.push(msg.text());
+    });
+    await page.route("**/api.nal.usda.gov/**", async (route) => {
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify({ foods: [] }) });
     });
     await page.route("**/world.openfoodfacts.org/**", async (route) => {
       await route.fulfill({ contentType: "application/json", body: JSON.stringify({ products: [] }) });
@@ -1355,6 +1362,8 @@ test.describe("FitTrack PWA", () => {
   });
 
   test("shows today's Return to Strength session and keeps the done check", async ({ page }) => {
+    // Week 1 Tuesday is the session this test checks on the Today card.
+    await page.clock.install({ time: new Date("2026-12-15T18:00:00Z") });
     await page.goto("/Fittrack/");
     const plan = page.getByTestId("return-plan");
     await expect(plan).toContainText("Week 1");
@@ -1559,5 +1568,27 @@ test.describe("FitTrack PWA", () => {
     await page.getByRole("button", { name: "Look up" }).click();
     await expect(page.locator("#food-name")).toHaveValue(/Extreme Milk Chocolate/);
     await expect(page.locator("#food-pro")).toHaveValue("24");
+  });
+
+  test("finds Michelob Ultra and recalculates an old fashioned", async ({ page }) => {
+    await page.goto("/Fittrack/");
+    await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.getByTestId("drinks-filter").click();
+    await expect(page.getByTestId("drink-results")).toContainText("Michelob Ultra");
+    await expect(page.getByTestId("drink-results")).toContainText("95");
+    await page.locator("#food-search").fill("ultra");
+    await expect(page.getByTestId("drink-results").locator(".food-hit").first()).toContainText("Michelob Ultra");
+    await page.locator("#food-search").fill("miller lite");
+    await expect(page.getByTestId("drink-results")).toContainText("Miller Lite");
+    await page.locator("#food-search").fill("old fashioned");
+    await page.getByTestId("drink-results").getByRole("button", { name: /Old Fashioned/ }).click();
+    await expect(page.locator("#food-cal")).toHaveValue("144");
+    await expect(page.locator("#food-ingredients")).toHaveValue(/80 proof/);
+    await page.getByRole("button", { name: "1.5 oz" }).click();
+    await expect(page.locator("#food-cal")).toHaveValue("111");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(page.getByTestId("drinks-today")).toHaveText("Drinks today: 1");
+    await expect(page.getByTestId("food-list")).toContainText("Old Fashioned");
+    await expect(page.getByTestId("food-list")).toContainText("111 cal");
   });
 });
