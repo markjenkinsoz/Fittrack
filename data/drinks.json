@@ -606,8 +606,49 @@
       "sugar": 0.0
     },
     {
+      "name": "Tequila",
+      "kind": "spirit",
+      "synonyms": [
+        "tequila",
+        "shot"
+      ],
+      "serving": "1 fl oz",
+      "grams": 28,
+      "calories": 65,
+      "protein": 0,
+      "source": "USDA entry Tequila in the bundled database, 231 kcal per 100 g. The published portion is 1 fl oz = 28 g (64.68 kcal, rounded to 65). The row does not state a proof."
+    },
+    {
+      "name": "My Old Fashioned",
+      "kind": "cocktail",
+      "builder": "mine",
+      "synonyms": [
+        "my old fashioned",
+        "old fashioned",
+        "buffalo trace",
+        "bourbon old fashioned"
+      ],
+      "serving": "2 fl oz Buffalo Trace",
+      "source": "Calculated from your recipe. Buffalo Trace is 90 proof on buffalotracedistillery.com. The spirit row is USDA FDC 171920. Simple syrup is the bundled USDA food. Bitters are an estimate. Cherries are USDA.",
+      "defaults": {
+        "proof": 90,
+        "oz": 2,
+        "sweetener": "simple-0.5",
+        "dashes": 5,
+        "cherries": 2,
+        "cherry": "jarred",
+        "smoked": false
+      },
+      "calories": 209,
+      "carb": 13.7,
+      "protein": 0.0,
+      "fat": 0.0,
+      "sugar": 13.4
+    },
+    {
       "name": "Old Fashioned",
       "kind": "cocktail",
+      "builder": "old-fashioned",
       "synonyms": [
         "old fashioned",
         "bourbon old fashioned",
@@ -615,41 +656,77 @@
         "whiskey"
       ],
       "serving": "2 fl oz spirit",
-      "defaultOz": 2,
-      "recipe": "2 fl oz bourbon or whiskey, 80 proof (USDA SR Legacy FDC 174815, 27.8 g per fl oz); 1 tsp granulated sugar, counted as 1/48 of the USDA 1-cup portion of 188 g (FDC 334247). 2 dashes Angostura bitters and an orange peel are in the drink. This USDA set has no bitters record, so those are not in the numbers.",
-      "source": "Calculated from a standard recipe using USDA SR Legacy ingredients.",
-      "pours": {
-        "1.5": {
-          "calories": 111,
-          "carb": 3.9,
-          "protein": 0.0,
-          "fat": 0.0,
-          "na": 0.5,
-          "sugar": 3.9
-        },
-        "2": {
-          "calories": 144,
-          "carb": 3.9,
-          "protein": 0.0,
-          "fat": 0.0,
-          "na": 0.6,
-          "sugar": 3.9
-        },
-        "3": {
-          "calories": 208,
-          "carb": 3.9,
-          "protein": 0.0,
-          "fat": 0.0,
-          "na": 0.9,
-          "sugar": 3.9
-        }
+      "source": "Calculated from your recipe. Proof, pour, sweetener, bitters, and cherries recompute from USDA rows. Bitters are an estimate.",
+      "defaults": {
+        "proof": 80,
+        "oz": 2,
+        "sweetener": "tsp",
+        "dashes": 2,
+        "cherries": 0,
+        "cherry": "jarred"
       },
-      "calories": 144,
+      "calories": 147,
       "carb": 3.9,
       "protein": 0.0,
       "fat": 0.0,
-      "na": 0.6,
       "sugar": 3.9
+    },
+    {
+      "name": "Bar-style Old Fashioned",
+      "kind": "cocktail",
+      "builder": "old-fashioned",
+      "synonyms": [
+        "bar old fashioned",
+        "bar-style",
+        "old fashioned"
+      ],
+      "serving": "2.5 fl oz spirit",
+      "source": "Calculated from your recipe. Preset: 2.5 fl oz 100-proof spirits, 0.5 fl oz rich 2:1 syrup, 3 dashes, 1 drained maraschino cherry.",
+      "defaults": {
+        "proof": 100,
+        "oz": 2.5,
+        "sweetener": "rich-0.5",
+        "dashes": 3,
+        "cherries": 1,
+        "cherry": "jarred"
+      },
+      "calories": 269,
+      "carb": 15.1,
+      "protein": 0.0,
+      "fat": 0.0,
+      "sugar": 15.0
+    },
+    {
+      "name": "Ranch Water",
+      "kind": "cocktail",
+      "synonyms": [
+        "ranch water",
+        "tequila"
+      ],
+      "serving": "2 fl oz tequila",
+      "calories": 137,
+      "carb": 2.6,
+      "protein": 0.1,
+      "fat": 0.0,
+      "sugar": 0.5,
+      "recipe": "2 fl oz tequila (bundled USDA Tequila, 231 kcal/100 g, 1 fl oz = 28 g; the row does not state proof); 1 fl oz lime juice, raw (FDC 168156, 30.8 g and 25 kcal per 100 g); 4 fl oz club soda (FDC 174842, 0 kcal).",
+      "source": "Calculated from a standard recipe using USDA ingredients."
+    },
+    {
+      "name": "Paloma",
+      "kind": "cocktail",
+      "synonyms": [
+        "paloma",
+        "tequila"
+      ],
+      "serving": "2 fl oz tequila",
+      "calories": 166,
+      "carb": 8.5,
+      "protein": 0.5,
+      "fat": 0.1,
+      "sugar": 8.4,
+      "recipe": "2 fl oz tequila (bundled USDA Tequila, 231 kcal/100 g, 1 fl oz = 28 g); 3 fl oz grapefruit juice, white, raw (FDC 173039, 30.9 g per fl oz, 39 kcal/100 g); 2 fl oz club soda (FDC 174842, 0 kcal). Grapefruit soda is not in this USDA set, so the mixer is juice plus club soda.",
+      "source": "Calculated from a standard recipe using USDA ingredients."
     },
     {
       "name": "Whiskey Sour",

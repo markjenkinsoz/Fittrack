@@ -379,7 +379,7 @@ test.describe("FitTrack PWA", () => {
     const scriptSrc = await page.locator("script[src]").getAttribute("src");
     const iconSrc = await page.locator("img.brand-icon").getAttribute("src");
     expect(manifestHref).toBe("manifest.json");
-    expect(scriptSrc).toBe("app.js?v=16");
+    expect(scriptSrc).toBe("app.js?v=17");
     expect(iconSrc).toBe("icons/icon-192.png");
 
     const pageUrl = page.url();
@@ -408,7 +408,8 @@ test.describe("FitTrack PWA", () => {
     expect(swRes.status()).toBe(200);
     const swText = await swRes.text();
     expect(swText).toContain("./index.html");
-    expect(swText).toContain("fittrack-v16");
+    expect(swText).toContain("fittrack-v17");
+    expect(swText).not.toContain("fittrack-v16");
     expect(swText).not.toContain("fittrack-v15");
     expect(swText).not.toContain("fittrack-v14");
     expect(swText).not.toContain("fittrack-v13");
@@ -487,10 +488,10 @@ test.describe("FitTrack PWA", () => {
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(async () => {
       const names = await caches.keys();
-      return names.includes("fittrack-v16") && !names.includes("fittrack-v6");
+      return names.includes("fittrack-v17") && !names.includes("fittrack-v6");
     });
     const names = await page.evaluate(() => caches.keys());
-    expect(names).toContain("fittrack-v16");
+    expect(names).toContain("fittrack-v17");
     expect(names).not.toContain("fittrack-v6");
     const script = await page.evaluate(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL);
     expect(script).toMatch(/\/Fittrack\/sw\.js$/);
@@ -1581,14 +1582,28 @@ test.describe("FitTrack PWA", () => {
     await page.locator("#food-search").fill("miller lite");
     await expect(page.getByTestId("drink-results")).toContainText("Miller Lite");
     await page.locator("#food-search").fill("old fashioned");
-    await page.getByTestId("drink-results").getByRole("button", { name: /Old Fashioned/ }).click();
-    await expect(page.locator("#food-cal")).toHaveValue("144");
-    await expect(page.locator("#food-ingredients")).toHaveValue(/80 proof/);
-    await page.getByRole("button", { name: "1.5 oz" }).click();
-    await expect(page.locator("#food-cal")).toHaveValue("111");
+    await expect(page.getByTestId("drink-results").locator(".food-hit").first()).toContainText("My Old Fashioned");
+    await page.getByTestId("drink-results").locator(".food-hit").first().click();
+    await expect(page.locator("#food-cal")).toHaveValue("209");
+    await expect(page.getByTestId("drink-breakdown")).toContainText("calculated from your recipe");
+    await expect(page.getByTestId("drink-breakdown")).toContainText("9.5 g sugar");
+    await expect(page.getByTestId("drink-breakdown")).toContainText("90 proof");
+    await page.getByRole("button", { name: "Fresh" }).click();
+    await expect(page.locator("#food-cal")).toHaveValue("203");
+    await page.getByRole("button", { name: "Jarred" }).click();
+    await expect(page.locator("#food-cal")).toHaveValue("209");
+    await page.getByTestId("save-recipe").click();
+    await expect(page.getByTestId("sheet-recents")).toContainText("My Old Fashioned");
+    await expect(page.getByTestId("sheet-recents")).toContainText("209");
+    await page.locator("#food-search").fill("buffalo trace");
+    await expect(page.getByTestId("drink-results").locator(".food-hit").first()).toContainText("My Old Fashioned");
+    await page.locator("#food-search").fill("bar-style");
+    await page.getByTestId("drink-results").locator(".food-hit", { hasText: "Bar-style" }).click();
+    await expect(page.locator("#food-cal")).toHaveValue("269");
     await page.getByRole("button", { name: "Add", exact: true }).click();
     await expect(page.getByTestId("drinks-today")).toHaveText("Drinks today: 1");
-    await expect(page.getByTestId("food-list")).toContainText("Old Fashioned");
-    await expect(page.getByTestId("food-list")).toContainText("111 cal");
+    await expect(page.getByTestId("food-list")).toContainText("Bar-style Old Fashioned");
+    await expect(page.getByTestId("food-list")).toContainText("269 cal");
+    await expect(page.getByTestId("quick-add")).toContainText("My Old Fashioned");
   });
 });

@@ -1880,6 +1880,7 @@
     if (name === query) score += 24;
     if (name.startsWith(query)) score += 8;
     if (item.name === "Michelob Ultra" && query.indexOf("ultra") >= 0) score += 12;
+    if (item.name === "My Old Fashioned" && (query === "old fashioned" || query === "my old fashioned" || query.indexOf("buffalo trace") >= 0)) score += 60;
     if (item.name === "Old Fashioned" && (query.indexOf("old") >= 0 || query === "bourbon")) score += 14;
     if (item.kind === "beer") score += 1;
     return score;
@@ -1913,6 +1914,8 @@
       if (!text) {
         if (a.name === "Michelob Ultra") return -1;
         if (b.name === "Michelob Ultra") return 1;
+        if (a.name === "My Old Fashioned") return -1;
+        if (b.name === "My Old Fashioned") return 1;
         if (a.name === "Old Fashioned") return -1;
         if (b.name === "Old Fashioned") return 1;
       }
@@ -1920,8 +1923,20 @@
     });
     ui.drinkHits = hits.slice(0, 16);
     box.innerHTML = ui.drinkHits.length
-      ? `<p class="result-label">Drinks</p>${ui.drinkHits.map((drink, index) => drinkHitButton(drink, index)).join("")}`
+      ? `<p class="result-label">Drinks</p>${ui.drinkHits.map((drink, index) => drinkHitButton(drinkDisplay(drink), index)).join("")}`
       : "";
+  }
+  function drinkDisplay(drink) {
+    if (!drink || !drink.builder) return drink;
+    const built = composeOldFashioned(drink.defaults || {}, drink);
+    return Object.assign({}, drink, {
+      calories: built.calories,
+      carb: built.carb,
+      protein: built.protein,
+      fat: built.fat,
+      sugar: built.sugar,
+      serving: built.serving,
+    });
   }
   function drinkHitButton(drink, index) {
     const protein = drink.proteinNote ? drink.proteinNote + " g protein" : fmtNum(drink.protein, 1) + " g protein";
@@ -1932,7 +1947,205 @@
       <span class="meta">${esc(drink.serving)} · ${fmtNum(drink.calories)} cal${carbs} · ${protein}</span>
     </button><button type="button" class="btn primary slim add-hit" data-act="log-drink" data-index="${index}" aria-label="Quick add">+</button></div>`;
   }
+  // Old Fashioned math. Spirit grams and energy are USDA. Bitters and rich-syrup density are labeled estimates.
+  const OF_SPIRITS = {
+    80: { kcal100: 231, fdc: "174815" },
+    86: { kcal100: 250, fdc: "174819" },
+    90: { kcal100: 263, fdc: "171920" },
+    94: { kcal100: 275, fdc: "173663" },
+    100: { kcal100: 295, fdc: "173664" },
+  };
+  const OF_DASH_KCAL = 0.8 * 0.447 * 0.7893 * 6.93;
+  const OF_SUGAR_G = 188 / 48;
+  function ofSpirit(proof, oz) {
+    const row = OF_SPIRITS[proof];
+    return row.kcal100 * 27.8 * oz / 100;
+  }
+  function ofSugarTsp() {
+    return {
+      kcal: OF_SUGAR_G * 385 / 100,
+      carb: OF_SUGAR_G * 99.6 / 100,
+      sugar: OF_SUGAR_G * 99.8 / 100,
+      grams: OF_SUGAR_G,
+    };
+  }
+  function ofSimple(oz) {
+    const grams = 40 * oz;
+    const kcal = grams * 184 / 100;
+    return { grams, kcal, sugar: kcal * 99.8 / 385, carb: kcal * 99.6 / 385 };
+  }
+  function ofRich(oz) {
+    const density = 1.32239 + 0.7 * (1.32852 - 1.32239);
+    const mass = oz * 29.5735295625 * density;
+    const sugarMass = mass * (2 / 3);
+    return {
+      grams: mass,
+      kcal: sugarMass * 385 / 100,
+      sugar: sugarMass * 99.8 / 100,
+      carb: sugarMass * 99.6 / 100,
+    };
+  }
+  function ofCherries(kind, count) {
+    const row = kind === "fresh"
+      ? { grams: 8.2, kcal100: 63, carb100: 16.01, sugar100: 12.82, pro100: 1.06, fat100: 0.2, label: "fresh sweet cherries" }
+      : { grams: 5, kcal100: 165, carb100: 41.97, sugar100: 38.77, pro100: 0.22, fat100: 0.21, label: "jarred maraschino cherries, drained" };
+    const n = Math.max(0, Number(count) || 0);
+    const f = n * row.grams / 100;
+    return {
+      kcal: row.kcal100 * f,
+      carb: row.carb100 * f,
+      sugar: row.sugar100 * f,
+      protein: row.pro100 * f,
+      fat: row.fat100 * f,
+      grams: n * row.grams,
+      label: row.label,
+      each: row.grams,
+      count: n,
+    };
+  }
+  function ofSweet(id) {
+    if (id === "cube") {
+      const tsp = ofSugarTsp();
+      return Object.assign(tsp, { label: "1 sugar cube, counted as 1 tsp granulated sugar (" + round1(tsp.grams) + " g, " + round1(tsp.sugar) + " g sugar)" });
+    }
+    if (id === "simple-0.25" || id === "simple-0.5" || id === "simple-0.75") {
+      const oz = Number(id.split("-")[1]);
+      const row = ofSimple(oz);
+      return Object.assign(row, { label: oz + " fl oz simple syrup (" + round1(row.grams) + " g, " + round1(row.sugar) + " g sugar)" });
+    }
+    if (id === "rich-0.5") {
+      const row = ofRich(0.5);
+      return Object.assign(row, { label: "0.5 fl oz rich syrup, 2:1 by weight (" + round1(row.grams) + " g, " + round1(row.sugar) + " g sugar)" });
+    }
+    const tsp = ofSugarTsp();
+    return Object.assign(tsp, { label: "1 tsp granulated sugar (" + round1(tsp.grams) + " g, " + round1(tsp.sugar) + " g sugar)" });
+  }
+  function composeOldFashioned(spec, drink) {
+    const mine = drink && drink.builder === "mine";
+    const proof = Number(spec.proof) || (mine ? 90 : 80);
+    const oz = Number(spec.oz) || (mine ? 2 : 2);
+    const sweetId = spec.sweetener || (mine ? "simple-0.5" : "tsp");
+    const dashes = Number(spec.dashes) || (mine ? 5 : 2);
+    const cherryKind = spec.cherry === "fresh" ? "fresh" : "jarred";
+    const cherryCount = spec.cherries == null ? (mine ? 2 : 0) : Number(spec.cherries);
+    const spiritKcal = ofSpirit(proof, oz);
+    const sweet = ofSweet(sweetId);
+    const bittersKcal = dashes * OF_DASH_KCAL;
+    const cherries = ofCherries(cherryKind, cherryCount);
+    const spiritName = mine
+      ? "Buffalo Trace Kentucky Straight Bourbon, " + oz + " fl oz, 90 proof"
+      : "Bourbon or whiskey, " + oz + " fl oz, " + proof + " proof";
+    const lines = [
+      spiritName + ": " + spiritKcal.toFixed(1) + " kcal. " + (mine
+        ? "Proof 90 (45%) is from buffalotracedistillery.com. Energy is the USDA 90-proof distilled spirits row, 263 kcal/100 g, 27.8 g per fl oz, FDC 171920."
+        : "USDA distilled spirits, " + OF_SPIRITS[proof].kcal100 + " kcal/100 g, 27.8 g per fl oz, FDC " + OF_SPIRITS[proof].fdc + "."),
+      "Sweetener, " + sweet.label + ": " + sweet.kcal.toFixed(1) + " kcal. " + (String(sweetId).indexOf("rich") === 0
+        ? "Rich syrup is 2 parts USDA granulated sugar (FDC 334247, 385 kcal and 99.8 g sugar per 100 g) to 1 part water by weight. Assumption: density 1.3267 g/ml, the 20°C sucrose table between 66% and 67% w/w. Water is 0 kcal."
+        : String(sweetId).indexOf("simple") === 0
+          ? "USDA food Simple syrup, 184 kcal/100 g, 1 cup = 320 g so 1 fl oz = 40 g. Assumption: the calories are from granulated sugar, FDC 334247, so sugar grams are calories × 99.8/385."
+          : "Granulated sugar is USDA FDC 334247, 385 kcal and 99.8 g sugar per 100 g. One teaspoon is 1/48 of the published 188 g cup. A sugar cube uses that same teaspoon because this set has no cube weight."),
+      "Angostura bitters, " + dashes + " dashes: " + bittersKcal.toFixed(1) + " kcal. Estimate: 0.8 ml per dash, 44.7% ABV, ethanol 0.7893 g/ml at 20°C, and the USDA alcohol factor 6.93 kcal/g. Retail panels list 0 g carbohydrate per 1/2 teaspoon, so no sugar is added.",
+      cherries.count
+        ? cherries.label + ", " + cherries.count + " × " + cherries.each + " g: " + cherries.kcal.toFixed(1) + " kcal. " + (cherryKind === "fresh"
+          ? "USDA Cherries, sweet, raw, FDC 171719, 63 kcal/100 g. The published cherry is 8.2 g. Jarred cherries are higher."
+          : "USDA Maraschino cherries, canned, drained, FDC 167766, 165 kcal/100 g. The published cherry is 5 g. Fresh sweet cherries are lower.")
+        : "Cherries: 0.",
+      "Orange peel: 0 kcal. Garnish only.",
+    ];
+    if (mine) lines.push(spec.smoked ? "Smoked: noted, 0 kcal." : "Smoked: off, 0 kcal.");
+    const sum = spiritKcal + sweet.kcal + bittersKcal + cherries.kcal;
+    lines.push("Total " + Math.round(sum) + " kcal, calculated from your recipe.");
+    return {
+      calories: Math.round(sum),
+      protein: round1(cherries.protein),
+      carb: round1(sweet.carb + cherries.carb),
+      fat: round1(cherries.fat),
+      sugar: round1(sweet.sugar + cherries.sugar),
+      serving: oz + " fl oz spirit",
+      recipe: lines.join("\n"),
+    };
+  }
+  function segButtons(key, choices, current) {
+    return `<div class="seg wrap">${choices.map((choice) => {
+      const value = choice.value != null ? choice.value : choice;
+      const label = choice.label != null ? choice.label : choice;
+      const on = String(current) === String(value);
+      return `<button type="button" data-act="drink-opt" data-key="${key}" data-value="${value}" aria-pressed="${on}">${label}</button>`;
+    }).join("")}</div>`;
+  }
+  function paintBuiltDrink() {
+    const drink = ui.currentDrink;
+    const spec = ui.drinkSpec || {};
+    const built = composeOldFashioned(spec, drink);
+    ui.drinkBuilt = built;
+    const mine = drink.builder === "mine";
+    ui.foodBase = {
+      fixed: true,
+      club: true,
+      drink: true,
+      name: (document.getElementById("food-name") || {}).value || drink.name,
+      perCalories: built.calories,
+      perProtein: built.protein,
+      servingLabel: built.serving,
+      grams: 0,
+      ingredients: built.recipe,
+      units: [{ key: "each", label: "1 drink", gramsEach: 0 }],
+      menu: { carb: built.carb, fat: built.fat, sugar: built.sugar, protein: built.protein },
+    };
+    const name = document.getElementById("food-name");
+    if (name && !ui.drinkNameEdited) name.value = drink.name;
+    const box = document.getElementById("serving-adjust");
+    const unitSelect = document.getElementById("food-unit");
+    const amount = document.getElementById("food-servings");
+    if (unitSelect) {
+      unitSelect.innerHTML = `<option value="each">1 drink</option>`;
+      unitSelect.disabled = false;
+      unitSelect.value = "each";
+    }
+    if (amount && document.activeElement !== amount) {
+      amount.disabled = false;
+      if (!amount.value || Number(amount.value) <= 0) amount.value = "1";
+    }
+    if (box) box.hidden = false;
+    const ingredients = document.getElementById("food-ingredients");
+    if (ingredients) ingredients.value = built.recipe;
+    const pourRow = document.getElementById("pour-row");
+    if (pourRow) {
+      pourRow.hidden = false;
+      const sweetener = spec.sweetener || (mine ? "simple-0.5" : "tsp");
+      pourRow.innerHTML = `<div class="drink-build" data-testid="drink-build">
+        ${mine ? "" : `<p class="hint">Bourbon proof</p>${segButtons("proof", [80, 86, 90, 94, 100], spec.proof)}
+        <p class="hint">Pour</p>${segButtons("oz", [1.5, 2, 2.5, 3], spec.oz)}
+        <label class="hint" for="drink-sweet">Sweetener</label>
+        <select id="drink-sweet" data-act="drink-sweet">
+          <option value="tsp" ${sweetener === "tsp" ? "selected" : ""}>1 tsp sugar</option>
+          <option value="cube" ${sweetener === "cube" ? "selected" : ""}>1 sugar cube</option>
+          <option value="simple-0.25" ${sweetener === "simple-0.25" ? "selected" : ""}>0.25 oz simple syrup</option>
+          <option value="simple-0.5" ${sweetener === "simple-0.5" ? "selected" : ""}>0.5 oz simple syrup</option>
+          <option value="simple-0.75" ${sweetener === "simple-0.75" ? "selected" : ""}>0.75 oz simple syrup</option>
+          <option value="rich-0.5" ${sweetener === "rich-0.5" ? "selected" : ""}>0.5 oz rich 2:1 syrup</option>
+        </select>`}
+        <p class="hint">Angostura dashes. The dash size is an estimate.</p>
+        ${segButtons("dashes", mine ? [4, 5] : [2, 3, 4, 5, 6], spec.dashes)}
+        ${mine ? "" : `<p class="hint">Cocktail cherries</p>${segButtons("cherries", [0, 1, 2, 3], spec.cherries)}`}
+        <p class="hint">Cherry type. Jarred and fresh use different USDA rows.</p>
+        ${segButtons("cherry", [{ value: "jarred", label: "Jarred" }, { value: "fresh", label: "Fresh" }], spec.cherry || "jarred")}
+        ${mine ? `<button type="button" data-act="drink-opt" data-key="smoked" aria-pressed="${spec.smoked ? "true" : "false"}">Smoked, 0 kcal</button>` : `<button type="button" class="btn secondary" data-act="drink-preset" data-testid="bar-preset">Bar-style preset</button>`}
+        <button type="button" class="btn secondary" data-act="save-drink-recipe" data-testid="save-recipe">Save recipe</button>
+        <p class="breakdown hint" data-testid="drink-breakdown">${esc(built.recipe)}</p>
+      </div>`;
+    }
+    refreshQty();
+  }
   function applyDrink(drink, oz) {
+    if (drink && drink.builder) {
+      ui.currentDrink = drink;
+      ui.drinkNameEdited = false;
+      ui.drinkSpec = Object.assign({}, drink.defaults || {});
+      if (oz) ui.drinkSpec.oz = Number(oz);
+      paintBuiltDrink();
+      return;
+    }
     const pour = oz && drink.pours ? drink.pours[String(oz)] : null;
     const totals = pour || drink;
     const serving = pour ? oz + " fl oz spirit" : drink.serving;
@@ -5126,7 +5339,7 @@
         <label class="check"><input type="checkbox" id="food-organic" data-act="food-organic" ${existing && existing.organic ? "checked" : ""} /> Organic</label>
         <div class="field">
           <label for="food-ingredients">Ingredients (optional)</label>
-          <textarea id="food-ingredients" rows="2" maxlength="400" placeholder="chicken, olive oil, salt">${esc(existing && existing.ingredients ? existing.ingredients : "")}</textarea>
+          <textarea id="food-ingredients" rows="2" maxlength="1200" placeholder="chicken, olive oil, salt">${esc(existing && existing.ingredients ? existing.ingredients : "")}</textarea>
         </div>
         <details class="more-nutri">
           <summary>Extra numbers for a food you type in</summary>
@@ -5696,10 +5909,49 @@
       if (drink) applyDrink(drink, Number(btn.getAttribute("data-oz")));
       return;
     }
+    if (act === "drink-opt") {
+      if (!ui.drinkSpec) return;
+      const key = btn.getAttribute("data-key");
+      if (key === "smoked") ui.drinkSpec.smoked = btn.getAttribute("aria-pressed") !== "true";
+      else if (key === "cherry") ui.drinkSpec.cherry = btn.getAttribute("data-value");
+      else ui.drinkSpec[key] = Number(btn.getAttribute("data-value"));
+      paintBuiltDrink();
+      return;
+    }
+    if (act === "drink-preset") {
+      ui.drinkSpec = { proof: 100, oz: 2.5, sweetener: "rich-0.5", dashes: 3, cherries: 1, cherry: "jarred" };
+      ui.drinkNameEdited = false;
+      const name = document.getElementById("food-name");
+      if (name) name.value = "Bar-style Old Fashioned";
+      ui.drinkNameEdited = true;
+      paintBuiltDrink();
+      if (name) name.value = "Bar-style Old Fashioned";
+      return;
+    }
+    if (act === "save-drink-recipe") {
+      const built = ui.drinkBuilt;
+      const nameEl = document.getElementById("food-name");
+      const name = (nameEl && nameEl.value.trim()) || (ui.currentDrink && ui.currentDrink.name);
+      if (!built || !name) return;
+      store._ensureFavorite({
+        name,
+        calories: built.calories,
+        protein: built.protein,
+        carb: built.carb,
+        fat: built.fat,
+        drink: true,
+        ingredients: built.recipe,
+      });
+      store.save();
+      renderSheetRecents();
+      toast("Saved " + name + " to favorites");
+      return;
+    }
     if (act === "log-drink") {
       const drink = (ui.drinkHits || [])[Number(btn.getAttribute("data-index"))];
       if (!drink) return;
-      const pour = drink.pours && drink.defaultOz ? drink.pours[String(drink.defaultOz)] : drink;
+      const built = drink.builder ? composeOldFashioned(drink.defaults || {}, drink) : null;
+      const pour = built || (drink.pours && drink.defaultOz ? drink.pours[String(drink.defaultOz)] : drink);
       store.addFood(ui.date, {
         name: drink.name,
         calories: pour.calories,
@@ -5708,7 +5960,7 @@
         fat: pour.fat,
         meal: ui.meal || mealForNow(),
         drink: true,
-        ingredients: drink.recipe || "",
+        ingredients: (built && built.recipe) || drink.recipe || "",
         qty: { amount: 1, unit: "each", quantityLabel: drink.serving, grams: drink.grams || 0 },
       });
       toast("Added " + drink.name);
@@ -5958,6 +6210,12 @@
       refreshQty();
       return;
     }
+    if (act === "drink-sweet") {
+      if (!ui.drinkSpec) return;
+      ui.drinkSpec.sweetener = el.value;
+      paintBuiltDrink();
+      return;
+    }
     if (act === "goal-cal" || act === "goal-pro" || act === "goal-weight") {
       saveGoalsFromInputs();
       return;
@@ -6169,6 +6427,7 @@
   function onInput(event) {
     const el = event.target;
     if (!el || !el.id) return;
+    if (el.id === "food-name" && ui.drinkSpec) ui.drinkNameEdited = true;
     if (el.id === "food-search") {
       scheduleFoodSearch(el.value);
       return;
