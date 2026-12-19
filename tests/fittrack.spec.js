@@ -254,6 +254,7 @@ test.describe("FitTrack PWA", () => {
     const yesterday = addDays(dateKey(), -1);
     await page.locator("#start-wo-date").fill(yesterday);
     await page.locator("#start-wo-form").getByRole("button", { name: "Start" }).click();
+    await page.getByTestId("session-details").locator("summary").click();
     await page.locator("#wo-notes").fill("Push day");
     await page.locator("#wo-notes").blur();
     await page.getByRole("button", { name: "+ Add exercise" }).click();
@@ -381,7 +382,7 @@ test.describe("FitTrack PWA", () => {
     const scriptSrc = await page.locator("script[src]").getAttribute("src");
     const iconSrc = await page.locator("img.brand-icon").getAttribute("src");
     expect(manifestHref).toBe("manifest.json");
-    expect(scriptSrc).toBe("app.js?v=19");
+    expect(scriptSrc).toBe("app.js?v=20");
     expect(iconSrc).toBe("icons/icon-192.png");
 
     const pageUrl = page.url();
@@ -410,8 +411,8 @@ test.describe("FitTrack PWA", () => {
     expect(swRes.status()).toBe(200);
     const swText = await swRes.text();
     expect(swText).toContain("./index.html");
-    expect(swText).toContain("fittrack-v19");
-    expect(swText).not.toContain("fittrack-v18");
+    expect(swText).toContain("fittrack-v20");
+    expect(swText).not.toContain("fittrack-v19");
     expect(swText).not.toContain("fittrack-v15");
     expect(swText).not.toContain("fittrack-v14");
     expect(swText).not.toContain("fittrack-v13");
@@ -490,10 +491,10 @@ test.describe("FitTrack PWA", () => {
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(async () => {
       const names = await caches.keys();
-      return names.includes("fittrack-v19") && !names.includes("fittrack-v6");
+      return names.includes("fittrack-v20") && !names.includes("fittrack-v6");
     });
     const names = await page.evaluate(() => caches.keys());
-    expect(names).toContain("fittrack-v19");
+    expect(names).toContain("fittrack-v20");
     expect(names).not.toContain("fittrack-v6");
     const script = await page.evaluate(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL);
     expect(script).toMatch(/\/Fittrack\/sw\.js$/);
@@ -871,16 +872,19 @@ test.describe("FitTrack PWA", () => {
     await expect(easyCard).toContainText("Knees track over mid-foot");
     await easyCard.locator('input[data-act="set-weight"]').first().fill("25");
     await easyCard.locator('input[data-act="set-weight"]').first().blur();
+    await page.getByTestId("session-details").locator("summary").click();
     await page.getByRole("button", { name: "Too easy" }).click();
     await page.getByRole("button", { name: "Back to workouts" }).click();
 
     await page.getByRole("button", { name: "Home plans" }).click();
     await page.getByRole("button", { name: "Start Strength A" }).click();
     await expect(page.locator(".ex-card", { hasText: "Squat to a bench" }).getByTestId("last-time")).toContainText("8×25");
+    await page.getByTestId("session-details").locator("summary").click();
     await page.getByRole("button", { name: "Too easy" }).click();
     await page.getByRole("button", { name: "Back to workouts" }).click();
     await page.getByRole("button", { name: "Home plans" }).click();
     await page.getByRole("button", { name: "Start Strength A" }).click();
+    await page.getByTestId("session-details").locator("summary").click();
     await page.getByRole("button", { name: "Too easy" }).click();
     await page.getByRole("button", { name: "Back to workouts" }).click();
     await page.getByRole("button", { name: "Home plans" }).click();
@@ -1705,8 +1709,10 @@ test.describe("FitTrack PWA", () => {
     await expect(page.getByRole("button", { name: "+ Add exercise" })).toBeVisible();
     await page.getByRole("tab", { name: "Today" }).click();
     await expect(page.getByTestId("day-workouts")).toContainText("Workout");
+    await page.getByTestId("day-workouts").getByRole("button", { name: /Workout/ }).click();
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Delete workout" }).click();
+    await page.getByRole("tab", { name: "Today" }).click();
     await expect(page.getByTestId("day-workouts")).toContainText("No workout");
     await page.getByRole("button", { name: "Today", exact: true }).last().click();
     await expect(page.getByTestId("date-title")).toHaveText("Today");
@@ -1781,5 +1787,73 @@ test.describe("FitTrack PWA", () => {
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("fittrack-v1")));
     expect(saved.workouts[0].date).toBe("2026-12-19");
     expect(saved.workouts[0].caughtUpFrom).toBe("2026-12-18");
+  });
+
+  test("keeps workout inputs blank and the layout stable while typing", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-12-19T18:00:00Z") });
+    await page.goto("/Fittrack/");
+    await page.getByRole("button", { name: "Previous day" }).click();
+    await page.getByRole("button", { name: "Start this session" }).click();
+    const firstExercise = page.locator(".ex-card").first();
+    await expect(firstExercise).toBeVisible();
+    const box = await firstExercise.boundingBox();
+    expect(box.y).toBeLessThan(280);
+    await expect(page.locator('input[data-act="set-weight"]').first()).toHaveValue("");
+    await expect(page.getByRole("button", { name: "Show demo" }).first()).toBeVisible();
+    await expect(page.locator(".ex-card").first().locator("[data-testid='exercise-demo']")).toBeHidden();
+    const weight = page.locator('input[data-act="set-weight"]').first();
+    await weight.click();
+    await expect(page.locator("body")).toHaveClass(/keyboard-open/);
+    await weight.fill("35");
+    await expect(weight).toHaveValue("35");
+    await weight.blur();
+    await expect(page.locator("body")).not.toHaveClass(/keyboard-open/);
+    await expect(page.locator("#app")).toBeVisible();
+  });
+
+  test("resumes an unfinished workout from Today and Workouts", async ({ page }) => {
+    await page.goto("/Fittrack/");
+    await page.getByRole("tab", { name: "Workouts" }).click();
+    await page.getByRole("button", { name: "Start workout" }).click();
+    await page.locator("#start-wo-form").getByRole("button", { name: "Start" }).click();
+    await page.getByRole("button", { name: "+ Add exercise" }).click();
+    await page.locator("#ex-name").fill("Bench press");
+    await page.locator("#ex-form").getByRole("button", { name: "Add" }).click();
+    await page.locator('input[data-act="set-weight"]').first().fill("95");
+    await page.locator('input[data-act="set-weight"]').first().blur();
+    await page.getByRole("button", { name: "Back to workouts" }).click();
+    await expect(page.getByTestId("resume-banner")).toBeVisible();
+    await expect(page.getByTestId("workout-list")).toContainText("In progress");
+    await page.getByRole("tab", { name: "Today" }).click();
+    await expect(page.getByTestId("resume-banner")).toBeVisible();
+    await page.getByTestId("resume-banner").getByRole("button", { name: "Resume" }).click();
+    await expect(page.locator('input[data-act="set-weight"]').first()).toHaveValue("95");
+    const active = await page.evaluate(() => localStorage.getItem("fittrack-active-workout"));
+    expect(active).toBeTruthy();
+  });
+
+  test("finishes a workout and treats legacy workouts as completed", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-12-18T18:00:00Z") });
+    await page.goto("/Fittrack/");
+    await page.getByRole("button", { name: "Start this session" }).click();
+    await page.getByTestId("finish-workout").click();
+    await expect(page.getByTestId("date-title")).toHaveText("Today");
+    await expect(page.getByTestId("resume-banner")).toHaveCount(0);
+    await expect(page.getByTestId("return-plan")).toContainText("Done for this date");
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("fittrack-v1")));
+    expect(saved.workouts[0].completed).toBe(true);
+    expect(saved.workouts[0].completedAt).toBeTruthy();
+
+    await page.evaluate(() => {
+      const data = JSON.parse(localStorage.getItem("fittrack-v1"));
+      data.workouts = [{ id: "legacy-wo", date: "2026-12-17", notes: "Legacy session", exercises: [], createdAt: 1, updatedAt: 1 }];
+      localStorage.setItem("fittrack-v1", JSON.stringify(data));
+      localStorage.removeItem("fittrack-active-workout");
+    });
+    await page.reload();
+    await page.getByRole("tab", { name: "Workouts" }).click();
+    await expect(page.getByTestId("workout-list")).toContainText("Legacy session");
+    await expect(page.getByTestId("workout-list")).not.toContainText("In progress");
+    await expect(page.getByTestId("resume-banner")).toHaveCount(0);
   });
 });
