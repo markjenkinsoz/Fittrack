@@ -381,7 +381,7 @@ test.describe("FitTrack PWA", () => {
     const scriptSrc = await page.locator("script[src]").getAttribute("src");
     const iconSrc = await page.locator("img.brand-icon").getAttribute("src");
     expect(manifestHref).toBe("manifest.json");
-    expect(scriptSrc).toBe("app.js?v=18");
+    expect(scriptSrc).toBe("app.js?v=19");
     expect(iconSrc).toBe("icons/icon-192.png");
 
     const pageUrl = page.url();
@@ -410,8 +410,8 @@ test.describe("FitTrack PWA", () => {
     expect(swRes.status()).toBe(200);
     const swText = await swRes.text();
     expect(swText).toContain("./index.html");
-    expect(swText).toContain("fittrack-v18");
-    expect(swText).not.toContain("fittrack-v17");
+    expect(swText).toContain("fittrack-v19");
+    expect(swText).not.toContain("fittrack-v18");
     expect(swText).not.toContain("fittrack-v15");
     expect(swText).not.toContain("fittrack-v14");
     expect(swText).not.toContain("fittrack-v13");
@@ -490,10 +490,10 @@ test.describe("FitTrack PWA", () => {
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(async () => {
       const names = await caches.keys();
-      return names.includes("fittrack-v18") && !names.includes("fittrack-v6");
+      return names.includes("fittrack-v19") && !names.includes("fittrack-v6");
     });
     const names = await page.evaluate(() => caches.keys());
-    expect(names).toContain("fittrack-v18");
+    expect(names).toContain("fittrack-v19");
     expect(names).not.toContain("fittrack-v6");
     const script = await page.evaluate(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL);
     expect(script).toMatch(/\/Fittrack\/sw\.js$/);
@@ -1733,5 +1733,53 @@ test.describe("FitTrack PWA", () => {
     await page.getByTestId("search-filters").click();
     await expect(page.locator("#food-place")).not.toContainText("Panera");
     await expect(page.locator("#food-place")).not.toContainText("Chipotle");
+  });
+
+  test("starts a previous day's Return to Strength session on that date", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-12-19T18:00:00Z") });
+    await page.goto("/Fittrack/");
+    await page.getByRole("button", { name: "Previous day" }).click();
+    await expect(page.getByTestId("date-title")).toHaveText("Yesterday");
+    await expect(page.getByTestId("return-session")).toContainText("Friday · Strength C");
+    await page.getByRole("button", { name: "Start this session" }).click();
+    await expect(page.getByRole("heading", { name: "Workout" })).toBeVisible();
+    await expect(page.locator("#wo-date")).toHaveValue("2026-12-18");
+    await expect(page.getByTestId("exercise-list")).toContainText("Goblet squat");
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("fittrack-v1")));
+    expect(saved.workouts).toHaveLength(1);
+    expect(saved.workouts[0].date).toBe("2026-12-18");
+  });
+
+  test("does a missed previous-day workout today without changing the past date", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-12-19T18:00:00Z") });
+    await page.goto("/Fittrack/");
+    await page.getByRole("button", { name: "Previous day" }).click();
+    await page.getByTestId("do-today").click();
+    await expect(page.getByRole("heading", { name: "Workout" })).toBeVisible();
+    await expect(page.locator("#wo-date")).toHaveValue("2026-12-19");
+    await expect(page.locator("#wo-notes")).toHaveValue(/Friday · Strength C/);
+    await expect(page.getByTestId("exercise-list")).toContainText("Romanian deadlift");
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("fittrack-v1")));
+    expect(saved.workouts).toHaveLength(1);
+    expect(saved.workouts[0].date).toBe("2026-12-19");
+    expect(saved.workouts[0].caughtUpFrom).toBe("2026-12-18");
+    expect(saved.days["2026-12-18"]).toBeFalsy();
+  });
+
+  test("offers today's missed-workout shortcut and starts that session today", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-12-19T18:00:00Z") });
+    await page.goto("/Fittrack/");
+    const shortcut = page.getByTestId("missed-workout");
+    await expect(shortcut).toContainText("Missed Fri · Strength C · Full body? Do it today");
+    await shortcut.click();
+    await expect(page.getByRole("heading", { name: "Workout" })).toBeVisible();
+    await expect(page.locator("#wo-date")).toHaveValue("2026-12-19");
+    await expect(page.getByTestId("exercise-list")).toContainText("Goblet squat");
+    await page.getByRole("tab", { name: "Today" }).click();
+    await expect(page.getByTestId("date-title")).toHaveText("Today");
+    await expect(page.getByTestId("missed-workout")).toHaveCount(0);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("fittrack-v1")));
+    expect(saved.workouts[0].date).toBe("2026-12-19");
+    expect(saved.workouts[0].caughtUpFrom).toBe("2026-12-18");
   });
 });
