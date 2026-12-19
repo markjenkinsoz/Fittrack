@@ -583,6 +583,9 @@ h2.page-title {
   border-radius: var(--radius);
   padding: 16px;
 }
+.search-tools { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.seg.wrap { flex-wrap: wrap; margin-bottom: 8px; }
+#day-picker { margin-top: 6px; max-width: 11rem; }
 .search-row { display: flex; gap: 8px; align-items: flex-end; }
 .search-row input { flex: 1; min-width: 0; }
 .search-row .btn, .add-hit { min-width: 64px; min-height: 48px; }
@@ -654,6 +657,7 @@ h2.page-title {
   margin-top: 14px;
 }
 .sheet-actions .btn { flex: 1; }
+.sheet.portion-open .sheet-actions { position: sticky; bottom: 0; background: var(--bg-soft); padding-top: 8px; }
 
 .toast {
   position: fixed;
