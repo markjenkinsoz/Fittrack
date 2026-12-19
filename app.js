@@ -437,6 +437,7 @@
         })),
         planId: built.sessionId,
         planName: built.planName,
+        caughtUpFrom: built.caughtUpFrom || "",
         level: built.level,
         rpe: null,
         createdAt: Date.now(),
@@ -4257,7 +4258,65 @@
             ? ""
             : `<button type="button" class="btn wo" data-act="start-return" data-date="${esc(date)}">Start this session</button>`
         }
+        ${
+          !hit.day.rest && date < dateKey()
+            ? `<button type="button" class="btn secondary" data-act="do-return-today" data-date="${esc(date)}" data-testid="do-today">Do this workout today</button>`
+            : ""
+        }
       </section>`;
+  }
+  function returnSessionLogged(date) {
+    if (store.data.planChecks && store.data.planChecks[date]) return true;
+    return (store.data.workouts || []).some((workout) => workout.date === date || workout.caughtUpFrom === date);
+  }
+  function missedReturnSession() {
+    if (!returnCache) return null;
+    const today = dateKey();
+    let latest = null;
+    (returnCache.weeks || []).forEach((week) => {
+      (week.days || []).forEach((day) => {
+        if (day.rest || day.date >= today) return;
+        if (!latest || day.date > latest.day.date) latest = { week, day };
+      });
+    });
+    if (!latest || returnSessionLogged(latest.day.date)) return null;
+    return latest;
+  }
+  function missedReturnCard() {
+    const missed = missedReturnSession();
+    if (!missed) return "";
+    return `<button type="button" class="btn secondary" data-act="do-return-today" data-date="${esc(missed.day.date)}" data-testid="missed-workout">Missed ${esc(missed.day.dow)} · ${esc(missed.day.label)}? Do it today</button>`;
+  }
+  function openReturnWorkout(sourceDate, logDate) {
+    const hit = returnDay(sourceDate);
+    if (!hit || hit.day.rest) return;
+    const existing = (store.data.workouts || []).find((workout) => {
+      if (workout.planId !== "return-to-strength") return false;
+      if (logDate === sourceDate) return workout.date === sourceDate && !workout.caughtUpFrom;
+      return workout.date === logDate && workout.caughtUpFrom === sourceDate;
+    });
+    const workout =
+      existing ||
+      store.createPlannedWorkout(logDate, {
+        sessionId: "return-to-strength",
+        planName: "Return to Strength",
+        level: null,
+        caughtUpFrom: logDate === sourceDate ? "" : sourceDate,
+        notes:
+          "Return to Strength · Week " +
+          hit.week.id +
+          " · " +
+          hit.day.heading +
+          (logDate === sourceDate ? "" : "\nCaught up from " + sourceDate) +
+          (hit.week.note ? "\n" + hit.week.note : ""),
+        exercises: returnRowsToExercises(hit.day.rows),
+      });
+    ui.workoutsMode = "list";
+    ui.returnDate = null;
+    ui.workoutId = workout.id;
+    ui.tab = "workouts";
+    if (logDate === dateKey()) ui.date = logDate;
+    render();
   }
   function proteinLeftLine(totals, goal) {
     const left = goal - totals.protein;
@@ -4642,6 +4701,7 @@
       ${weightTodayCard()}
       ${macroLine(totals)}
       <div class="sheet-actions">${copyDayButtons(date)}</div>
+      ${isToday(date) ? missedReturnCard() : ""}
       ${returnTodayCard(date)}
       ${quickAdds()}
       ${dayWorkoutCard(date)}
@@ -6416,25 +6476,12 @@
     }
     if (act === "start-return") {
       const date = btn.getAttribute("data-date");
-      const hit = returnDay(date);
-      if (!hit || hit.day.rest) return;
-      const built = {
-        sessionId: "return-to-strength",
-        planName: "Return to Strength",
-        level: null,
-        notes:
-          "Return to Strength · Week " +
-          hit.week.id +
-          " · " +
-          hit.day.heading +
-          (hit.week.note ? "\n" + hit.week.note : ""),
-        exercises: returnRowsToExercises(hit.day.rows),
-      };
-      const workout = store.createPlannedWorkout(date, built);
-      ui.workoutsMode = "list";
-      ui.returnDate = null;
-      ui.workoutId = workout.id;
-      render();
+      openReturnWorkout(date, date);
+      return;
+    }
+    if (act === "do-return-today") {
+      const date = btn.getAttribute("data-date");
+      openReturnWorkout(date, dateKey());
       return;
     }
     if (act === "copy-yesterday") {
