@@ -438,6 +438,7 @@
         planId: built.sessionId,
         planName: built.planName,
         caughtUpFrom: built.caughtUpFrom || "",
+        completed: false,
         level: built.level,
         rpe: null,
         createdAt: Date.now(),
@@ -479,6 +480,7 @@
         date,
         notes: "",
         exercises: [],
+        completed: false,
         createdAt: Date.now(),
         updatedAt: Date.now(),
       };
@@ -493,6 +495,8 @@
       if (patch.date != null) w.date = patch.date;
       if (patch.weightsUsed != null) w.weightsUsed = String(patch.weightsUsed).slice(0, 500);
       if (patch.feltOff != null) w.feltOff = String(patch.feltOff).slice(0, 500);
+      if (patch.completed != null) w.completed = !!patch.completed;
+      if (patch.completedAt != null) w.completedAt = patch.completedAt;
       w.updatedAt = Date.now();
       this.save();
     },
@@ -527,6 +531,7 @@
         id: uid(),
         reps: numOrZero(set && set.reps),
         weight: numOrZero(set && set.weight),
+        done: false,
       });
       w.updatedAt = Date.now();
       this.save();
@@ -540,6 +545,7 @@
       if (!s) return;
       if (patch.reps != null) s.reps = numOrZero(patch.reps);
       if (patch.weight != null) s.weight = numOrZero(patch.weight);
+      if (patch.done != null) s.done = !!patch.done;
       w.updatedAt = Date.now();
       this.save();
     },
@@ -1333,7 +1339,7 @@
     return [{ image: demo.image, webp, cue: "" }];
   }
 
-  function exerciseFigure(name) {
+  function exerciseFigure(name, collapsed) {
     if (!demosCache || !name) return "";
     const demoId = demosCache.names && demosCache.names[name];
     const demo = demoId && demosCache.demos[demoId];
@@ -1341,6 +1347,7 @@
     const frames = demoFrames(demo);
     const total = frames.length;
     const frame = frames[0];
+    let figure = "";
     const webp = frame.webp || String(frame.image).replace(/\.jpe?g$/, ".webp");
     const video = demo.video
       ? `<a class="demo-link" href="${esc(demo.video)}" target="_blank" rel="noopener noreferrer">Watch demo</a>`
@@ -1352,7 +1359,7 @@
           `<button type="button" class="frame-dot${i === 0 ? " on" : ""}" data-act="frame-dot" data-index="${i}" aria-label="Step ${i + 1} of ${total}"${i === 0 ? ' aria-current="step"' : ""}></button>`
       )
       .join("");
-    return `<figure class="demo" data-testid="exercise-demo" data-demo-id="${esc(demoId)}" data-step="0">
+    figure = `<figure class="demo" data-testid="exercise-demo" data-demo-id="${esc(demoId)}" data-step="0">
       <div class="demo-stage">
         <button type="button" class="demo-shot" data-act="frame-next" aria-label="Next step">
           <picture>
@@ -1372,6 +1379,8 @@
       <p class="frame-cue">${esc(frame.cue)}</p>
       <figcaption>${video}${credit}</figcaption>
     </figure>`;
+    if (!collapsed) return figure;
+    return `<button type="button" class="btn secondary slim" data-act="toggle-demo">Show demo</button><div class="demo-wrap" hidden>${figure}</div>`;
   }
 
   function paintDemoFrame(fig, step) {
@@ -4256,7 +4265,9 @@
         ${
           hit.day.rest
             ? ""
-            : `<button type="button" class="btn wo" data-act="start-return" data-date="${esc(date)}">Start this session</button>`
+            : returnSessionInProgress(date)
+              ? `<button type="button" class="btn wo" data-act="resume-workout" data-testid="resume-session">In progress — Resume</button>`
+              : `<button type="button" class="btn wo" data-act="start-return" data-date="${esc(date)}">Start this session</button>`
         }
         ${
           !hit.day.rest && date < dateKey()
@@ -4265,9 +4276,39 @@
         }
       </section>`;
   }
+  function workoutComplete(workout) {
+    return !workout || workout.completed !== false;
+  }
   function returnSessionLogged(date) {
     if (store.data.planChecks && store.data.planChecks[date]) return true;
-    return (store.data.workouts || []).some((workout) => workout.date === date || workout.caughtUpFrom === date);
+    return (store.data.workouts || []).some((workout) => (workout.date === date || workout.caughtUpFrom === date) && workoutComplete(workout));
+  }
+  function returnSessionInProgress(date) {
+    return (store.data.workouts || []).some((workout) => (workout.date === date || workout.caughtUpFrom === date) && workout.completed === false);
+  }
+  function inProgressWorkout(date) {
+    return (store.data.workouts || []).find((workout) => workout.completed === false && (!date || workout.date === date)) || null;
+  }
+  function activeWorkout() {
+    const id = localStorage.getItem("fittrack-active-workout");
+    const workout = id ? store.getWorkout(id) : null;
+    if (workout && workout.completed === false) return workout;
+    return inProgressWorkout();
+  }
+  function rememberActiveWorkout(id) {
+    if (id) localStorage.setItem("fittrack-active-workout", id);
+    else localStorage.removeItem("fittrack-active-workout");
+  }
+  function resumeBanner() {
+    const workout = activeWorkout();
+    if (!workout) return "";
+    const sets = (workout.exercises || []).reduce((n, ex) => n + (ex.sets || []).length, 0);
+    const done = (workout.exercises || []).reduce((n, ex) => n + (ex.sets || []).filter((set) => set.done).length, 0);
+    const title = ((workout.notes || "Workout").split("\n")[0] || "Workout");
+    return `<section class="chart-card" data-testid="resume-banner"><strong>Resume workout</strong><p class="meta">${esc(title)} · ${done}/${sets} sets checked</p><button type="button" class="btn wo" data-act="resume-workout">Resume</button></section>`;
+  }
+  function setFieldValue(value) {
+    return Number(value) ? String(value) : "";
   }
   function missedReturnSession() {
     if (!returnCache) return null;
@@ -4279,7 +4320,7 @@
         if (!latest || day.date > latest.day.date) latest = { week, day };
       });
     });
-    if (!latest || returnSessionLogged(latest.day.date)) return null;
+    if (!latest || returnSessionLogged(latest.day.date) || returnSessionInProgress(latest.day.date)) return null;
     return latest;
   }
   function missedReturnCard() {
@@ -4292,6 +4333,7 @@
     if (!hit || hit.day.rest) return;
     const existing = (store.data.workouts || []).find((workout) => {
       if (workout.planId !== "return-to-strength") return false;
+      if (workout.completed !== false) return false;
       if (logDate === sourceDate) return workout.date === sourceDate && !workout.caughtUpFrom;
       return workout.date === logDate && workout.caughtUpFrom === sourceDate;
     });
@@ -4315,6 +4357,7 @@
     ui.returnDate = null;
     ui.workoutId = workout.id;
     ui.tab = "workouts";
+    if (workout.completed === false) rememberActiveWorkout(workout.id);
     if (logDate === dateKey()) ui.date = logDate;
     render();
   }
@@ -4413,7 +4456,7 @@
   function exerciseTimers(ex) {
     const built = timerBlock("wo-" + ex.id, ex.target || "");
     if (/rest\s+\d+s/.test(String(ex.target || ""))) return built;
-    return built + timerWidget("rest-" + ex.id, [{ label: "Rest", seconds: 90 }], "rest-timer");
+    return built + timerWidget("rest-" + ex.id, [{ label: "Rest", seconds: 90 }], "rest-timer").replace('class="ex-timer"', 'class="ex-timer compact"');
   }
   function restTimerKey(ex) {
     if (/rest\s+\d+s/.test(String(ex.target || ""))) return "wo-" + ex.id + ":rest";
@@ -4697,6 +4740,7 @@
         ${ringCard("pro", totals.protein, proteinGoal, " g")}
       </div>
       ${proteinLeftLine(totals, proteinGoal)}
+      ${resumeBanner()}
       <button type="button" class="btn primary" data-act="add-food">+ Add food</button>
       ${weightTodayCard()}
       ${macroLine(totals)}
@@ -4719,7 +4763,7 @@
   function dayWorkoutCard(date) {
     const rows = store.data.workouts.filter((workout) => workout.date === date);
     const body = rows.length
-      ? rows.map((workout) => `<div class="food-row"><button type="button" class="food-main" data-act="open-day-workout" data-id="${esc(workout.id)}"><div class="name">${esc((workout.notes || "Workout").split("\n")[0])}</div><div class="meta">${workout.exercises.length} exercises</div></button><button type="button" class="icon-btn" data-act="delete-day-workout" data-id="${esc(workout.id)}" aria-label="Delete workout">✕</button></div>`).join("")
+      ? rows.map((workout) => `<div class="food-row"><button type="button" class="food-main" data-act="open-day-workout" data-id="${esc(workout.id)}"><div class="name">${esc((workout.notes || "Workout").split("\n")[0])}</div><div class="meta">${workout.completed === false ? "In progress · " : ""}${workout.exercises.length} exercises</div></button></div>`).join("")
       : `<p class="hint">No workout on this day.</p>`;
     return `<section data-testid="day-workouts"><div class="section-head"><h3>Workouts</h3></div>${body}<button type="button" class="btn secondary" data-act="add-day-workout">Add workout</button></section>`;
   }
@@ -4789,6 +4833,7 @@
       <button type="button" class="btn secondary" data-act="open-return" data-testid="open-return">Return to Strength</button>
       <div style="height:8px"></div>
       <button type="button" class="btn wo" data-act="start-workout">Start workout</button>
+      ${resumeBanner()}
       <div class="section-head"><h3>History</h3></div>
       ${
         list.length
@@ -4799,7 +4844,7 @@
                 <button type="button" class="wo-row" data-act="open-workout" data-id="${esc(w.id)}">
                   <div>
                     <div class="title">${esc(s.title)}</div>
-                    <div class="meta">${esc(formatDate(w.date))} · ${s.exCount} exercise${s.exCount === 1 ? "" : "s"} · ${s.setCount} set${s.setCount === 1 ? "" : "s"}</div>
+                    <div class="meta">${w.completed === false ? "In progress · " : ""}${esc(formatDate(w.date))} · ${s.exCount} exercise${s.exCount === 1 ? "" : "s"} · ${s.setCount} set${s.setCount === 1 ? "" : "s"}</div>
                   </div>
                   <span class="chev">›</span>
                 </button>`;
@@ -4823,25 +4868,33 @@
         <h2>Workout</h2>
         <button type="button" class="icon-btn danger" data-act="delete-workout" aria-label="Delete workout">✕</button>
       </div>
-      <div class="stack">
-        <div class="field">
-          <label for="wo-date">Date</label>
-          <input id="wo-date" type="date" value="${esc(w.date)}" data-act="wo-date" />
+      <details class="session-details" data-testid="session-details">
+        <summary>Session details & notes</summary>
+        <div class="stack">
+          <div class="field">
+            <label for="wo-date">Date</label>
+            <input id="wo-date" type="date" value="${esc(w.date)}" data-act="wo-date" />
+          </div>
+          <div class="field">
+            <label for="wo-notes">Notes</label>
+            <textarea id="wo-notes" data-act="wo-notes" placeholder="Push day, how it felt…">${esc(w.notes || "")}</textarea>
+          </div>
+          <div class="field">
+            <label for="wo-weights">Weights used</label>
+            <textarea id="wo-weights" data-act="wo-weights" placeholder="Goblet squat 35 lb…">${esc(w.weightsUsed || "")}</textarea>
+          </div>
+          <div class="field">
+            <label for="wo-off">Anything that felt off</label>
+            <textarea id="wo-off" data-act="wo-off" placeholder="Optional">${esc(w.feltOff || "")}</textarea>
+          </div>
         </div>
-        <div class="field">
-          <label for="wo-notes">Notes</label>
-          <textarea id="wo-notes" data-act="wo-notes" placeholder="Push day, how it felt…">${esc(w.notes || "")}</textarea>
-        </div>
-        <div class="field">
-          <label for="wo-weights">Weights used</label>
-          <textarea id="wo-weights" data-act="wo-weights" placeholder="Goblet squat 35 lb…">${esc(w.weightsUsed || "")}</textarea>
-        </div>
-        <div class="field">
-          <label for="wo-off">Anything that felt off</label>
-          <textarea id="wo-off" data-act="wo-off" placeholder="Optional">${esc(w.feltOff || "")}</textarea>
-        </div>
+        ${rpeBar(w)}
+      </details>
+      <div class="exercise-nav" data-testid="exercise-nav">
+        <button type="button" class="btn secondary slim" data-act="prev-exercise">Previous</button>
+        <span data-testid="exercise-progress">Exercise ${Math.min((ui.exerciseIndex || 0) + 1, Math.max((w.exercises || []).length, 1))} of ${(w.exercises || []).length || 0}</span>
+        <button type="button" class="btn secondary slim" data-act="next-exercise">Next</button>
       </div>
-      ${rpeBar(w)}
       <div class="section-head"><h3>Exercises</h3></div>
       <div class="ex-list" data-testid="exercise-list">
         ${(w.exercises || [])
@@ -4855,7 +4908,7 @@
               </div>
               ${ex.target ? `<p class="ex-target">${esc(ex.target)}</p>` : ""}
               ${ex.cue ? `<p class="ex-cue">${esc(ex.cue)}</p>` : ""}
-              ${exerciseFigure(ex.name)}
+              ${exerciseFigure(ex.name, true)}
               ${exerciseTimers(ex)}
               ${prLine(ex.name)}
               ${overloadHint(ex, w) ? `<p class="hint" data-testid="overload-hint">${esc(overloadHint(ex, w))}</p>` : ""}
@@ -4872,7 +4925,7 @@
               }
               ${
                 (ex.sets || []).length
-                  ? `<div class="set-head" aria-hidden="true"><span>#</span><span>Reps</span><span>Weight (lb)</span><span></span></div>`
+                  ? `<div class="set-head" aria-hidden="true"><span>#</span><span>Reps</span><span>Weight</span><span>Done</span></div>`
                   : ""
               }
               ${(ex.sets || [])
@@ -4882,16 +4935,17 @@
                   <div class="idx">${i + 1}</div>
                   <div>
                     <label class="sr-only" for="reps-${esc(s.id)}">Reps</label>
-                    <input id="reps-${esc(s.id)}" type="number" inputmode="numeric" min="0" step="1" value="${esc(s.reps)}"
-                      data-act="set-reps" data-ex-id="${esc(ex.id)}" data-set-id="${esc(s.id)}" placeholder="Reps" />
+                    <input id="reps-${esc(s.id)}" type="number" inputmode="numeric" min="0" step="1" value="${esc(setFieldValue(s.reps))}"
+                      data-act="set-reps" data-ex-id="${esc(ex.id)}" data-set-id="${esc(s.id)}" placeholder="reps" />
                   </div>
                   <div>
                     <label class="sr-only" for="wt-${esc(s.id)}">Weight (lb)</label>
-                    <input id="wt-${esc(s.id)}" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(s.weight)}"
-                      data-act="set-weight" data-ex-id="${esc(ex.id)}" data-set-id="${esc(s.id)}" placeholder="lb" />
+                    <input id="wt-${esc(s.id)}" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(setFieldValue(s.weight))}"
+                      data-act="set-weight" data-ex-id="${esc(ex.id)}" data-set-id="${esc(s.id)}" placeholder="lbs" />
                   </div>
-                  <button type="button" class="icon-btn" data-act="delete-set" data-ex-id="${esc(ex.id)}" data-set-id="${esc(s.id)}" aria-label="Delete set">✕</button>
-                </div>`
+                  <button type="button" class="set-done" data-act="toggle-set-done" data-ex-id="${esc(ex.id)}" data-set-id="${esc(s.id)}" aria-pressed="${s.done ? "true" : "false"}" aria-label="Mark set ${i + 1} done">${s.done ? "✓" : "○"}</button>
+                </div>
+                <button type="button" class="text-btn set-delete" data-act="delete-set" data-ex-id="${esc(ex.id)}" data-set-id="${esc(s.id)}">Remove set ${i + 1}</button>`
                 )
                 .join("")}
               <button type="button" class="btn secondary" data-act="add-set" data-ex-id="${esc(ex.id)}">+ Add set</button>
@@ -4901,6 +4955,8 @@
       </div>
       <div style="height:12px"></div>
       <button type="button" class="btn wo" data-act="add-exercise">+ Add exercise</button>
+      <div style="height:12px"></div>
+      <button type="button" class="btn primary" data-act="finish-workout" data-testid="finish-workout">Finish workout</button>
       ${
         names.length
           ? `<datalist id="exercise-names">${names.map((n) => `<option value="${esc(n)}"></option>`).join("")}</datalist>`
@@ -5166,8 +5222,8 @@
   function timerBlock(key, target) {
     const parts = timerSegmentsFromTarget(target);
     let html = "";
-    if (parts.work.length) html += timerWidget(key + ":work", parts.work, "exercise-timer");
-    if (parts.rest.length) html += timerWidget(key + ":rest", parts.rest, "rest-timer");
+    if (parts.work.length) html += timerWidget(key + ":work", parts.work, "exercise-timer").replace('class="ex-timer"', 'class="ex-timer compact"');
+    if (parts.rest.length) html += timerWidget(key + ":rest", parts.rest, "rest-timer").replace('class="ex-timer"', 'class="ex-timer compact"');
     return html;
   }
   const timerState = Object.create(null);
@@ -6047,6 +6103,7 @@
       }
       ui.tab = next;
       if (ui.tab !== "workouts") ui.workoutId = null;
+      if (ui.tab === "workouts") ui.workoutId = null;
       closeSheet();
       render();
       return;
@@ -6065,12 +6122,7 @@
       const workout = store.createWorkout(ui.date);
       ui.workoutId = workout.id;
       ui.tab = "workouts";
-      render();
-      return;
-    }
-    if (act === "open-day-workout") {
-      ui.workoutId = btn.getAttribute("data-id");
-      ui.tab = "workouts";
+      rememberActiveWorkout(workout.id);
       render();
       return;
     }
@@ -6738,6 +6790,7 @@
       ui.workoutsMode = "list";
       ui.planSession = null;
       ui.tab = "workouts";
+      rememberActiveWorkout(workout.id);
       render();
       toast("Workout ready to log");
       return;
@@ -6751,8 +6804,20 @@
       openStartWorkoutSheet();
       return;
     }
-    if (act === "open-workout") {
+    if (act === "open-workout" || act === "open-day-workout") {
       ui.workoutId = btn.getAttribute("data-id");
+      ui.tab = "workouts";
+      const opened = store.getWorkout(ui.workoutId);
+      if (opened && opened.completed === false) rememberActiveWorkout(opened.id);
+      render();
+      return;
+    }
+    if (act === "resume-workout") {
+      const workout = btn.getAttribute("data-id") ? store.getWorkout(btn.getAttribute("data-id")) : activeWorkout();
+      if (!workout) return;
+      ui.workoutId = workout.id;
+      ui.tab = "workouts";
+      if (workout.completed === false) rememberActiveWorkout(workout.id);
       render();
       return;
     }
@@ -6761,8 +6826,54 @@
       render();
       return;
     }
+    if (act === "finish-workout") {
+      flushWorkoutInputs();
+      const workout = store.getWorkout(ui.workoutId);
+      if (!workout) return;
+      store.updateWorkout(workout.id, { completed: true, completedAt: new Date().toISOString() });
+      if (localStorage.getItem("fittrack-active-workout") === workout.id) rememberActiveWorkout("");
+      const sets = (workout.exercises || []).reduce((n, ex) => n + (ex.sets || []).length, 0);
+      ui.workoutId = null;
+      ui.tab = "today";
+      ui.date = workout.date <= dateKey() ? workout.date : dateKey();
+      render();
+      toast("Finished " + ((workout.notes || "workout").split("\n")[0] || "workout") + " · " + sets + " sets");
+      return;
+    }
+    if (act === "toggle-demo") {
+      const wrap = btn.nextElementSibling;
+      if (wrap) wrap.hidden = !wrap.hidden;
+      btn.textContent = wrap && !wrap.hidden ? "Hide demo" : "Show demo";
+      return;
+    }
+    if (act === "toggle-set-done") {
+      const exId = btn.getAttribute("data-ex-id");
+      const setId = btn.getAttribute("data-set-id");
+      const workout = store.getWorkout(ui.workoutId);
+      const exercise = workout && workout.exercises.find((item) => item.id === exId);
+      const set = exercise && exercise.sets.find((item) => item.id === setId);
+      if (!set) return;
+      store.updateSet(ui.workoutId, exId, setId, { done: !set.done });
+      btn.setAttribute("aria-pressed", set.done ? "false" : "true");
+      const fresh = store.getWorkout(ui.workoutId);
+      const freshSet = fresh.exercises.find((item) => item.id === exId).sets.find((item) => item.id === setId);
+      btn.setAttribute("aria-pressed", freshSet.done ? "true" : "false");
+      btn.textContent = freshSet.done ? "✓" : "○";
+      return;
+    }
+    if (act === "prev-exercise" || act === "next-exercise") {
+      const cards = [...document.querySelectorAll(".ex-card")];
+      if (!cards.length) return;
+      const current = ui.exerciseIndex || 0;
+      ui.exerciseIndex = act === "next-exercise" ? Math.min(cards.length - 1, current + 1) : Math.max(0, current - 1);
+      cards[ui.exerciseIndex].scrollIntoView({ block: "start" });
+      const progress = document.querySelector("[data-testid='exercise-progress']");
+      if (progress) progress.textContent = "Exercise " + (ui.exerciseIndex + 1) + " of " + cards.length;
+      return;
+    }
     if (act === "delete-workout") {
       if (confirm("Delete this workout?")) {
+        if (localStorage.getItem("fittrack-active-workout") === ui.workoutId) rememberActiveWorkout("");
         store.deleteWorkout(ui.workoutId);
         ui.workoutId = null;
         render();
@@ -6818,6 +6929,36 @@
     }
   }
 
+  function flushWorkoutInputs() {
+    if (!ui.workoutId) return;
+    document.querySelectorAll('input[data-act="set-reps"], input[data-act="set-weight"]').forEach((input) => {
+      const patch = input.getAttribute("data-act") === "set-reps" ? { reps: input.value } : { weight: input.value };
+      store.updateSet(ui.workoutId, input.getAttribute("data-ex-id"), input.getAttribute("data-set-id"), patch);
+    });
+    const notes = document.getElementById("wo-notes");
+    if (notes) store.updateWorkout(ui.workoutId, { notes: notes.value });
+  }
+  function syncAppHeight() {
+    const viewport = window.visualViewport;
+    const height = viewport ? viewport.height : window.innerHeight;
+    document.documentElement.style.setProperty("--app-height", Math.round(height) + "px");
+  }
+  function workoutField(el) {
+    return el && el.matches && el.matches("input, textarea, select") && ui.tab === "workouts" && ui.workoutId;
+  }
+  function onWorkoutFocus(event) {
+    if (!workoutField(event.target)) return;
+    document.body.classList.add("keyboard-open");
+    syncAppHeight();
+  }
+  function onWorkoutBlur() {
+    setTimeout(() => {
+      if (workoutField(document.activeElement)) return;
+      document.body.classList.remove("keyboard-open");
+      syncAppHeight();
+      window.scrollTo(0, 0);
+    }, 40);
+  }
   function onChange(event) {
     const el = event.target;
     if (el.id === "barcode-photo") {
@@ -7046,6 +7187,7 @@
       const date = document.getElementById("start-wo-date").value || dateKey();
       const w = store.createWorkout(date);
       ui.workoutId = w.id;
+      rememberActiveWorkout(w.id);
       closeSheet();
       render();
       return;
@@ -7115,6 +7257,14 @@
       window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncThemeColor);
     }
     document.addEventListener("click", onClick);
+    document.addEventListener("focusin", onWorkoutFocus);
+    document.addEventListener("focusout", onWorkoutBlur);
+    syncAppHeight();
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncAppHeight);
+      window.visualViewport.addEventListener("scroll", syncAppHeight);
+    }
+    window.addEventListener("resize", syncAppHeight);
     let framePointer = null;
     document.addEventListener("pointerdown", (event) => {
       const stage = event.target.closest(".demo-stage");
@@ -7181,7 +7331,15 @@
         if (ui.tab === "today" || ui.tab === "history" || ui.tab === "weight" || (ui.tab === "workouts" && ui.workoutsMode === "return")) render();
       })
       .catch(() => {});
-    ensureDemos().catch(() => {});
+    ensureDemos()
+      .then(() => {
+        if (ui.tab === "workouts" && ui.workoutId) {
+          const top = els.main.scrollTop;
+          render();
+          els.main.scrollTop = top;
+        }
+      })
+      .catch(() => {});
     ensureRestaurants().catch(() => {});
     if (navigator.storage && navigator.storage.persist) {
       navigator.storage.persist().catch(() => {});
