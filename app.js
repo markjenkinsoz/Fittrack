@@ -700,17 +700,23 @@
     stopScan();
     ui.sheet = null;
     ui.foodBase = null;
+    els.sheet.classList.remove("portion-open");
     els.sheet.hidden = true;
     els.sheet.innerHTML = "";
     els.overlay.hidden = true;
   }
 
   function openSheet(innerHtml) {
+    els.sheet.classList.remove("portion-open");
     els.sheet.innerHTML = `<div class="sheet-handle"></div>${innerHtml}`;
-    els.sheet.hidden = false;
+    els.sheet.hidden = false
     els.overlay.hidden = false;
     const first = els.sheet.querySelector("input, textarea, select, button.btn");
-    if (first && first.tagName !== "BUTTON") setTimeout(() => first.focus(), 50);
+    if (first && first.tagName !== "BUTTON") {
+      setTimeout(() => {
+        if (!els.sheet.contains(document.activeElement)) first.focus();
+      }, 50);
+    }
   }
 
   function chevron(dir) {
@@ -1499,11 +1505,13 @@
     return SEARCH_WORDS[token] || [token];
   }
   function searchFoods(query, list) {
-    const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const tokens = foldSearch(query).split(" ").filter(Boolean);
     if (!tokens.length || !list) return [];
     const hits = [];
     for (const food of list) {
-      if (!tokens.every((token) => tokenAlts(token).some((alt) => food.hay.includes(alt)))) continue;
+      const hay = foldSearch(food.hay || food.name);
+      if (!tokens.every((token) => tokenAlts(token).some((alt) => tokenHitsHay(foldSearch(alt), hay)) || tokenHitsHay(token, hay))) continue;
+      if (tokens.length === 1 && tokens[0] === "egg" && /\beggnog\b/.test(hay)) continue;
       let score = 0;
       const words = food.hay.split(/[^a-z0-9]+/).filter(Boolean);
       if (tokenAlts(tokens[0]).some((alt) => food.hay.startsWith(alt))) score += 6;
@@ -1520,7 +1528,7 @@
       hits.push({ food, score });
     }
     hits.sort((a, b) => b.score - a.score || a.food.name.localeCompare(b.food.name));
-    return hits.slice(0, 12).map((hit) => hit.food);
+    return hits.slice(0, 16).map((hit) => hit.food);
   }
 
   function productToBase(product) {
@@ -1593,16 +1601,23 @@
     (food.portions || []).forEach((portion, index) => {
       if (portion.grams > 0) units.push({ key: "p" + index, label: portion.label, gramsEach: portion.grams });
     });
-    units.push({ key: "g", label: "grams", gramsEach: 1 });
+    units.push({ key: "g", label: "g", gramsEach: 1 });
     units.push({ key: "oz", label: "oz", gramsEach: GRAMS_PER_OZ });
+    units.push({ key: "lb", label: "lb", gramsEach: GRAMS_PER_OZ * 16 });
     const cup = (food.portions || []).find((portion) => /\bcups?\b/i.test(portion.label) && !/fl oz/i.test(portion.label));
     const floz = (food.portions || []).find((portion) => /fl oz/i.test(portion.label));
     const tbsp = (food.portions || []).find((portion) => /\btbsp\b|tablespoon/i.test(portion.label) && portion.grams > 0);
     const scoop = (food.portions || []).find((portion) => /scoop/i.test(portion.label) && portion.grams > 0);
     if (cup && cup.grams > 0) units.push({ key: "cup", label: "cup", gramsEach: cup.grams });
-    if (tbsp) units.push({ key: "tbsp", label: "tbsp", gramsEach: tbsp.grams });
+    if (tbsp) {
+      units.push({ key: "tbsp", label: "tbsp", gramsEach: tbsp.grams });
+      units.push({ key: "tsp", label: "tsp", gramsEach: tbsp.grams / 3 });
+    }
     if (scoop) units.push({ key: "scoop", label: "scoop", gramsEach: scoop.grams });
-    if (floz && floz.grams > 0) units.push({ key: "floz", label: "fl oz", gramsEach: floz.grams });
+    if (floz && floz.grams > 0) {
+      units.push({ key: "floz", label: "fl oz", gramsEach: floz.grams });
+      units.push({ key: "ml", label: "ml", gramsEach: floz.grams / 29.5735 });
+    }
     else if (cup && cup.grams > 0 && /milk|juice|broth|beverage|drink|coffee|tea|water|wine|beer|soda|egg white/i.test(food.name || "")) {
       units.push({ key: "floz", label: "fl oz", gramsEach: cup.grams / 8 });
     }
@@ -1613,6 +1628,9 @@
     if (!unit) return String(amount);
     if (unit.key === "g") return trimAmount(amount) + " g";
     if (unit.key === "oz") return trimAmount(amount) + " oz";
+    if (unit.key === "lb") return trimAmount(amount) + " lb";
+    if (unit.key === "tsp") return trimAmount(amount) + " tsp";
+    if (unit.key === "ml") return trimAmount(amount) + " ml";
     if (unit.key === "floz") return trimAmount(amount) + " fl oz";
     if (unit.key === "cup") return trimAmount(amount) + " cup";
     if (unit.key === "tbsp") return trimAmount(amount) + " tbsp";
@@ -1659,19 +1677,234 @@
   let searchTimer = 0;
   let searchSeq = 0;
   let usdaSeq = 0;
+  let templatesCache = null;
+  function foldSearch(value) {
+    return String(value || "")
+      .toLowerCase()
+      .replace(/['’`]/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  }
+  function stemWord(word) {
+    if (word.length > 4 && word.endsWith("ies")) return word.slice(0, -3) + "y";
+    if (word.length > 4 && word.endsWith("ves")) return word.slice(0, -3) + "f";
+    if (word.length > 4 && /(ches|shes|sses|xes)$/.test(word)) return word.slice(0, -2);
+    if (word.length > 3 && word.endsWith("s") && !word.endsWith("ss")) return word.slice(0, -1);
+    return word;
+  }
+  function editDistance(a, b) {
+    if (a === b) return 0;
+    if (!a.length) return b.length;
+    if (!b.length) return a.length;
+    const prev = [];
+    for (let j = 0; j <= b.length; j++) prev[j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      let diag = prev[0];
+      prev[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const next = a[i - 1] === b[j - 1] ? diag : Math.min(diag, prev[j], prev[j - 1]) + 1;
+        diag = prev[j];
+        prev[j] = next;
+      }
+    }
+    return prev[b.length];
+  }
+  function tokenHitsHay(token, hay) {
+    const words = hay.split(" ").filter(Boolean);
+    const stemmed = stemWord(token);
+    if (words.some((word) => word === token || stemWord(word) === stemmed || word.startsWith(token))) return true;
+    if (token.length < 4) return false;
+    const limit = token.length >= 7 ? 2 : 1;
+    return words.some((word) => Math.abs(word.length - token.length) <= limit && editDistance(token, word) <= limit);
+  }
+  function queryMatches(query, hay) {
+    const tokens = foldSearch(query).split(" ").filter(Boolean);
+    const folded = foldSearch(hay);
+    if (!tokens.length) return false;
+    if (tokens.length === 1 && tokens[0] === "egg" && /\beggnog\b/.test(folded) && !/\beggs?\b/.test(folded.replace(/eggnog/g, ""))) return false;
+    return tokens.every((token) => tokenHitsHay(token, folded));
+  }
+  function ensureTemplates() {
+    if (templatesCache) return Promise.resolve(templatesCache);
+    return fetch("./data/templates.json")
+      .then((res) => (res.ok ? res.json() : { templates: [] }))
+      .then((data) => {
+        templatesCache = data.templates || [];
+        return templatesCache;
+      })
+      .catch(() => {
+        templatesCache = [];
+        return templatesCache;
+      });
+  }
   function scheduleFoodSearch(value) {
     const query = String(value || "").trim();
     const recents = document.getElementById("sheet-recents");
-    if (recents) recents.hidden = query.length > 0;
-    renderClubMatches(query);
-    renderDrinkMatches(query);
-    renderSavedMatches(query);
-    renderUsdaMatches(query);
+    if (recents) recents.hidden = true;
+    renderUnifiedSearch(query);
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
       searchBrands(query);
       searchUsdaLive(query);
     }, 250);
+  }
+  function historyHits(query) {
+    const seen = new Set();
+    const rows = [];
+    store.data.favorites.concat(store.data.recents).forEach((item) => {
+      const key = foldSearch(item.name);
+      if (!key || seen.has(key)) return;
+      if (query && !queryMatches(query, item.name + " " + (item.ingredients || ""))) return;
+      seen.add(key);
+      rows.push(item);
+    });
+    return rows.slice(0, 8);
+  }
+  async function renderUnifiedSearch(query) {
+    const box = document.getElementById("search-results");
+    if (!box) return;
+    const seq = ++searchSeq;
+    const text = String(query || "").trim();
+    if (text.length < 2 && !ui.drinksOnly) {
+      const recent = historyHits("");
+      ui.searchHits = recent.map((item) => ({ kind: "history", item }));
+      box.innerHTML = recent.length
+        ? `<p class="result-label">Recent and favorites</p>${recent.map((item, index) => historyHitButton(item, index)).join("")}`
+        : `<p class="hint">Search a food, or scan a barcode.</p>`;
+      return;
+    }
+    box.innerHTML = `<p class="hint">Searching…</p>`;
+    try {
+      const list = await ensureFoods();
+      await Promise.all([ensureClubs().catch(() => []), ensureRestaurants().catch(() => []), ensureDrinks().catch(() => []), ensureTemplates()]);
+      if (seq !== searchSeq) return;
+      const current = document.getElementById("food-search");
+      if (current && current.value.trim() !== text) return;
+      const hits = [];
+      historyHits(text).forEach((item) => hits.push({ kind: "history", tier: 1, score: 20, item, name: item.name }));
+      (templatesCache || []).forEach((template) => {
+        const hay = [template.name].concat(template.synonyms || []).join(" ");
+        if (text.length >= 2 && queryMatches(text, hay)) hits.push({ kind: "template", tier: 2, score: 30, item: template, name: template.name });
+      });
+      if (!ui.drinksOnly) {
+        searchFoods(text, list).forEach((food, index) => {
+          hits.push({ kind: "usda", tier: food.common ? 2 : 4, score: 12 - index, item: food, name: food.name });
+        });
+      }
+      const place = document.getElementById("food-place");
+      const placeId = place ? place.value : "";
+      const storeEl = document.getElementById("food-store");
+      const storeId = storeEl ? storeEl.value : "";
+      (restaurantsCache || []).forEach((restaurant) => {
+        if (placeId && restaurant.id !== placeId) return;
+        restaurant.items.forEach((food) => {
+          const hay = restaurant.name + " " + food.name;
+          if (text.length >= 2 && queryMatches(text, hay)) {
+            hits.push({
+              kind: "restaurant",
+              tier: 3,
+              score: 10,
+              item: Object.assign({ restaurant: restaurant.name, estimate: !!food.estimate || !!restaurant.estimate }, food),
+              name: restaurant.name + " " + food.name,
+            });
+          }
+        });
+      });
+      (clubsCache || []).forEach((storeRow) => {
+        if (storeId && storeRow.id !== storeId) return;
+        (storeRow.items || []).forEach((food) => {
+          const hay = storeRow.name + " " + (food.brand || "") + " " + food.name;
+          if ((text.length >= 2 || storeId) && queryMatches(text || storeRow.name, hay)) {
+            hits.push({ kind: "club", tier: 3, score: 8, item: Object.assign({ storeName: storeRow.name, club: true }, food), name: food.name });
+          }
+        });
+      });
+      (drinksCache || []).forEach((drink) => {
+        if (text.length >= 2 && (ui.drinksOnly || queryMatches(text, drinkHay(drink)))) {
+          if (!ui.drinksOnly && !queryMatches(text, drinkHay(drink))) return;
+          hits.push({ kind: "drink", tier: 2, score: drinkScore(drink, foldSearch(text)), item: drink, name: drink.name });
+        }
+      });
+      if (ui.drinksOnly && text.length < 2) {
+        hits.length = 0;
+        (drinksCache || []).forEach((drink) => hits.push({ kind: "drink", tier: 2, score: drink.name === "Michelob Ultra" ? 50 : 0, item: drink, name: drink.name }));
+      }
+      const asks = foldSearch(text);
+      hits.forEach((hit) => {
+        const hay = foldSearch(hit.name);
+        if (asks === "steak" && /sauce|tartare|seasoning/.test(hay)) hit.score -= 20;
+        if (asks === "toast" && /toaster|pastry/.test(hay)) hit.score -= 20;
+        if (asks === "salad" && /dressing/.test(hay)) hit.score -= 20;
+        if ((asks === "whey" || asks === "protein powder") && /gold standard|whey|protein/.test(hay)) hit.score += 15;
+        if (asks === "steak" && /steak/.test(hay) && /cooked|broiled|grilled/.test(hay)) hit.score += 8;
+        if (asks === "toast" && /\btoast\b|\bbread\b/.test(hay)) hit.score += 6;
+        if (asks === "egg" && /\beggnog\b/.test(hay)) hit.score -= 40;
+      });
+      hits.sort((a, b) => a.tier - b.tier || b.score - a.score || a.name.localeCompare(b.name));
+      const top = hits.slice(0, 24);
+      ui.searchHits = top;
+      ui.usdaHits = top.filter((hit) => hit.kind === "usda").map((hit) => hit.item);
+      ui.restaurantHits = top.filter((hit) => hit.kind === "restaurant").map((hit) => hit.item);
+      ui.clubHits = top.filter((hit) => hit.kind === "club").map((hit) => hit.item);
+      ui.drinkHits = top.filter((hit) => hit.kind === "drink").map((hit) => hit.item);
+      box.innerHTML = top.length
+        ? top.map((hit, index) => unifiedHitButton(hit, index)).join("")
+        : `<p class="hint">No foods match.</p>`;
+    } catch (err) {
+      box.innerHTML = `<p class="hint">Foods could not be loaded. You can still type the food below.</p>`;
+    }
+  }
+  function historyHitButton(item, index) {
+    return `<div class="hit-row"><button type="button" class="food-hit" data-act="pick-unified" data-index="${index}">
+      <span class="tag">Yours</span><span class="name">${esc(item.name)}</span>
+      <span class="meta">${fmtNum(item.calories)} cal · ${fmtNum(item.protein, 1)} g protein</span>
+    </button><button type="button" class="btn primary slim add-hit" data-act="log-unified" data-index="${index}" aria-label="Quick add">+</button></div>`;
+  }
+  function unifiedHitButton(hit, index) {
+    if (hit.kind === "history") return historyHitButton(hit.item, index);
+    if (hit.kind === "drink") {
+      const shown = drinkDisplay(hit.item);
+      return `<div class="hit-row"><button type="button" class="food-hit" data-act="pick-unified" data-index="${index}">
+        <span class="tag">Drink</span><span class="name">${esc(shown.name)}</span>
+        <span class="meta">${esc(shown.serving || "")} · ${fmtNum(shown.calories)} cal</span>
+      </button><button type="button" class="btn primary slim add-hit" data-act="log-unified" data-index="${index}" aria-label="Quick add">+</button></div>`;
+    }
+    if (hit.kind === "template") {
+      return `<div class="hit-row"><button type="button" class="food-hit" data-act="pick-unified" data-index="${index}">
+        <span class="tag">Estimate</span><span class="name">${esc(hit.item.name)}</span>
+        <span class="meta">Estimated from USDA components</span>
+      </button><button type="button" class="btn primary slim add-hit" data-act="log-unified" data-index="${index}" aria-label="Quick add">+</button></div>`;
+    }
+    if (hit.kind === "restaurant" || hit.kind === "club") {
+      const food = hit.item;
+      const tag = hit.kind === "club" ? food.storeName : food.restaurant;
+      const label = hit.kind === "club" ? clubTitle(food) : food.name;
+      const note = food.estimate ? " · Estimate (no official nutrition guide)" : "";
+      const grade = gradeFoodRecord(hit.kind === "club" ? Object.assign({ club: true }, food) : food);
+      const pill = `<span class="grade-pill ${gradeBand(grade.letter)}" data-testid="grade-pill" aria-hidden="true">${esc(grade.letter)}</span>`;
+      const source = hit.kind === "club" ? "club" : "restaurant";
+      const sourceIndex = hit.kind === "club" ? (ui.clubHits || []).indexOf(food) : (ui.restaurantHits || []).indexOf(food);
+      return `<div class="hit-row"><button type="button" class="food-hit" data-act="pick-unified" data-index="${index}">
+        <span class="tag">${esc(tag)}</span><span class="hit-top"><span class="name">${esc(label)}</span>${pill}</span>
+        <span class="meta">${esc(food.serving || "1 serving")} · ${fmtNum(food.calories)} cal · ${fmtNum(food.protein, 1)} g protein${note}</span>
+      </button><button type="button" class="btn primary slim add-hit" data-act="log-unified" data-index="${index}" aria-label="Quick add">+</button><button type="button" class="info-btn" data-act="food-info" data-source="${source}" data-index="${sourceIndex}">Details</button></div>`;
+    }
+    const food = hit.item;
+    const portion = sensiblePortion(food);
+    const calories = Math.round((food.kcal100 * portion.grams) / 100);
+    const protein = round1((food.pro100 * portion.grams) / 100);
+    const sourceIndex = (ui.usdaHits || []).indexOf(food);
+    const grade = gradeFoodRecord(food);
+    const pill = `<span class="grade-pill ${gradeBand(grade.letter)}" data-testid="grade-pill" aria-hidden="true">${esc(grade.letter)}</span>`;
+    return `<div class="hit-row"><button type="button" class="food-hit" data-act="pick-unified" data-index="${index}" data-cal="${esc(calories)}">
+      <span class="hit-top"><span class="name">${esc(food.name)}</span>${pill}</span>
+      <span class="meta">${esc(portion.label)} · ${fmtNum(calories)} cal · ${fmtNum(protein, 1)} g</span>
+    </button><button type="button" class="btn primary slim add-hit" data-act="log-unified" data-index="${index}" aria-label="Quick add">+</button><button type="button" class="info-btn" data-act="food-info" data-source="usda" data-index="${sourceIndex}">Details</button></div>`;
+  }
+  function sensiblePortion(food) {
+    const portions = food.portions || [];
+    const natural = portions.find((portion) => portion.grams > 0 && !/^100 g$/i.test(portion.label) && !/^1 fl oz/i.test(portion.label));
+    return natural || portions[0] || { label: "100 g", grams: 100 };
   }
   function usdaApiKey() {
     const key = store.data.settings && store.data.settings.usdaKey;
@@ -2107,6 +2340,7 @@
       if (!amount.value || Number(amount.value) <= 0) amount.value = "1";
     }
     if (box) box.hidden = false;
+    showPortionPanel();
     const ingredients = document.getElementById("food-ingredients");
     if (ingredients) ingredients.value = built.recipe;
     const pourRow = document.getElementById("pour-row");
@@ -2183,6 +2417,7 @@
       amount.value = "1";
     }
     if (box) box.hidden = false;
+    showPortionPanel();
     const ingredients = document.getElementById("food-ingredients");
     if (ingredients && drink.recipe) ingredients.value = drink.recipe;
     const pourRow = document.getElementById("pour-row");
@@ -2782,6 +3017,7 @@
         amount.value = remembered && remembered.unit === "each" ? String(remembered.amount) : "1";
       }
       if (box) box.hidden = false;
+      showPortionPanel();
       if (base.ingredients) {
         const ingredientBox = document.getElementById("food-ingredients");
         if (ingredientBox && !ingredientBox.value) ingredientBox.value = base.ingredients;
@@ -2853,9 +3089,175 @@
       amount.value = String(startAmount);
     }
     if (box) box.hidden = false;
+    showPortionPanel();
     refreshQty();
   }
 
+  function showPortionPanel() {
+    const search = document.getElementById("food-search-panel");
+    const portion = document.getElementById("portion-panel");
+    if (search) search.hidden = true;
+    if (portion) portion.hidden = false;
+    const sheet = document.getElementById("sheet");
+    if (sheet) {
+      sheet.classList.add("portion-open");
+      sheet.scrollTop = 0;
+    }
+    renderAddinBox();
+  }
+  function hidePortionPanel() {
+    const search = document.getElementById("food-search-panel");
+    const portion = document.getElementById("portion-panel");
+    if (search) search.hidden = false;
+    if (portion) portion.hidden = true;
+    const sheet = document.getElementById("sheet");
+    if (sheet) sheet.classList.remove("portion-open");
+    const box = document.getElementById("serving-adjust");
+    if (box) box.hidden = true;
+  }
+  function renderAddinBox() {
+    const box = document.getElementById("addin-box");
+    if (!box) return;
+    const items = ui.mealItems || [];
+    if (!items.length) {
+      box.innerHTML = "";
+      return;
+    }
+    const calories = items.reduce((sum, item) => sum + item.calories, 0);
+    const protein = round1(items.reduce((sum, item) => sum + item.protein, 0));
+    box.innerHTML = `<p class="hint" data-testid="addin-total">With add-ins: ${fmtNum(calories)} cal · ${fmtNum(protein, 1)} g protein</p>` +
+      items.map((item) => `<div class="meta">${esc(item.quantityLabel)} · ${esc(item.name)}</div>`).join("");
+  }
+  function foodByExactName(name) {
+    const key = String(name || "").toLowerCase();
+    return (foodsCache || []).find((food) => food.name.toLowerCase() === key) || null;
+  }
+  function templateParts(template, choices) {
+    const lb = 453.592;
+    const sizeG = { quarter: lb / 4, third: lb / 3, half: lb / 2 };
+    const parts = [];
+    const add = (food, grams, note) => parts.push({ food, grams, note });
+    if (template.id === "bacon-cheeseburger" || template.id === "cheeseburger" || template.id === "hamburger") {
+      const count = Number(choices.patties) || 1;
+      add("Beef, ground, 80% lean meat / 20% fat, patty, cooked, broiled", count * (sizeG[choices.size] || sizeG.quarter), "cooked patty weight treated as the menu weight");
+      if (choices.bun !== "no") add("Roll, white, soft", 43, "medium sandwich roll; hamburger-bun row only publishes a miniature bun");
+      const cheese = Number(choices.cheese) || 0;
+      if (cheese) add("Cheese, American", 21 * cheese, "USDA slice");
+      const bacon = Number(choices.bacon) || 0;
+      if (bacon) add("Pork, cured, bacon, cooked, baked", 8.1 * bacon, "USDA cooked slice");
+      if (choices.sauce !== "no") add("Mayonnaise, regular", 13.8, "USDA tablespoon");
+    } else if (template.id === "steak") {
+      const cuts = {
+        ribeye: "Beef, steak, ribeye, lean and fat eaten",
+        sirloin: "Beef, top sirloin, steak, separable lean only, trimmed to 0\" fat, choice, cooked, broiled",
+        strip: "Beef, loin, top loin, separable lean and fat, trimmed to 1/8\" fat, select, cooked, grilled",
+        filet: "Beef, tenderloin, steak, separable lean only, trimmed to 1/8\" fat, choice, cooked, broiled",
+      };
+      add(cuts[choices.cut] || cuts.ribeye, (Number(choices.oz) || 8) * 28.3495, "menu ounces treated as cooked weight");
+      if (choices.butter === "yes") add("Butter, salted", 14.2, "USDA tablespoon");
+    } else if (template.id === "scrambled-eggs") {
+      add("Egg, whole, raw, fresh", 50 * (Number(choices.eggs) || 2), "USDA large egg");
+      if (choices.butter !== "no") add("Butter, salted", 4.7, "1 teaspoon, one third of the USDA tablespoon");
+      if (choices.cheese === "yes") add("Cheese, American", 21, "USDA slice");
+      if (choices.meat === "bacon") add("Pork, cured, bacon, cooked, baked", 16.2, "2 cooked slices");
+      if (choices.meat === "ham") add("Pork, cured, ham, cooked", 28, "1 oz assumption; skipped if the row is missing");
+    } else if (template.id === "chicken-sandwich") {
+      add(choices.style === "crispy" ? "Chicken, broilers or fryers, breast, meat only, cooked, fried" : "Chicken, broilers or fryers, breast, meat only, cooked, roasted", 86, choices.style === "crispy" ? "USDA fried half breast" : "roasted half breast stands in for grilled");
+      if (choices.bun !== "no") add("Roll, white, soft", 43, "medium sandwich roll");
+      if (choices.cheese === "yes") add("Cheese, American", 21, "USDA slice");
+      if (choices.sauce !== "no") add("Mayonnaise, regular", 13.8, "USDA tablespoon");
+    } else if (template.id === "tacos") {
+      const count = Number(choices.count) || 2;
+      const meat = choices.meat === "chicken"
+        ? "Chicken, broilers or fryers, breast, meat only, cooked, roasted"
+        : choices.meat === "pork"
+          ? "Pork, fresh, loin, tenderloin, separable lean and fat, cooked, broiled"
+          : "Beef, ground, 80% lean meat / 20% fat, patty, cooked, broiled";
+      add(meat, 56 * count, "2 oz cooked meat per taco, assumption");
+      add(choices.shell === "flour" ? "Tortilla, flour" : "Tortilla, corn", (choices.shell === "flour" ? 45 : 28) * count, "USDA medium tortilla");
+      if (choices.cheese !== "no") add("Cheese, American", 10 * count, "about half a slice per taco, assumption");
+      if (choices.cream === "sour") add("Sour cream, regular", 15 * count, "USDA tablespoon per taco");
+      if (choices.cream === "guac") add("Avocado, raw", 30 * count, "about 2 USDA slices per taco");
+    } else if (template.id === "chicken-breast") {
+      const food = choices.style === "fried"
+        ? "Chicken, broilers or fryers, breast, meat only, cooked, fried"
+        : choices.style === "tenders"
+          ? "Chicken tenders, breaded, frozen, prepared"
+          : "Chicken, broilers or fryers, breast, meat only, cooked, roasted";
+      add(food, (Number(choices.oz) || 4) * 28.3495, choices.style === "grilled" ? "roasted breast stands in for grilled" : "cooked weight");
+      if (choices.sauce === "yes") add("Mayonnaise, regular", 13.8, "USDA tablespoon");
+    } else if (template.id === "pizza") {
+      const slices = Number(choices.slices) || 2;
+      const crust = choices.crust === "thin"
+        ? "Pizza, cheese, from frozen, thin crust"
+        : choices.crust === "thick"
+          ? "Pizza, cheese, from frozen, thick crust"
+          : "Pizza, cheese topping, thin crust, frozen, cooked";
+      const grams = choices.crust === "thin" ? 97 : choices.crust === "thick" ? 133 : 69;
+      add(crust, grams * slices, "USDA slice");
+      if (choices.topping === "pepperoni" || choices.topping === "meat") add("Pepperoni, beef and pork, sliced", 14 * slices, "about 1/2 oz pepperoni per slice, assumption");
+    }
+    return parts;
+  }
+  function openTemplate(template) {
+    ui.template = template;
+    ui.templateChoices = Object.assign({}, template.defaults || {});
+    paintTemplate();
+  }
+  function paintTemplate() {
+    const template = ui.template;
+    const panel = document.getElementById("template-panel");
+    if (!template || !panel) return;
+    const parts = templateParts(template, ui.templateChoices || {});
+    let kcal = 0;
+    let pro = 0;
+    const lines = [];
+    parts.forEach((part) => {
+      const food = foodByExactName(part.food);
+      if (!food) {
+        lines.push(part.food + " is not in the bundled USDA set, so it is left out.");
+        return;
+      }
+      const partKcal = food.kcal100 * part.grams / 100;
+      const partPro = food.pro100 * part.grams / 100;
+      kcal += partKcal;
+      pro += partPro;
+      lines.push(part.food + ", " + round1(part.grams) + " g: " + round1(partKcal) + " kcal, " + round1(partPro) + " g protein. " + part.note + ".");
+    });
+    const name = document.getElementById("food-name");
+    if (name) name.value = template.name;
+    const cal = document.getElementById("food-cal");
+    const protein = document.getElementById("food-pro");
+    if (cal) cal.value = String(Math.round(kcal));
+    if (protein) protein.value = String(round1(pro));
+    ui.foodBase = {
+      fixed: true,
+      name: template.name,
+      perCalories: Math.round(kcal),
+      perProtein: round1(pro),
+      servingLabel: "1 serving",
+      units: [{ key: "each", label: "1 serving", gramsEach: 0 }],
+      ingredients: "Estimated from USDA components. " + lines.join(" "),
+    };
+    const box = document.getElementById("serving-adjust");
+    if (box) box.hidden = false;
+    const unitSelect = document.getElementById("food-unit");
+    if (unitSelect) {
+      unitSelect.innerHTML = `<option value="each">1 serving</option>`;
+      unitSelect.value = "each";
+    }
+    const amount = document.getElementById("food-servings");
+    if (amount) {
+      amount.disabled = false;
+      amount.value = "1";
+    }
+    panel.hidden = false;
+    panel.innerHTML = `<p class="hint">Estimated from USDA components</p>` +
+      (template.options || []).map((option) => `<p class="hint">${esc(option.label)}</p><div class="seg wrap">${option.choices.map((choice) => `<button type="button" data-act="template-opt" data-key="${esc(option.key)}" data-value="${esc(choice.value)}" aria-pressed="${String((ui.templateChoices || {})[option.key]) === String(choice.value)}">${esc(choice.label)}</button>`).join("")}</div>`).join("") +
+      `<p class="hint" data-testid="template-breakdown">${esc(lines.join(" "))}</p>`;
+    showPortionPanel();
+    refreshQty();
+  }
   function selectedUnit() {
     if (!ui.foodBase || !ui.foodBase.units) return null;
     const unitSelect = document.getElementById("food-unit");
@@ -2877,6 +3279,8 @@
       if (cal) cal.value = String(calories);
       if (pro) pro.value = String(protein);
       if (label) label.textContent = quantityLabel(amount, unit) + " · " + calories + " cal · " + protein + " g protein";
+      const fixedTotal = document.getElementById("portion-total");
+      if (fixedTotal) fixedTotal.textContent = calories + " cal · " + protein + " g protein";
       paintPickGrade();
       return;
     }
@@ -2896,6 +3300,8 @@
         protein +
         " g protein";
     }
+    const portionTotal = document.getElementById("portion-total");
+    if (portionTotal) portionTotal.textContent = calories + " cal · " + protein + " g protein";
     paintPickGrade();
   }
   function paintPickGrade() {
@@ -4222,21 +4628,23 @@
         <div class="date-block">
           <h2 data-testid="date-title">${esc(formatDate(date, "title"))}</h2>
           <div class="sub">${esc(formatDate(date, "full"))}</div>
+          <input id="day-picker" data-testid="day-picker" data-act="jump-day" type="date" max="${esc(dateKey())}" value="${esc(date)}" />
+          ${isToday(date) ? "" : `<button type="button" class="btn secondary slim" data-act="jump-today">Today</button>`}
         </div>
         <button type="button" class="icon-btn" data-act="next-day" aria-label="Next day" ${nextDisabled}>${chevron("right")}</button>
       </div>
-      ${weightTodayCard()}
-      <div class="rings">
+      <div class="rings" data-testid="day-status">
         ${ringCard("cal", totals.calories, calorieGoal, "")}
         ${ringCard("pro", totals.protein, proteinGoal, " g")}
       </div>
       ${proteinLeftLine(totals, proteinGoal)}
-      <p class="hint" data-testid="drinks-today">Drinks today: ${foods.filter((food) => food.drink).length}</p>
+      <button type="button" class="btn primary" data-act="add-food">+ Add food</button>
+      ${weightTodayCard()}
       ${macroLine(totals)}
       <div class="sheet-actions">${copyDayButtons(date)}</div>
       ${returnTodayCard(date)}
-      ${dailyGradeCard(foods)}
       ${quickAdds()}
+      ${dayWorkoutCard(date)}
       <div class="section-head">
         <h3>Food log</h3>
         <span class="sub">${foods.length} item${foods.length === 1 ? "" : "s"}</span>
@@ -4246,9 +4654,14 @@
           ? `<div class="food-list" data-testid="food-list">${groupFoodRows(foods)}</div>`
           : `<div class="empty" data-testid="food-empty"><strong>No food logged</strong>Add a meal or use a quick-add favorite.</div>`
       }
-      <div style="height:12px"></div>
-      <button type="button" class="btn primary" data-act="add-food">+ Add food</button>
     `;
+  }
+  function dayWorkoutCard(date) {
+    const rows = store.data.workouts.filter((workout) => workout.date === date);
+    const body = rows.length
+      ? rows.map((workout) => `<div class="food-row"><button type="button" class="food-main" data-act="open-day-workout" data-id="${esc(workout.id)}"><div class="name">${esc((workout.notes || "Workout").split("\n")[0])}</div><div class="meta">${workout.exercises.length} exercises</div></button><button type="button" class="icon-btn" data-act="delete-day-workout" data-id="${esc(workout.id)}" aria-label="Delete workout">✕</button></div>`).join("")
+      : `<p class="hint">No workout on this day.</p>`;
+    return `<section data-testid="day-workouts"><div class="section-head"><h3>Workouts</h3></div>${body}<button type="button" class="btn secondary" data-act="add-day-workout">Add workout</button></section>`;
   }
   function groupFoodRows(foods) {
     const order = ["breakfast", "lunch", "dinner", "snack", ""];
@@ -4286,11 +4699,6 @@
                 <div class="meta">${fmtNum(food.calories)} cal · ${fmtNum(food.protein, 1)} g protein${food.organic ? " · Organic" : ""}${food.loggedServings ? " · " + fmtNum(food.loggedServings, 2) + " serving" + (Number(food.loggedServings) === 1 ? "" : "s") : ""}</div>
               </button>
               <div class="food-actions">
-                ${foodGradeButton(food)}
-                <button type="button" class="icon-btn" data-act="toggle-fav" data-id="${esc(food.id)}"
-                  aria-label="${store.isFavorite(food.name) ? "Remove favorite" : "Save favorite"}" title="Favorite">
-                  ${store.isFavorite(food.name) ? "★" : "☆"}
-                </button>
                 <button type="button" class="btn secondary slim" data-act="repeat-food" data-id="${esc(food.id)}">Repeat</button>
                 <button type="button" class="icon-btn" data-act="edit-food" data-id="${esc(food.id)}" aria-label="Edit ${esc(food.name)}">✎</button>
                 <button type="button" class="icon-btn" data-act="delete-food" data-id="${esc(food.id)}" aria-label="Delete ${esc(food.name)}">✕</button>
@@ -5218,10 +5626,15 @@
                 <button type="button" class="btn secondary slim" data-act="scan-barcode" aria-label="Scan barcode">Scan</button>
                 <button type="button" class="btn secondary slim" data-act="toggle-drinks" data-testid="drinks-filter" aria-pressed="false">Drinks</button>
               </div>
-              <div id="sheet-recents" data-testid="sheet-recents"></div>
-              <p class="hint">Recent foods are on this phone. USDA foods on this device appear as you type. Brand results fill in underneath.</p>
+              <div class="search-tools">
+                <button type="button" class="btn secondary slim" data-act="toggle-filters" data-testid="search-filters">Filters</button>
+                <button type="button" class="btn secondary slim" data-act="toggle-barcode" data-testid="barcode-toggle">Barcode</button>
+                <button type="button" class="btn secondary slim" data-act="toggle-manual" data-testid="manual-toggle">Type it in</button>
+              </div>
+              <div id="sheet-recents" data-testid="sheet-recents" hidden></div>
             </div>
-            <div class="field-row">
+            <div id="food-search-panel" data-testid="food-search-panel">
+            <div class="field-row" id="search-filters" hidden>
               <div class="field">
                 <label for="food-store">Warehouse</label>
                 <select id="food-store" data-act="food-store">
@@ -5238,17 +5651,19 @@
                 </select>
               </div>
             </div>
-            <div id="drink-results" data-testid="drink-results"></div>
-            <div id="club-results" data-testid="club-results"></div>
-            <div id="saved-results" data-testid="saved-results"></div>
-            <div id="restaurant-results" data-testid="restaurant-results"></div>
-            <div id="usda-results" data-testid="usda-results"></div>
+            <div id="search-results" data-testid="search-results"></div>
+            <div id="drink-results" data-testid="drink-results" hidden></div>
+            <div id="club-results" data-testid="club-results" hidden></div>
+            <div id="saved-results" data-testid="saved-results" hidden></div>
+            <div id="restaurant-results" data-testid="restaurant-results" hidden></div>
+            <div id="usda-results" data-testid="usda-results" hidden></div>
             <p id="live-status" class="hint" data-testid="live-status"></p>
             <div id="usda-live-results" data-testid="usda-live-results"></div>
             <p id="brand-status" class="hint" data-testid="brand-status"></p>
             <div id="brand-results" data-testid="brand-results"></div>
             <div id="food-detail" class="food-detail" data-testid="food-detail" hidden></div>
-            <div class="barcode-row">
+            </div>
+            <div class="barcode-row" id="barcode-panel" hidden>
               <div class="field grow">
                 <label for="food-barcode">Barcode</label>
                 <input id="food-barcode" inputmode="numeric" autocomplete="off" placeholder="Type or scan" />
@@ -5279,6 +5694,13 @@
               <summary>Scan details</summary>
               <pre id="barcode-debug" data-testid="barcode-debug"></pre>
             </details>
+            <div id="portion-panel" data-testid="portion-panel" hidden>
+              <button type="button" class="btn secondary slim" data-act="back-to-search">Back to search</button>
+              <div id="template-panel" data-testid="template-panel" hidden></div>
+              <div id="addin-box" data-testid="addin-box"></div>
+              <p id="portion-total" class="meal-total" data-testid="portion-total"></p>
+              <button type="button" class="btn secondary" data-act="start-addin" data-testid="add-in">+ Add-in</button>
+            </div>
             <div id="scan-panel" class="scan-panel" hidden>
               <video id="scan-video" playsinline webkit-playsinline muted autoplay></video>
               <p id="scan-status" class="hint" data-testid="scan-status"></p>
@@ -5322,6 +5744,7 @@
             <p class="hint">Logging uses one serving of the saved recipe. A recipe that makes 4 servings is stored per serving.</p>
           </div>
         </div>
+        <div id="manual-panel" data-testid="manual-panel" ${isEdit ? "" : "hidden"}>
         <div class="field">
           <label for="food-name">Food</label>
           <input id="food-name" name="name" maxlength="140" placeholder="Greek yogurt" value="${esc(existing ? existing.name : "")}" />
@@ -5354,8 +5777,10 @@
           </div>
           <div class="field"><label for="food-sodium">Sodium (mg)</label><input id="food-sodium" type="number" inputmode="decimal" min="0" step="1" value="${esc(manualValue(existing, "na"))}" /></div>
         </details>
-        ${isEdit ? "" : `<label class="check"><input type="checkbox" id="food-fav" /> Save as favorite</label>`}
         <details class="grade-note"><summary>How grades work</summary>${gradeHelpHtml()}</details>
+        </div>
+        ${isEdit ? "" : `<label class="check"><input type="checkbox" id="food-fav" /> Save as favorite</label>`}
+        ${isEdit && existing ? foodGradeButton(existing) : ""}
         <div class="sheet-actions">
           <button type="button" class="btn secondary" data-act="close-sheet">Cancel</button>
           <button type="submit" class="btn primary">${isEdit ? "Save" : "Add"}</button>
@@ -5364,10 +5789,12 @@
     `);
     if (!isEdit) {
       ui.meal = ui.meal || mealForNow();
-      renderSheetRecents();
+      ui.template = null;
+      renderUnifiedSearch("");
       ensureRestaurants().then(() => fillRestaurantFilter()).catch(() => {});
       ensureClubs().catch(() => {});
       ensureDrinks().catch(() => {});
+      ensureTemplates();
     }
   }
   function renderSheetRecents() {
@@ -5569,6 +5996,31 @@
       render();
       return;
     }
+    if (act === "jump-today") {
+      ui.date = dateKey();
+      render();
+      return;
+    }
+    if (act === "add-day-workout") {
+      const workout = store.createWorkout(ui.date);
+      ui.workoutId = workout.id;
+      ui.tab = "workouts";
+      render();
+      return;
+    }
+    if (act === "open-day-workout") {
+      ui.workoutId = btn.getAttribute("data-id");
+      ui.tab = "workouts";
+      render();
+      return;
+    }
+    if (act === "delete-day-workout") {
+      if (confirm("Delete this workout?")) {
+        store.deleteWorkout(btn.getAttribute("data-id"));
+        render();
+      }
+      return;
+    }
     if (act === "next-day") {
       const next = addDays(ui.date, 1);
       if (next <= dateKey()) {
@@ -5676,6 +6128,126 @@
       }
       return;
     }
+    if (act === "toggle-filters" || act === "toggle-barcode" || act === "toggle-manual") {
+      const id = act === "toggle-filters" ? "search-filters" : act === "toggle-barcode" ? "barcode-panel" : "manual-panel";
+      const panel = document.getElementById(id);
+      if (panel) panel.hidden = !panel.hidden;
+      return;
+    }
+    if (act === "back-to-search") {
+      hidePortionPanel();
+      const search = document.getElementById("food-search");
+      renderUnifiedSearch(search ? search.value : "");
+      return;
+    }
+    if (act === "start-addin") {
+      const line = currentLine();
+      if (line && line.name) {
+        ui.mealItems = ui.mealItems || [];
+        ui.mealItems.push(line);
+      }
+      hidePortionPanel();
+      const search = document.getElementById("food-search");
+      if (search) {
+        search.value = "";
+        search.focus();
+      }
+      renderUnifiedSearch("");
+      renderAddinBox();
+      return;
+    }
+    if (act === "template-opt") {
+      if (!ui.template) return;
+      const key = btn.getAttribute("data-key");
+      const raw = btn.getAttribute("data-value");
+      ui.templateChoices[key] = /^-?\d+(\.\d+)?$/.test(raw) ? Number(raw) : raw;
+      paintTemplate();
+      return;
+    }
+    if (act === "pick-unified") {
+      const hit = (ui.searchHits || [])[Number(btn.getAttribute("data-index"))];
+      if (!hit) return;
+      if (hit.kind === "template") {
+        ensureFoods().then(() => openTemplate(hit.item));
+        return;
+      }
+      if (hit.kind === "drink") {
+        ui.drinkHits = [hit.item];
+        applyDrink(hit.item, hit.item.defaultOz);
+        return;
+      }
+      if (hit.kind === "history") {
+        applyFoodBase({
+          name: hit.item.name,
+          calories: hit.item.calories,
+          protein: hit.item.protein,
+          serving: "1 serving",
+          fixed: true,
+        });
+        return;
+      }
+      if (hit.kind === "restaurant" || hit.kind === "club") {
+        const food = hit.item;
+        const label = hit.kind === "club" ? food.storeName + " " + clubTitle(food) : food.restaurant + " " + food.name;
+        applyFoodBase({
+          name: label,
+          calories: food.calories,
+          protein: food.protein,
+          serving: food.serving || "1 serving",
+          fixed: true,
+          club: hit.kind === "club",
+          restaurant: hit.kind === "restaurant" ? food.restaurant : "",
+          ingredients: food.source || food.ingredients || "",
+          menu: food,
+        });
+        return;
+      }
+      const food = hit.item;
+      applyFoodBase({
+        name: food.name,
+        kcal100: food.kcal100,
+        pro100: food.pro100,
+        portions: food.portions,
+        nut: food.nut,
+      });
+      return;
+    }
+    if (act === "log-unified") {
+      const hit = (ui.searchHits || [])[Number(btn.getAttribute("data-index"))];
+      if (!hit) return;
+      if (hit.kind === "template") {
+        ensureFoods().then(() => {
+          openTemplate(hit.item);
+          const built = ui.foodBase;
+          store.addFood(ui.date, {
+            name: hit.item.name,
+            calories: built.perCalories,
+            protein: built.perProtein,
+            drink: false,
+            meal: ui.meal || mealForNow(),
+            ingredients: built.ingredients,
+          });
+          closeSheet();
+          render();
+          toast("Added " + hit.item.name);
+        });
+        return;
+      }
+      const food = hit.item;
+      const shown = hit.kind === "drink" ? drinkDisplay(food) : food;
+      const portion = hit.kind === "usda" ? sensiblePortion(food) : null;
+      store.addFood(ui.date, {
+        name: hit.kind === "restaurant" ? food.restaurant + " " + food.name : hit.kind === "club" ? food.storeName + " " + clubTitle(food) : shown.name,
+        calories: portion ? Math.round(food.kcal100 * portion.grams / 100) : shown.calories,
+        protein: portion ? round1(food.pro100 * portion.grams / 100) : shown.protein,
+        drink: hit.kind === "drink",
+        meal: ui.meal || mealForNow(),
+        ingredients: food.source || food.recipe || "",
+      });
+      render();
+      toast("Added " + shown.name);
+      return;
+    }
     if (act === "pick-food") {
       if (btn.getAttribute("data-source") === "club") {
         const label = btn.getAttribute("data-name");
@@ -5747,8 +6319,11 @@
       if (line.unit && line.unit !== "manual") store.rememberFoodUse(line.name, { amount: line.amount, unit: line.unit });
       renderMeal();
       clearPicker();
+      hidePortionPanel();
+      renderAddinBox();
       const search = document.getElementById("food-search");
       if (search) search.focus();
+      renderUnifiedSearch(search ? search.value : "");
       return;
     }
     if (act === "remove-meal-item") {
@@ -5759,7 +6334,10 @@
     }
     if (act === "lookup-barcode") {
       const input = document.getElementById("food-barcode");
-      lookupBarcode(input ? input.value : "");
+      const search = document.getElementById("food-search");
+      const typed = input && input.value.trim() ? input.value : "";
+      const fromSearch = search && /^\d{8,14}$/.test(search.value.trim()) ? search.value.trim() : "";
+      lookupBarcode(typed || fromSearch);
       return;
     }
     if (act === "scan-barcode") {
@@ -5896,7 +6474,7 @@
       ui.drinksOnly = !ui.drinksOnly;
       btn.setAttribute("aria-pressed", ui.drinksOnly ? "true" : "false");
       const search = document.getElementById("food-search");
-      renderDrinkMatches(search ? search.value : "");
+      renderUnifiedSearch(search ? search.value : "");
       return;
     }
     if (act === "pick-drink") {
@@ -5943,7 +6521,9 @@
         ingredients: built.recipe,
       });
       store.save();
-      renderSheetRecents();
+      ui.drinksOnly = false;
+      hidePortionPanel();
+      renderUnifiedSearch("");
       toast("Saved " + name + " to favorites");
       return;
     }
@@ -6201,6 +6781,14 @@
     }
     const act = el.getAttribute && el.getAttribute("data-act");
     if (!act) return;
+    if (act === "jump-day") {
+      const next = el.value;
+      if (next && next <= dateKey()) {
+        ui.date = next;
+        render();
+      }
+      return;
+    }
     if (act === "food-place" || act === "food-store") {
       const search = document.getElementById("food-search");
       if (search) scheduleFoodSearch(search.value);
@@ -6218,6 +6806,14 @@
     }
     if (act === "goal-cal" || act === "goal-pro" || act === "goal-weight") {
       saveGoalsFromInputs();
+      return;
+    }
+    if (act === "jump-day") {
+      const next = el.value;
+      if (next && next <= dateKey()) {
+        ui.date = next;
+        render();
+      }
       return;
     }
     if (act === "usda-key") {

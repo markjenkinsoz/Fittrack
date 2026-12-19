@@ -1,0 +1,116 @@
+{
+  "note": "Generic dish templates. Every gram amount is either a USDA published portion or a labeled conversion. Calories and protein are computed from the bundled USDA rows named here.",
+  "lbGrams": 453.592,
+  "templates": [
+    {
+      "id": "bacon-cheeseburger",
+      "name": "Bacon cheeseburger",
+      "synonyms": ["bacon cheeseburger", "bacon cheese burger"],
+      "defaults": { "patties": 1, "size": "quarter", "bun": "yes", "cheese": 1, "bacon": 2, "sauce": "yes" },
+      "options": [
+        { "key": "patties", "label": "Patties", "choices": [{ "value": 1, "label": "Single" }, { "value": 2, "label": "Double" }] },
+        { "key": "size", "label": "Patty size", "choices": [{ "value": "quarter", "label": "1/4 lb" }, { "value": "third", "label": "1/3 lb" }, { "value": "half", "label": "1/2 lb" }] },
+        { "key": "bun", "label": "Bun", "choices": [{ "value": "yes", "label": "Bun" }, { "value": "no", "label": "No bun" }] },
+        { "key": "cheese", "label": "Cheese", "choices": [{ "value": 0, "label": "No cheese" }, { "value": 1, "label": "1 slice" }, { "value": 2, "label": "2 slices" }] },
+        { "key": "bacon", "label": "Bacon", "choices": [{ "value": 0, "label": "No bacon" }, { "value": 2, "label": "2 strips" }, { "value": 3, "label": "3 strips" }] },
+        { "key": "sauce", "label": "Mayo", "choices": [{ "value": "yes", "label": "Mayo" }, { "value": "no", "label": "No mayo" }] }
+      ]
+    },
+    {
+      "id": "cheeseburger",
+      "name": "Cheeseburger",
+      "synonyms": ["cheeseburger", "cheese burger"],
+      "defaults": { "patties": 1, "size": "quarter", "bun": "yes", "cheese": 1, "bacon": 0, "sauce": "yes" },
+      "options": [
+        { "key": "patties", "label": "Patties", "choices": [{ "value": 1, "label": "Single" }, { "value": 2, "label": "Double" }] },
+        { "key": "size", "label": "Patty size", "choices": [{ "value": "quarter", "label": "1/4 lb" }, { "value": "third", "label": "1/3 lb" }, { "value": "half", "label": "1/2 lb" }] },
+        { "key": "bun", "label": "Bun", "choices": [{ "value": "yes", "label": "Bun" }, { "value": "no", "label": "No bun" }] },
+        { "key": "cheese", "label": "Cheese", "choices": [{ "value": 0, "label": "No cheese" }, { "value": 1, "label": "1 slice" }, { "value": 2, "label": "2 slices" }] },
+        { "key": "sauce", "label": "Mayo", "choices": [{ "value": "yes", "label": "Mayo" }, { "value": "no", "label": "No mayo" }] }
+      ]
+    },
+    {
+      "id": "hamburger",
+      "name": "Hamburger",
+      "synonyms": ["hamburger", "burger"],
+      "defaults": { "patties": 1, "size": "quarter", "bun": "yes", "cheese": 0, "bacon": 0, "sauce": "yes" },
+      "options": [
+        { "key": "patties", "label": "Patties", "choices": [{ "value": 1, "label": "Single" }, { "value": 2, "label": "Double" }] },
+        { "key": "size", "label": "Patty size", "choices": [{ "value": "quarter", "label": "1/4 lb" }, { "value": "third", "label": "1/3 lb" }, { "value": "half", "label": "1/2 lb" }] },
+        { "key": "bun", "label": "Bun", "choices": [{ "value": "yes", "label": "Bun" }, { "value": "no", "label": "No bun" }] },
+        { "key": "cheese", "label": "Cheese", "choices": [{ "value": 0, "label": "No cheese" }, { "value": 1, "label": "1 slice" }, { "value": 2, "label": "2 slices" }] },
+        { "key": "sauce", "label": "Mayo", "choices": [{ "value": "yes", "label": "Mayo" }, { "value": "no", "label": "No mayo" }] }
+      ]
+    },
+    {
+      "id": "steak",
+      "name": "Steak",
+      "synonyms": ["steak", "ribeye", "sirloin"],
+      "defaults": { "cut": "ribeye", "oz": 8, "butter": "no" },
+      "options": [
+        { "key": "cut", "label": "Cut", "choices": [{ "value": "ribeye", "label": "Ribeye" }, { "value": "sirloin", "label": "Sirloin" }, { "value": "strip", "label": "NY strip" }, { "value": "filet", "label": "Filet" }] },
+        { "key": "oz", "label": "Weight", "choices": [{ "value": 6, "label": "6 oz" }, { "value": 8, "label": "8 oz" }, { "value": 12, "label": "12 oz" }] },
+        { "key": "butter", "label": "Butter", "choices": [{ "value": "no", "label": "No butter" }, { "value": "yes", "label": "1 tbsp butter" }] }
+      ]
+    },
+    {
+      "id": "scrambled-eggs",
+      "name": "Scrambled eggs",
+      "synonyms": ["scrambled eggs", "scrambled egg", "omelet", "omelette"],
+      "defaults": { "eggs": 2, "butter": "yes", "cheese": "no", "meat": "none" },
+      "options": [
+        { "key": "eggs", "label": "Eggs", "choices": [{ "value": 1, "label": "1 egg" }, { "value": 2, "label": "2 eggs" }, { "value": 3, "label": "3 eggs" }] },
+        { "key": "butter", "label": "Butter", "choices": [{ "value": "yes", "label": "1 tsp butter" }, { "value": "no", "label": "No butter" }] },
+        { "key": "cheese", "label": "Cheese", "choices": [{ "value": "no", "label": "No cheese" }, { "value": "yes", "label": "1 slice" }] },
+        { "key": "meat", "label": "Meat", "choices": [{ "value": "none", "label": "None" }, { "value": "ham", "label": "Ham" }, { "value": "bacon", "label": "Bacon" }] }
+      ]
+    },
+    {
+      "id": "chicken-sandwich",
+      "name": "Chicken sandwich",
+      "synonyms": ["chicken sandwich"],
+      "defaults": { "style": "grilled", "bun": "yes", "cheese": "no", "sauce": "yes" },
+      "options": [
+        { "key": "style", "label": "Chicken", "choices": [{ "value": "grilled", "label": "Grilled" }, { "value": "crispy", "label": "Crispy" }] },
+        { "key": "bun", "label": "Bun", "choices": [{ "value": "yes", "label": "Bun" }, { "value": "no", "label": "No bun" }] },
+        { "key": "cheese", "label": "Cheese", "choices": [{ "value": "no", "label": "No cheese" }, { "value": "yes", "label": "Cheese" }] },
+        { "key": "sauce", "label": "Mayo", "choices": [{ "value": "yes", "label": "Mayo" }, { "value": "no", "label": "No mayo" }] }
+      ]
+    },
+    {
+      "id": "tacos",
+      "name": "Tacos",
+      "synonyms": ["taco", "tacos"],
+      "defaults": { "count": 2, "meat": "beef", "shell": "corn", "cheese": "yes", "cream": "no" },
+      "options": [
+        { "key": "count", "label": "Tacos", "choices": [{ "value": 1, "label": "1" }, { "value": 2, "label": "2" }, { "value": 3, "label": "3" }] },
+        { "key": "meat", "label": "Meat", "choices": [{ "value": "beef", "label": "Beef" }, { "value": "chicken", "label": "Chicken" }, { "value": "pork", "label": "Pork" }] },
+        { "key": "shell", "label": "Tortilla", "choices": [{ "value": "corn", "label": "Corn" }, { "value": "flour", "label": "Flour" }] },
+        { "key": "cheese", "label": "Cheese", "choices": [{ "value": "yes", "label": "Cheese" }, { "value": "no", "label": "No cheese" }] },
+        { "key": "cream", "label": "Topping", "choices": [{ "value": "no", "label": "None" }, { "value": "sour", "label": "Sour cream" }, { "value": "guac", "label": "Avocado" }] }
+      ]
+    },
+    {
+      "id": "chicken-breast",
+      "name": "Chicken breast",
+      "synonyms": ["grilled chicken", "fried chicken", "chicken tenders", "chicken breast"],
+      "defaults": { "style": "grilled", "oz": 4, "sauce": "no" },
+      "options": [
+        { "key": "style", "label": "Style", "choices": [{ "value": "grilled", "label": "Grilled" }, { "value": "fried", "label": "Fried" }, { "value": "tenders", "label": "Tenders" }] },
+        { "key": "oz", "label": "Weight", "choices": [{ "value": 3, "label": "3 oz" }, { "value": 4, "label": "4 oz" }, { "value": 6, "label": "6 oz" }] },
+        { "key": "sauce", "label": "Sauce", "choices": [{ "value": "no", "label": "No sauce" }, { "value": "yes", "label": "1 tbsp mayo" }] }
+      ]
+    },
+    {
+      "id": "pizza",
+      "name": "Pizza",
+      "synonyms": ["pizza", "pepperoni pizza"],
+      "defaults": { "slices": 2, "crust": "regular", "topping": "cheese" },
+      "options": [
+        { "key": "slices", "label": "Slices", "choices": [{ "value": 1, "label": "1 slice" }, { "value": 2, "label": "2 slices" }, { "value": 3, "label": "3 slices" }] },
+        { "key": "crust", "label": "Crust", "choices": [{ "value": "thin", "label": "Thin" }, { "value": "regular", "label": "Regular" }, { "value": "thick", "label": "Thick" }] },
+        { "key": "topping", "label": "Topping", "choices": [{ "value": "cheese", "label": "Cheese" }, { "value": "pepperoni", "label": "Pepperoni" }, { "value": "meat", "label": "Meat lovers" }] }
+      ]
+    }
+  ]
+}

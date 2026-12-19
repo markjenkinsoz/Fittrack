@@ -207,6 +207,7 @@ test.describe("FitTrack PWA", () => {
     // Add food
     await page.getByRole("tab", { name: "Today" }).click();
     await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.getByTestId("manual-toggle").click();
     await page.locator("#food-name").fill("Chicken breast");
     await page.locator("#food-cal").fill("185");
     await page.locator("#food-pro").fill("31");
@@ -237,6 +238,7 @@ test.describe("FitTrack PWA", () => {
     await page.getByRole("button", { name: "Previous day" }).click();
     await expect(page.getByTestId("date-title")).toHaveText("Yesterday");
     await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.getByTestId("manual-toggle").click();
     await page.locator("#food-name").fill("Oatmeal");
     await page.locator("#food-cal").fill("320");
     await page.locator("#food-pro").fill("12");
@@ -379,7 +381,7 @@ test.describe("FitTrack PWA", () => {
     const scriptSrc = await page.locator("script[src]").getAttribute("src");
     const iconSrc = await page.locator("img.brand-icon").getAttribute("src");
     expect(manifestHref).toBe("manifest.json");
-    expect(scriptSrc).toBe("app.js?v=17");
+    expect(scriptSrc).toBe("app.js?v=18");
     expect(iconSrc).toBe("icons/icon-192.png");
 
     const pageUrl = page.url();
@@ -408,8 +410,8 @@ test.describe("FitTrack PWA", () => {
     expect(swRes.status()).toBe(200);
     const swText = await swRes.text();
     expect(swText).toContain("./index.html");
-    expect(swText).toContain("fittrack-v17");
-    expect(swText).not.toContain("fittrack-v16");
+    expect(swText).toContain("fittrack-v18");
+    expect(swText).not.toContain("fittrack-v17");
     expect(swText).not.toContain("fittrack-v15");
     expect(swText).not.toContain("fittrack-v14");
     expect(swText).not.toContain("fittrack-v13");
@@ -488,10 +490,10 @@ test.describe("FitTrack PWA", () => {
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(async () => {
       const names = await caches.keys();
-      return names.includes("fittrack-v17") && !names.includes("fittrack-v6");
+      return names.includes("fittrack-v18") && !names.includes("fittrack-v6");
     });
     const names = await page.evaluate(() => caches.keys());
-    expect(names).toContain("fittrack-v17");
+    expect(names).toContain("fittrack-v18");
     expect(names).not.toContain("fittrack-v6");
     const script = await page.evaluate(() => navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL);
     expect(script).toMatch(/\/Fittrack\/sw\.js$/);
@@ -560,7 +562,7 @@ test.describe("FitTrack PWA", () => {
 
     await page.getByRole("button", { name: "+ Add food" }).click();
     await page.locator("#food-search").fill("bananas raw");
-    const hit = page.getByTestId("usda-results").getByRole("button").first();
+    const hit = page.getByTestId("search-results").getByRole("button").first();
     await expect(hit).toContainText("Bananas, raw");
     expect(Number(await hit.getAttribute("data-cal"))).toBe(105);
     await hit.click();
@@ -577,7 +579,7 @@ test.describe("FitTrack PWA", () => {
 
     await page.getByRole("button", { name: "+ Add food" }).click();
     await page.locator("#food-search").fill("zzzznotfood");
-    await expect(page.getByTestId("usda-results")).toContainText("No common foods");
+    await expect(page.getByTestId("search-results")).toContainText("No foods match");
     await expect(page.getByTestId("brand-status")).toContainText("No brand matches");
     await page.locator("#food-search").fill("clif");
     await expect(page.getByTestId("brand-results")).toContainText("Clif Protein Bar");
@@ -633,14 +635,15 @@ test.describe("FitTrack PWA", () => {
     await page.goto("/Fittrack/");
     await expect(page.getByTestId("food-list")).toContainText("Oatmeal");
     await expect(page.getByTestId("food-list")).toContainText("300 cal");
-    await expect(page.getByTestId("daily-grade")).toBeVisible();
+    await expect(page.getByTestId("daily-grade")).toHaveCount(0);
+    await expect(page.getByTestId("drinks-today")).toHaveCount(0);
 
     await page.getByRole("button", { name: "+ Add food" }).click();
     await page.locator("#food-search").fill("chicken breast roasted");
-    const hit = page.getByTestId("usda-results").getByRole("button").first();
+    const hit = page.getByTestId("search-results").getByRole("button").first();
     await expect(hit).toContainText("Chicken breast, roasted");
     await expect(hit.getByTestId("grade-pill")).toHaveText(/A|B/);
-    await page.getByTestId("usda-results").getByRole("button", { name: "Details" }).first().click();
+    await page.getByTestId("search-results").getByRole("button", { name: "Details" }).first().click();
     const detail = page.getByTestId("food-detail");
     await expect(detail).toContainText("Potassium");
     await expect(detail).toContainText("USDA");
@@ -653,24 +656,26 @@ test.describe("FitTrack PWA", () => {
     await page.screenshot({ path: path.join(SCREEN_DIR, "05-food-detail.png"), fullPage: false });
 
     await hit.click();
+    await page.getByTestId("manual-toggle").click();
     await page.locator("#food-organic").check();
     await page.getByRole("button", { name: "Add", exact: true }).click();
     await expect(page.getByTestId("food-list")).toContainText("Chicken breast, roasted");
     await expect(page.getByTestId("food-list")).toContainText("Organic");
     await expect(page.getByTestId("food-list")).toContainText("Oatmeal");
-    await expect(page.getByTestId("daily-grade").locator(".grade-pill")).toHaveText(/[A-F]/);
+    await expect(page.getByTestId("food-list").getByTestId("grade-pill")).toHaveCount(0);
     await page.screenshot({ path: path.join(SCREEN_DIR, "06-daily-grade.png"), fullPage: false });
 
     await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.getByTestId("manual-toggle").click();
     await page.locator("#food-name").fill("Kitchen oats");
     await page.locator("#food-cal").fill("150");
     await page.locator("#food-pro").fill("5");
     await page.locator("#food-ingredients").fill("oats, milk");
     await page.getByRole("button", { name: "Add", exact: true }).click();
     await expect(page.getByTestId("food-list")).toContainText("Kitchen oats");
-    await page.getByRole("button", { name: /Grade .+ for Kitchen oats/ }).click();
-    await expect(page.getByRole("dialog")).toContainText("oats, milk");
-    await expect(page.getByTestId("grade-explain")).toContainText(/Nutrient|Clean/);
+    await page.getByRole("button", { name: "Edit Kitchen oats" }).click();
+    await expect(page.locator("#food-ingredients")).toHaveValue("oats, milk");
+    await page.getByRole("button", { name: "Cancel" }).click();
 
     expect(errors, `JS errors: ${errors.join("\n")}`).toEqual([]);
   });
@@ -724,7 +729,8 @@ test.describe("FitTrack PWA", () => {
     await page.getByRole("button", { name: "+ Add food" }).click();
     await page.locator("#food-search").fill("yogurt");
     await expect(page.getByTestId("brand-status")).toContainText(/offline/i);
-    await expect(page.getByTestId("usda-results")).toContainText("Yogurt");
+    await expect(page.getByTestId("search-results")).toContainText("Yogurt");
+    await page.getByTestId("barcode-toggle").click();
     await page.locator("#food-barcode").fill("999999999999");
     await page.getByRole("button", { name: "Look up" }).click();
     await expect(page.getByTestId("barcode-status")).toContainText(/offline/i);
@@ -920,7 +926,7 @@ test.describe("FitTrack PWA", () => {
 
     await page.getByRole("button", { name: "+ Add food" }).click();
     await page.locator("#food-search").fill("scrambled egg");
-    const egg = page.getByTestId("usda-results").getByRole("button", { name: /Egg omelet or scrambled egg, no added fat/ });
+    const egg = page.getByTestId("search-results").getByRole("button", { name: /Egg omelet or scrambled egg, no added fat/ });
     await expect(egg).toBeVisible();
     await egg.click();
     await expect(page.locator("#food-unit")).toHaveValue("p0");
@@ -932,7 +938,7 @@ test.describe("FitTrack PWA", () => {
     await expect(page.getByTestId("meal-total")).toContainText("143 cal");
 
     await page.locator("#food-search").fill("egg white raw");
-    const whites = page.getByTestId("usda-results").getByRole("button", { name: /white only, raw/i });
+    const whites = page.getByTestId("search-results").getByRole("button", { name: /white only, raw/i });
     await expect(whites).toBeVisible();
     await whites.click();
     await page.locator("#food-unit").selectOption("oz");
@@ -967,7 +973,7 @@ test.describe("FitTrack PWA", () => {
 
     await page.getByRole("button", { name: "+ Add food" }).click();
     await page.locator("#food-search").fill("egg white raw");
-    await page.getByTestId("usda-results").getByRole("button", { name: /white only, raw/i }).click();
+    await page.getByTestId("search-results").getByRole("button", { name: /white only, raw/i }).click();
     await expect(page.locator("#food-unit")).toHaveValue("oz");
     await expect(page.locator("#food-servings")).toHaveValue("6");
 
@@ -982,9 +988,10 @@ test.describe("FitTrack PWA", () => {
     });
     await page.goto("/Fittrack/");
     await page.getByRole("button", { name: "+ Add food" }).click();
-    await expect(page.locator("#food-place option")).toHaveCount(5);
+    await page.getByTestId("search-filters").click();
+    await expect(page.locator("#food-place option")).toHaveCount(8);
     await page.locator("#food-search").fill("butterburger single");
-    const burger = page.getByTestId("restaurant-results").getByRole("button", { name: /^Culver's ButterBurger, Single/ });
+    const burger = page.getByTestId("search-results").getByRole("button", { name: /^Culver's ButterBurger, Single/ });
     await expect(burger).toContainText("Culver's");
     await expect(burger).toContainText("390");
     await expect(burger).toContainText("20");
@@ -996,11 +1003,12 @@ test.describe("FitTrack PWA", () => {
     await expect(page.getByTestId("food-list")).toContainText("390 cal");
 
     await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.getByTestId("search-filters").click();
     await page.locator("#food-place").selectOption("braums");
     await page.locator("#food-search").fill("quarter lb cheeseburger");
-    await expect(page.getByTestId("restaurant-results")).toContainText("Braum's");
-    await expect(page.getByTestId("restaurant-results")).toContainText("530");
-    await expect(page.getByTestId("usda-results")).toBeEmpty();
+    await expect(page.getByTestId("search-results")).toContainText("Braum's");
+    await expect(page.getByTestId("search-results")).toContainText("530");
+    await expect(page.getByTestId("search-results")).not.toContainText("Bananas");
     await page.getByRole("button", { name: "Cancel" }).click();
 
     await page.getByRole("tab", { name: "Workouts" }).click();
@@ -1040,7 +1048,7 @@ test.describe("FitTrack PWA", () => {
     await page.goto("/Fittrack/");
     await page.getByRole("button", { name: "+ Add food" }).click();
     await page.locator("#food-search").fill("butterburger single");
-    const row = page.getByTestId("restaurant-results").locator(".hit-row").filter({
+    const row = page.getByTestId("search-results").locator(".hit-row").filter({
       has: page.getByRole("button", { name: /^Culver's ButterBurger, Single/ }),
     });
     await expect(row.getByTestId("grade-pill")).toBeVisible();
@@ -1142,11 +1150,13 @@ test.describe("FitTrack PWA", () => {
   test("scores a packaged food from its ingredient list", async ({ page }) => {
     await page.goto("/Fittrack/");
     await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.getByTestId("manual-toggle").click();
     await page.locator("#food-name").fill("Packaged bar");
     await page.locator("#food-cal").fill("200");
     await page.locator("#food-pro").fill("5");
     await page.locator("#food-ingredients").fill("oats, sugar, soybean oil, sucralose, red 40, natural flavor, salt, soy lecithin");
     await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { name: "Edit Packaged bar" }).click();
     await page.getByRole("button", { name: /Grade .+ for Packaged bar/ }).click();
     const explain = page.getByTestId("grade-explain");
     await expect(explain).toContainText("seed oil");
@@ -1242,28 +1252,30 @@ test.describe("FitTrack PWA", () => {
 
     await page.getByRole("tab", { name: "Today" }).click();
     await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.getByTestId("search-filters").click();
     await page.locator("#food-store").selectOption("costco");
     await page.locator("#food-search").fill("david blueberry");
-    const club = page.getByTestId("club-results");
+    const club = page.getByTestId("search-results");
     await expect(club).toContainText("David Protein Bar, Blueberry Pie");
     await expect(club).toContainText("150");
     await expect(club.getByTestId("grade-pill").first()).toBeVisible();
-    await club.getByRole("button", { name: "Details" }).click();
+    await club.locator(".hit-row", { hasText: "David Protein Bar, Blueberry Pie" }).getByRole("button", { name: "Details" }).click();
     const detail = page.getByTestId("club-detail");
     await expect(detail).toContainText("28");
     await expect(detail).toContainText("maltitol");
     await expect(detail).toContainText("not listed");
     await expect(detail.getByTestId("grade-explain")).toBeVisible();
     await page.locator("#food-search").fill("rotisserie chicken");
-    await expect(page.getByTestId("club-results")).toContainText("Seasoned Rotisserie Chicken");
-    await page.getByTestId("club-results").getByRole("button", { name: "Details" }).click();
+    await expect(page.getByTestId("search-results")).toContainText("Seasoned Rotisserie Chicken");
+    await page.getByTestId("search-results").locator(".hit-row", { hasText: "Seasoned Rotisserie Chicken" }).getByRole("button", { name: "Details" }).click();
     await expect(page.getByTestId("club-detail")).toContainText("sodium phosphate");
     await page.locator("#food-store").selectOption("sams");
-    await expect(page.getByTestId("club-results")).toContainText("Member");
+    await expect(page.getByTestId("search-results")).toContainText("Member");
     await page.locator("#food-store").selectOption("");
     await page.locator("#food-search").fill("banana");
     await expect(page.getByTestId("usda-live-results")).toContainText("Banana chips, branded test");
     await expect(page.getByTestId("usda-live-results")).toContainText("USDA");
+    await page.getByTestId("barcode-toggle").click();
     await page.locator("#food-barcode").fill("850064303056");
     await page.getByRole("button", { name: "Look up" }).click();
     await expect(page.locator("#food-name")).toHaveValue(/David/);
@@ -1319,6 +1331,7 @@ test.describe("FitTrack PWA", () => {
     });
     await page.goto("/Fittrack/");
     await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.getByTestId("barcode-toggle").click();
     await page.locator("#food-barcode").fill("011111111117");
     await page.getByRole("button", { name: "Look up" }).click();
     await expect(page.locator("#food-name")).toHaveValue("Store Brand Plain Egg Whites");
@@ -1401,6 +1414,7 @@ test.describe("FitTrack PWA", () => {
     });
     await page.goto("/Fittrack/");
     await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.getByTestId("barcode-toggle").click();
     await page.locator("#food-barcode").fill("011111111117");
     await page.getByRole("button", { name: "Look up" }).click();
     await expect(page.getByTestId("add-from-label")).toBeVisible();
@@ -1419,6 +1433,7 @@ test.describe("FitTrack PWA", () => {
     await page.getByRole("button", { name: "Cancel" }).click();
 
     await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.getByTestId("barcode-toggle").click();
     await page.locator("#food-barcode").fill("00011111111117");
     await page.getByRole("button", { name: "Look up" }).click();
     await expect(page.locator("#food-name")).toHaveValue("Corner store egg whites");
@@ -1436,6 +1451,7 @@ test.describe("FitTrack PWA", () => {
     await page.goto("/Fittrack/");
     await page.getByRole("button", { name: "Previous day" }).click();
     await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.getByTestId("manual-toggle").click();
     await page.locator("#food-name").fill("Yesterday oats");
     await page.locator("#food-cal").fill("180");
     await page.locator("#food-pro").fill("6");
@@ -1511,6 +1527,7 @@ test.describe("FitTrack PWA", () => {
   test("restores a daily snapshot and exports a CSV", async ({ page }) => {
     await page.goto("/Fittrack/");
     await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.getByTestId("manual-toggle").click();
     await page.locator("#food-name").fill("Snapshot oats");
     await page.locator("#food-cal").fill("150");
     await page.locator("#food-pro").fill("5");
@@ -1552,6 +1569,7 @@ test.describe("FitTrack PWA", () => {
       Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false });
     });
     await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.getByTestId("barcode-toggle").click();
     await page.locator("#food-barcode").fill("748927059113");
     await page.getByRole("button", { name: "Look up" }).click();
     await expect(page.locator("#food-name")).toHaveValue(/Extreme Milk Chocolate/);
@@ -1575,15 +1593,15 @@ test.describe("FitTrack PWA", () => {
     await page.goto("/Fittrack/");
     await page.getByRole("button", { name: "+ Add food" }).click();
     await page.getByTestId("drinks-filter").click();
-    await expect(page.getByTestId("drink-results")).toContainText("Michelob Ultra");
-    await expect(page.getByTestId("drink-results")).toContainText("95");
+    await expect(page.getByTestId("search-results")).toContainText("Michelob Ultra");
+    await expect(page.getByTestId("search-results")).toContainText("95");
     await page.locator("#food-search").fill("ultra");
-    await expect(page.getByTestId("drink-results").locator(".food-hit").first()).toContainText("Michelob Ultra");
+    await expect(page.getByTestId("search-results").locator(".food-hit").first()).toContainText("Michelob Ultra");
     await page.locator("#food-search").fill("miller lite");
-    await expect(page.getByTestId("drink-results")).toContainText("Miller Lite");
+    await expect(page.getByTestId("search-results")).toContainText("Miller Lite");
     await page.locator("#food-search").fill("old fashioned");
-    await expect(page.getByTestId("drink-results").locator(".food-hit").first()).toContainText("My Old Fashioned");
-    await page.getByTestId("drink-results").locator(".food-hit").first().click();
+    await expect(page.getByTestId("search-results").locator(".food-hit").first()).toContainText("My Old Fashioned");
+    await page.getByTestId("search-results").locator(".food-hit").first().click();
     await expect(page.locator("#food-cal")).toHaveValue("209");
     await expect(page.getByTestId("drink-breakdown")).toContainText("calculated from your recipe");
     await expect(page.getByTestId("drink-breakdown")).toContainText("9.5 g sugar");
@@ -1593,17 +1611,127 @@ test.describe("FitTrack PWA", () => {
     await page.getByRole("button", { name: "Jarred" }).click();
     await expect(page.locator("#food-cal")).toHaveValue("209");
     await page.getByTestId("save-recipe").click();
-    await expect(page.getByTestId("sheet-recents")).toContainText("My Old Fashioned");
-    await expect(page.getByTestId("sheet-recents")).toContainText("209");
+    await expect(page.getByTestId("search-results")).toContainText("My Old Fashioned");
+    await expect(page.getByTestId("search-results")).toContainText("209");
     await page.locator("#food-search").fill("buffalo trace");
-    await expect(page.getByTestId("drink-results").locator(".food-hit").first()).toContainText("My Old Fashioned");
+    await expect(page.getByTestId("search-results").locator(".food-hit").first()).toContainText("My Old Fashioned");
     await page.locator("#food-search").fill("bar-style");
-    await page.getByTestId("drink-results").locator(".food-hit", { hasText: "Bar-style" }).click();
+    await page.getByTestId("search-results").locator(".food-hit", { hasText: "Bar-style" }).click();
     await expect(page.locator("#food-cal")).toHaveValue("269");
     await page.getByRole("button", { name: "Add", exact: true }).click();
-    await expect(page.getByTestId("drinks-today")).toHaveText("Drinks today: 1");
+    await expect(page.getByTestId("drinks-today")).toHaveCount(0);
     await expect(page.getByTestId("food-list")).toContainText("Bar-style Old Fashioned");
     await expect(page.getByTestId("food-list")).toContainText("269 cal");
     await expect(page.getByTestId("quick-add")).toContainText("My Old Fashioned");
+  });
+
+  test("matches typos, plurals, and restaurant punctuation in one list", async ({ page }) => {
+    await page.goto("/Fittrack/");
+    await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.locator("#food-search").fill("egg whites");
+    await expect(page.getByTestId("search-results")).toContainText(/white/i);
+    await page.locator("#food-search").fill("chiken");
+    await expect(page.getByTestId("search-results")).toContainText(/chicken/i);
+    await page.locator("#food-search").fill("culvers");
+    await expect(page.getByTestId("search-results")).toContainText("Culver's");
+    await page.locator("#food-search").fill("braums");
+    await expect(page.getByTestId("search-results")).toContainText("Braum's");
+    await page.locator("#food-search").fill("egg");
+    await expect(page.getByTestId("search-results")).not.toContainText(/eggnog/i);
+  });
+
+  test("opens the portion sheet in view and adds egg whites in ounces", async ({ page }) => {
+    await page.goto("/Fittrack/");
+    await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.locator("#food-search").fill("scrambled egg");
+    await page.getByTestId("search-results").getByRole("button", { name: /Egg omelet or scrambled egg, no added fat/ }).click();
+    const portion = page.getByTestId("portion-panel");
+    await expect(portion).toBeVisible();
+    const box = await portion.boundingBox();
+    expect(box.y).toBeLessThan(700);
+    await page.locator("#food-unit").selectOption("oz");
+    await expect(page.locator("#food-cal")).not.toHaveValue("");
+    await page.locator("#food-unit").selectOption("g");
+    await page.locator("#food-servings").fill("100");
+    await expect(page.locator("#food-cal")).not.toHaveValue("");
+    await page.getByTestId("add-in").click();
+    await page.locator("#food-search").fill("egg white raw");
+    await page.getByTestId("search-results").getByRole("button", { name: /white only, raw/i }).click();
+    await page.locator("#food-unit").selectOption("oz");
+    await page.locator("#food-servings").fill("3");
+    await expect(page.getByTestId("addin-total")).toContainText("cal");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(page.getByTestId("food-list")).toContainText(/egg/i);
+  });
+
+  test("recalculates a bacon cheeseburger from single to double", async ({ page }) => {
+    await page.goto("/Fittrack/");
+    await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.locator("#food-search").fill("bacon cheeseburger");
+    await page.getByTestId("search-results").getByRole("button", { name: /Bacon cheeseburger/ }).click();
+    await expect(page.getByTestId("template-panel")).toContainText("Estimated from USDA components");
+    const single = Number(await page.locator("#food-cal").inputValue());
+    await page.getByRole("button", { name: "Double" }).click();
+    const doubled = Number(await page.locator("#food-cal").inputValue());
+    expect(doubled).toBeGreaterThan(single);
+    await expect(page.locator("#food-pro")).not.toHaveValue("0");
+  });
+
+  test("edits food and workouts on a past day without changing today", async ({ page }) => {
+    await page.goto("/Fittrack/");
+    await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.getByTestId("manual-toggle").click();
+    await page.locator("#food-name").fill("Today oats");
+    await page.locator("#food-cal").fill("180");
+    await page.locator("#food-pro").fill("6");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { name: "Previous day" }).click();
+    await expect(page.getByTestId("date-title")).toHaveText("Yesterday");
+    await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.getByTestId("manual-toggle").click();
+    await page.locator("#food-name").fill("Past eggs");
+    await page.locator("#food-cal").fill("140");
+    await page.locator("#food-pro").fill("12");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(page.getByTestId("food-list")).toContainText("Past eggs");
+    await page.getByRole("button", { name: "Edit Past eggs" }).click();
+    await page.locator("#food-cal").fill("150");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByTestId("food-list")).toContainText("150 cal");
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Delete Past eggs" }).click();
+    await expect(page.getByTestId("food-empty")).toBeVisible();
+    await page.getByRole("button", { name: "Add workout" }).click();
+    await expect(page.getByRole("button", { name: "+ Add exercise" })).toBeVisible();
+    await page.getByRole("tab", { name: "Today" }).click();
+    await expect(page.getByTestId("day-workouts")).toContainText("Workout");
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Delete workout" }).click();
+    await expect(page.getByTestId("day-workouts")).toContainText("No workout");
+    await page.getByRole("button", { name: "Today", exact: true }).last().click();
+    await expect(page.getByTestId("date-title")).toHaveText("Today");
+    await expect(page.getByTestId("food-list")).toContainText("Today oats");
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("fittrack-v1")));
+    expect(saved.days).toBeTruthy();
+  });
+
+  test("finds Bricktown and local estimates and drops Panera and Chipotle", async ({ page }) => {
+    await page.goto("/Fittrack/");
+    await page.getByRole("button", { name: "+ Add food" }).click();
+    await page.locator("#food-search").fill("bricktown burger");
+    await expect(page.getByTestId("search-results")).toContainText("Bricktown Brewery");
+    await expect(page.getByTestId("search-results")).toContainText("870");
+    await page.locator("#food-search").fill("fried catfish");
+    await expect(page.getByTestId("search-results")).toContainText("Flat Creek");
+    await expect(page.getByTestId("search-results")).toContainText("Estimate");
+    await page.locator("#food-search").fill("12 oz ribeye");
+    await expect(page.getByTestId("search-results")).toContainText("Big Whiskey");
+    await page.locator("#food-search").fill("reuben");
+    await expect(page.getByTestId("search-results")).toContainText("Cafe B-29");
+    await page.locator("#food-search").fill("social fries");
+    await expect(page.getByTestId("search-results")).toContainText("Social BTB");
+    await page.getByTestId("search-filters").click();
+    await expect(page.locator("#food-place")).not.toContainText("Panera");
+    await expect(page.locator("#food-place")).not.toContainText("Chipotle");
   });
 });
